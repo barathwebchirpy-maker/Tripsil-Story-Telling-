@@ -19,10 +19,23 @@ export const SCROLL_GAIN = 0.000085;
 /** Clamp for the scroll boost (forward / backward), progress/s. */
 export const MAX_BOOST = 0.075;
 export const MAX_REVERSE = 0.03;
-/** Exponential decay rate of the scroll boost (1/s). Higher = returns to cruise faster. */
-export const BOOST_DECAY = 1.5;
+/**
+ * Exponential decay rate of the scroll boost (1/s). Higher = returns to cruise faster.
+ * M-B: 1.5 → 0.8 together with the acceleration limits below, so a scroll covers about the same ground
+ * as before but builds and sheds speed like a car (simulated: 600/2000/5000 px bursts → +26/+53/+88 m
+ * vs +21/+62/+111 m before; peak 17/23/28 m/s instead of 20/43/50 m/s).
+ */
+export const BOOST_DECAY = 0.8;
 /** How quickly actual speed follows the target speed (1/s) — the "throttle response". */
 export const ACCELERATION = 2.4;
+/**
+ * Physical limits (M09, m/s²): the car never accelerates harder than ~0.8 g or brakes harder than ~0.5 g
+ * (before: up to 4–6 g on a fast scroll). JERK is the rate (1/s) at which the applied acceleration
+ * follows the request, so no speed change starts or ends abruptly.
+ */
+export const MAX_ACCEL = 8;
+export const MAX_DECEL = 5;
+export const JERK = 7;
 /** How quickly cruise fades in/out when resuming / opening a board (1/s). */
 export const CRUISE_EASE_IN = 0.9;
 export const CRUISE_EASE_OUT = 3.2;

@@ -89,7 +89,7 @@ src/
     Road.tsx              asphalt, shoulders, markings, guardrail
     CafeScenery.tsx       café pavilion, terrace, car park
     Car.tsx               hero car (procedural placeholder, or GLB via ASSETS.car through vehicle.ts) + shared CarShell (parked cars)
-    vehicle.ts            GLB vehicle pipeline: axis/scale normalisation, grounding, hub-centred steer/spin pivots, paint/glass overrides
+    vehicle.ts            GLB vehicle pipeline: axis/scale normalisation, grounding, wheel axle found by rotational symmetry (baked steer/camber straightened), hub-centred steer/spin pivots, chassis `body` separated from wheels, paint/glass/brake-light materials
     BenchmarkVegetation.tsx  Stage B benchmark stretch (progress 0–BENCHMARK_END): CC0 photo-atlas trees/grass/shrubs + wind
     wind.ts               shared world-space wind field injected into foliage/grass shaders (roots/trunks static)
     CameraRig.tsx         hero orbit (Phase 1) -> straight rear chase -> board focus
@@ -120,14 +120,17 @@ The page never scrolls. Input becomes **speed**, not position:
 cruise       0..1   eases to 1 while playing; to 0 when paused or a board is open
 boost        progress/s added by scroll impulses (wheel/touch/arrows), clamped, decays exponentially
 targetSpeed = CRUISE_SPEED * cruise + boost
-speed        eases toward targetSpeed (ACCELERATION); progress += speed * dt
+speed        eases toward targetSpeed (ACCELERATION), capped at MAX_ACCEL 8 / MAX_DECEL 5 m/s²,
+             applied through a jerk filter (JERK); never overshoots/reverses; progress += speed * dt
 ```
 
 - Default: slow continuous cruise (`CRUISE_SPEED` ≈ 105 s for the whole route).
 - Scroll adds boost (`SCROLL_GAIN` per px, clamped by `MAX_BOOST` / `MAX_REVERSE`); boost decays with `BOOST_DECAY`, so speed eases back to cruise when scrolling stops. Scrolling up briefly reverses.
 - Opening a board → cruise eases to 0 (`CRUISE_EASE_OUT`) and boost is cut: soft stop. Closing (or scrolling) clears focus → cruise eases back in (`CRUISE_EASE_IN`).
-- Chapter buttons / progress bar use `goTo()` (GSAP tween) or `seek()` (scrub); cruising continues afterwards.
-- `velocity` and `acceleration` are *measured* from progress change and drive wheel spin, steering, body pitch/roll and camera.
+- Chapter buttons / progress bar use `goTo()` (cubic Hermite drive integrated in `tick()`: starts at the current speed, arrives at cruising speed — no stop at either end) or `seek()` (scrub = cut); cruising continues afterwards.
+- `velocity` and `acceleration` are *measured* from progress change and drive steering, body pitch/roll, brake lights and camera.
+- **Wheels (M08):** angle = distance the car actually moved / measured tyre radius (frame-rate independent, 0 % slip; a >3 m jump per frame is a cut, not a drive). Body pitch/roll/bounce move the chassis only — wheels stay on the road and on their hubs. Validate with `/?debug&cam=wheel|rearwheel`.
+- **Brake lights:** the car's `brakeLightMaterials` brighten (up to ×2.2 emissive) with measured deceleration above 1.5 m/s², stay on while stopped at a board / paused, and return to tail-light level on pull-away. Never during steady cruising.
 
 ### Controller invariants
 

@@ -38,6 +38,12 @@ import {
 } from "./materials";
 
 export const WHEEL_RADIUS = 0.385;
+/** Displacement per frame above which movement is a cut (seek/replay), not driving (≈ 600 km/h at 60 fps). */
+const MAX_FRAME_TRAVEL = 3;
+/** Brake lights: deceleration (m/s²) where they start, range to full, and peak brightness gain. */
+const BRAKE_DECEL_ON = 1.5; // gentle coasting (< ~0.15 g) never lights them
+const BRAKE_DECEL_RANGE = 2.5;
+const BRAKE_GAIN = 1.2;
 const WHEEL_Z = { front: 1.42, rear: -1.45 };
 const TRACK = 0.86;
 
@@ -307,7 +313,8 @@ export default function Car() {
   const spinners = useRef<(Group | null)[]>([]);
   const steerers = useRef<(Group | null)[]>([]);
   const blob = useBlobTexture();
-  const spin = useRef(0);
+  /** Distance rolled (m), integrated from the car's actual displacement; brake-light level 0..1. */
+  const motion = useMemo(() => ({ prev: new Vector3(), has: false, distance: 0, brake: 0 }), []);
   /** Production GLB wheel rigs (steer + spin pivots at the hubs), set once the model is prepared. */
   const spec = useMemo(vehicleSpec, []);
   const vehicle = useRef<PreparedVehicle | null>(null);
@@ -341,10 +348,17 @@ export default function Car() {
     tmp.look.add(g.position);
     g.lookAt(tmp.look);
 
-    // Wheel spin matches ground speed exactly (no sliding).
-    const speed = journey.velocity * TRAVEL_LENGTH; // m/s
-    spin.current += (speed * dt) / WHEEL_RADIUS;
-    for (const s of spinners.current) if (s) s.rotation.x = spin.current;
+    // M08: wheel angle = distance actually travelled / tyre radius (no sliding, frame-rate independent).
+    // Signed along the car's heading; a jump (progress-bar seek, replay) is a cut, not a drive.
+    if (motion.has) {
+      const step = tmp.ahead.subVectors(g.position, motion.prev);
+      const d = step.length();
+      if (d < MAX_FRAME_TRAVEL) motion.distance += step.dot(tmp.tan) >= 0 ? d : -d;
+    }
+    motion.prev.copy(g.position);
+    motion.has = true;
+    for (const s of spinners.current) if (s) s.rotation.x = motion.distance / WHEEL_RADIUS;
+    const speed = journey.velocity * TRAVEL_LENGTH; // m/s (body motion, brake lights)
 
     // Steering: front wheels follow the curvature just ahead.
     sampleFrame(Math.min(1, u + 0.008), tmp.ahead, tmp.aheadTan, tmp.aheadSide);
@@ -355,15 +369,25 @@ export default function Car() {
     // Production GLB wheels: same ground speed, the model's own measured tyre radius (no sliding).
     const v = vehicle.current;
     if (v) {
-      const angle = spin.current * (WHEEL_RADIUS / v.wheelRadius);
+      const angle = motion.distance / v.wheelRadius;
       for (const w of v.wheels) {
         w.spin.rotation.x = angle;
         if (w.front) w.steer.rotation.y = MathUtils.damp(w.steer.rotation.y, steer, 6, dt);
       }
+
+      // Brake lights (M11): brighten with the measured deceleration, held while stopped at a board or
+      // paused; back to tail-light level as soon as the car pulls away. Never during steady cruising.
+      const snap = journey.getSnapshot();
+      const decel = speed > 0.3 ? -journey.acceleration * TRAVEL_LENGTH : 0; // m/s²
+      const held = snap.started && Math.abs(speed) < 0.3 && (!!snap.focusedBoard || !snap.playing);
+      const target = held ? 1 : MathUtils.clamp((decel - BRAKE_DECEL_ON) / BRAKE_DECEL_RANGE, 0, 1);
+      motion.brake = MathUtils.damp(motion.brake, target, target > motion.brake ? 9 : 4, dt);
+      for (const l of v.brakeLights) l.material.emissiveIntensity = l.base * (1 + BRAKE_GAIN * motion.brake);
     }
 
-    // Body motion: roll into curves, pitch under acceleration, faint road texture.
-    const b = body.current;
+    // Body motion: roll into curves, pitch under acceleration, faint road texture. Applied to the
+    // chassis only — the wheels stay on the road and on their hubs.
+    const b = v ? v.body : body.current;
     if (b) {
       if (reduced) {
         b.rotation.set(0, 0, 0);

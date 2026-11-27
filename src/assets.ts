@@ -41,6 +41,8 @@ export interface CarAsset {
   paintMeshes?: string[];
   /** Material names replaced by the shared automotive glass (avoids costly transmission passes). */
   glassMaterials?: string[];
+  /** Brake/tail-light material names (emissive). Brightened from the vehicle's measured deceleration. */
+  brakeLightMaterials?: string[];
   /** Optional override; otherwise measured from the tyre bounds. */
   wheelRadius?: number;
 }
@@ -98,6 +100,7 @@ export const ASSETS: {
     wheelStaticPattern: "brakepad|caliper",
     paintMaterials: ["Paint 1 Carmine", "Paint 2 Carmine"],
     glassMaterials: ["Glass"],
+    brakeLightMaterials: ["Brakelight"],
   },
   // CC0, Poly Haven "Spaichingen Hill" (1k, Andreas Mischok) — late-afternoon sun at 12.8° elevation, blue sky.
   // Sun direction = luminance-weighted centroid of the sun disc. (Previous midday HDRI: rural_asphalt_road_1k.hdr.)
@@ -153,4 +156,5 @@ export const DEV_TEST_CAR: CarAsset = {
   wheelStaticPattern: "brakepad|caliper",
   paintMaterials: ["Paint 1 Carmine", "Paint 2 Carmine"],
   glassMaterials: ["Glass"],
+  brakeLightMaterials: ["Brakelight"],
 };

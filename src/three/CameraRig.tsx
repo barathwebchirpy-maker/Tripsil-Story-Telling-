@@ -10,12 +10,12 @@ import { CAPTURE_HERO, HERO_ORBIT_START } from "@/journey/capture";
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-/** Diagnostics only (/?debug&cam=wheel|front34|rear|side|chase): fixed framings for vehicle/lighting QA captures. */
+/** Diagnostics only (/?debug&cam=wheel|rearwheel|front34|rear|side|chase): fixed framings for vehicle/lighting QA captures. */
 const PHOTO = (() => {
   if (typeof window === "undefined") return null;
   const q = new URLSearchParams(window.location.search);
   const cam = q.get("cam");
-  return q.has("debug") && (cam === "wheel" || cam === "front34" || cam === "rear" || cam === "side" || cam === "chase") ? cam : null;
+  return q.has("debug") && (cam === "wheel" || cam === "rearwheel" || cam === "front34" || cam === "rear" || cam === "side" || cam === "chase") ? cam : null;
 })();
 
 function dampVec(current: Vector3, target: Vector3, lambda: number, dt: number) {
@@ -109,6 +109,7 @@ export default function CameraRig() {
       // [forward, right, up] offsets in the car frame for camera and look-at point.
       const shots = {
         wheel: [[2.7, -3.1, 0.7], [1.4, -0.9, 0.38]],
+        rearwheel: [[-0.1, -3.1, 0.7], [-1.45, -0.9, 0.38]],
         front34: [[5.8, -3.8, 1.45], [0, 0, 0.65]],
         rear: [[-6.8, -1.4, 1.55], [0, 0, 0.6]],
         side: [[0.3, 6.6, 1.05], [0.3, 0, 0.62]], // from the open road side (the guardrail is on the left)
