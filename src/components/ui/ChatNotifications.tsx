@@ -31,14 +31,22 @@ const INTERVAL = 1700;
 const END_PAUSE = 3600;
 const RESTART_GAP = 1400;
 
-/** Number of messages that have appeared in the current cycle (0–4), and whether the cycle is fading out. */
-function useSequence(active: boolean) {
+/**
+ * Number of messages that have appeared in the current cycle (0–4), and whether the cycle is fading out.
+ * Reduced motion: a static conversation (the final state of the sequence), no timers or looping.
+ */
+function useSequence(active: boolean, reduced: boolean) {
   const [count, setCount] = useState(0);
   const [clearing, setClearing] = useState(false);
   const [cycle, setCycle] = useState(0);
 
   useEffect(() => {
     if (!active) return;
+    if (reduced) {
+      setCount(NOTES.length);
+      setClearing(false);
+      return;
+    }
     const timers: ReturnType<typeof setTimeout>[] = [];
     setCount(0);
     setClearing(false);
@@ -47,7 +55,7 @@ function useSequence(active: boolean) {
     timers.push(setTimeout(() => setClearing(true), end));
     timers.push(setTimeout(() => setCycle((c) => c + 1), end + RESTART_GAP));
     return () => timers.forEach(clearTimeout);
-  }, [active, cycle]);
+  }, [active, reduced, cycle]);
 
   return { count, clearing };
 }
@@ -67,8 +75,9 @@ function useIsMobile() {
 export default function ChatNotifications() {
   const started = useJourney((s) => s.started);
   const ready = useJourney((s) => s.ready);
+  const reduced = useJourney((s) => s.reducedMotion);
   const mobile = useIsMobile();
-  const { count, clearing } = useSequence(ready && !started);
+  const { count, clearing } = useSequence(ready && !started, reduced);
   // Older notifications fade as newer replies arrive.
   const maxVisible = mobile ? 2 : 3;
 

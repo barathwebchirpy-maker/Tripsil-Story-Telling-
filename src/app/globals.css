@@ -41,6 +41,26 @@ body {
   animation: intro-rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* R3 Stage A: subtle dark scrim behind the white title — strongest at top centre,
+   fading out before the car and leaving the corners (logo) untouched. */
+.hero-scrim {
+  background:
+    radial-gradient(ellipse 60% 44% at 50% 20%, rgba(9, 20, 40, 0.6) 0%, rgba(9, 20, 40, 0.42) 45%, rgba(9, 20, 40, 0) 100%);
+}
+@media (max-width: 767px) {
+  .hero-scrim {
+    background:
+      radial-gradient(ellipse 95% 30% at 50% 19%, rgba(9, 20, 40, 0.66) 0%, rgba(9, 20, 40, 0.46) 50%, rgba(9, 20, 40, 0) 100%);
+  }
+}
+/* Soft shadow for legibility over bright sky / dark foliage alike — not a glow effect. */
+.hero-text h1 {
+  text-shadow: 0 2px 24px rgba(9, 20, 40, 0.35);
+}
+.hero-text p {
+  text-shadow: 0 1px 10px rgba(9, 20, 40, 0.6);
+}
+
 /* ---------- Hero chat notifications (supplementary) ---------- */
 
 .chat-layer {

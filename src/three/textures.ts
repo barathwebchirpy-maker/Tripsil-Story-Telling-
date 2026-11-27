@@ -94,16 +94,11 @@ export function asphaltSet() {
   for (let i = 0; i < h.length; i++) h[i] = Math.min(1, h[i] * 0.85);
 
   const color = greyMap(h, size, 178, 232, true);
-  // Tyre-polished lanes: darker, smoother bands in each wheel track.
   const cctx = (color.image as HTMLCanvasElement).getContext("2d")!;
   const rough = greyMap(h, size, 200, 255, false);
-  const rctx = (rough.image as HTMLCanvasElement).getContext("2d")!;
-  for (const lane of [0.18, 0.31, 0.69, 0.82]) {
-    cctx.fillStyle = "rgba(40,40,40,0.12)";
-    cctx.fillRect(lane * size - 16, 0, 32, size);
-    rctx.fillStyle = "rgba(80,80,80,0.35)";
-    rctx.fillRect(lane * size - 16, 0, 32, size);
-  }
+  // R3/R01: no baked wheel-track bands. They tiled along the whole road (and the
+  // shoulder, which reuses this map) as permanent dark stripes ahead of the car.
+  // Any future tyre marks must come from actual braking/slip, behind the wheels only.
   // Sealed cracks.
   cctx.strokeStyle = "rgba(25,25,25,0.35)";
   cctx.lineWidth = 1.2;
