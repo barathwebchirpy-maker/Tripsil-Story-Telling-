@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
   BoxGeometry,
@@ -217,8 +217,23 @@ export function StaticWheels() {
 
 /* ---------- Production vehicle (GLB pipeline) ---------- */
 
+/** Falls back to the procedural shell if the GLB fails to load (never blank, never a crashed scene). */
+class VehicleBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(e: unknown) {
+    console.warn("[vehicle] GLB failed, using placeholder", e);
+    journey.markReady();
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 /** Which GLB to drive: the licensed production car, or the dev-only pipeline test car (/?debug&car=test). */
-function vehicleSpec(): CarAsset | null {
+export function vehicleSpec(): CarAsset | null {
   if (ASSETS.car) return ASSETS.car;
   if (typeof window === "undefined") return null;
   const q = new URLSearchParams(window.location.search);
@@ -227,7 +242,13 @@ function vehicleSpec(): CarAsset | null {
 
 function VehicleModel({ spec, onReady }: { spec: CarAsset; onReady: (v: PreparedVehicle) => void }) {
   const { scene } = useAssetGLTF(spec.url);
-  const vehicle = useMemo(() => prepareVehicle(scene, spec, { paint: carPaint, glass: glassMaterial }), [scene, spec]);
+  const vehicle = useMemo(() => {
+    performance.mark("vehicle-gltf-resolved");
+    const t0 = performance.now();
+    const v = prepareVehicle(scene, spec, { paint: carPaint, glass: glassMaterial });
+    (window as unknown as { __vehiclePrepMs?: number }).__vehiclePrepMs = Math.round(performance.now() - t0);
+    return v;
+  }, [scene, spec]);
   useLayoutEffect(() => onReady(vehicle), [vehicle, onReady]);
   return <primitive object={vehicle.root} />;
 }
@@ -248,7 +269,15 @@ export default function Car() {
   const onVehicleReady = useMemo(() => (v: PreparedVehicle) => {
     vehicle.current = v;
     (window as unknown as { __vehicle?: PreparedVehicle }).__vehicle = v; // diagnostics (perf report)
+    performance.mark("vehicle-ready");
+    journey.markReady(); // the hero CTA waits for the real car — no placeholder pop-in
   }, []);
+  // Safety net: never hold the hero longer than 12 s on a slow connection.
+  useEffect(() => {
+    if (!spec) return;
+    const t = setTimeout(() => journey.markReady(), 12000);
+    return () => clearTimeout(t);
+  }, [spec]);
   const tmp = useMemo(
     () => ({ pos: new Vector3(), tan: new Vector3(), side: new Vector3(), ahead: new Vector3(), aheadTan: new Vector3(), aheadSide: new Vector3(), look: new Vector3() }),
     [],
@@ -322,9 +351,11 @@ export default function Car() {
       {spec ? (
         // Production model: body motion on the whole model; wheels driven through the hub-pivot rigs.
         <group ref={body}>
-          <Suspense fallback={<CarShell paint={carPaint} />}>
-            <VehicleModel spec={spec} onReady={onVehicleReady} />
-          </Suspense>
+          <VehicleBoundary fallback={<CarShell paint={carPaint} />}>
+            <Suspense fallback={null}>
+              <VehicleModel spec={spec} onReady={onVehicleReady} />
+            </Suspense>
+          </VehicleBoundary>
         </group>
       ) : (
         <>

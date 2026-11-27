@@ -201,30 +201,32 @@ export function grassClump() {
  * Broadleaf for the CC0 leaf-spray atlas: more, smaller cards than the procedural version so
  * individual scanned leaves read at chase distance; crown shape varies per seed.
  */
-export function photoBroadleaf(seed: number): TreeGeometry {
+export function photoBroadleaf(seed: number, detail: Detail = "near"): TreeGeometry {
+  const far = detail === "far";
   const rnd = mulberry32(seed);
   const wood: BufferGeometry[] = [];
   const foliage: BufferGeometry[] = [];
   const lean = new Vector3((rnd() - 0.5) * 0.6, 0, (rnd() - 0.5) * 0.6);
   const trunkH = 2.8 + rnd() * 1.2;
   const top = new Vector3(0, trunkH, 0).add(lean);
-  wood.push(limb(new Vector3(0, -0.2, 0), top, 0.32, 0.2, 9));
+  wood.push(limb(new Vector3(0, -0.2, 0), top, 0.32, 0.2, far ? 5 : 9));
   const center = new Vector3(lean.x, trunkH + 2.1 + rnd() * 0.6, lean.z);
   const R = new Vector3(2.6 + rnd() * 0.9, 2.1 + rnd() * 0.6, 2.6 + rnd() * 0.9);
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < (far ? 3 : 8); i++) {
     const a = (i / 8) * Math.PI * 2 + rnd() * 0.5;
     const start = new Vector3(0, trunkH * (0.65 + rnd() * 0.35), 0).add(lean.clone().multiplyScalar(0.8));
     const dir = new Vector3(Math.cos(a) * 0.8, 0.45 + rnd() * 0.5, Math.sin(a) * 0.8).normalize();
     const end = start.clone().addScaledVector(dir, 1.9 + rnd() * 1.3);
-    wood.push(limb(start, end, 0.12, 0.035, 6));
+    wood.push(limb(start, end, 0.12, 0.035, far ? 4 : 6));
   }
-  for (let i = 0; i < 118; i++) {
+  // Far LOD: ~1/3 of the cards at ~1.6x the size keeps the same crown silhouette and coverage.
+  for (let i = 0; i < (far ? 40 : 118); i++) {
     const d = randomDir(rnd, 0.25);
     const shell = 0.5 + 0.5 * Math.sqrt(rnd());
     const p = center.clone().add(new Vector3(d.x * R.x, d.y * R.y, d.z * R.z).multiplyScalar(shell));
     const n = d.clone().add(new Vector3(0, 0.35, 0)).normalize();
     const rot = rnd() < 0.7 ? facing(d, rnd() * Math.PI * 2) : new Euler(rnd() * Math.PI, rnd() * Math.PI, rnd() * Math.PI);
-    const s = 1.35 + rnd() * 0.75;
+    const s = (1.35 + rnd() * 0.75) * (far ? 1.6 : 1);
     foliage.push(card(p, rot, s, s, n));
   }
   return { wood: merge(wood), foliage: merge(foliage) };

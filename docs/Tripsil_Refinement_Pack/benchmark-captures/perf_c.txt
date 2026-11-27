@@ -1,0 +1,8 @@
+desk low #1            ready 5019 glb {'start': 1518, 'end': 1722, 'MB': 2.53} | hero 44.5 p95 28 | journey 42.6 p95 28 | calls 158 359 | tris 353616 604716 | MB 8.16 | texMB 145
+desk medium #1         ready 5310 glb {'start': 1348, 'end': 1547, 'MB': 2.53} | hero 35 p95 35.4 | journey 37.2 p95 34.6 | calls 312 525 | tris 636125 911641 | MB 8.16 | texMB 145
+desk high #1           ready 5202 glb {'start': 1559, 'end': 1756, 'MB': 2.53} | hero 11.4 p95 97.3 | journey 12.3 p95 90.4 | calls 323 542 | tris 642611 918287 | MB 8.16 | texMB 145
+mobile cpu4x #1        ready 12630 glb {'start': 4272, 'end': 4522, 'MB': 2.53} | hero 22.7 p95 62.5 | journey 18.4 p95 83.4 | calls 312 514 | tris 636125 911499 | MB 8.16 | texMB 145
+desk low #2            ready 5003 glb {'start': 1512, 'end': 1716, 'MB': 2.53} | hero 46.8 p95 27.9 | journey 43.8 p95 27.9 | calls 158 359 | tris 353616 604716 | MB 8.16 | texMB 145
+desk medium #2         ready 5286 glb {'start': 1352, 'end': 1550, 'MB': 2.53} | hero 36 p95 34.7 | journey 34.8 p95 34.8 | calls 312 525 | tris 636125 911641 | MB 8.16 | texMB 145
+desk high #2           ready 6581 glb {'start': 1469, 'end': 1680, 'MB': 2.53} | hero 11.8 p95 97.2 | journey 12.7 p95 90.4 | calls 323 542 | tris 642611 918287 | MB 8.16 | texMB 145
+mobile cpu4x #2        ready 13938 glb {'start': 4454, 'end': 4719, 'MB': 2.53} | hero 23.9 p95 76.4 | journey 17 p95 97.3 | calls 312 523 | tris 687483 911597 | MB 8.16 | texMB 145

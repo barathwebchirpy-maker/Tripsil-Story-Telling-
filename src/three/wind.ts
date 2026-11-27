@@ -15,7 +15,7 @@ export const wind = {
   direction: { value: new Vector2(0.86, -0.5).normalize() },
 };
 
-export type WindMode = "tree" | "grass";
+export type WindMode = "tree" | "branch" | "grass";
 
 const COMMON = /* glsl */ `
   uniform float uWindTime;
@@ -25,10 +25,15 @@ const COMMON = /* glsl */ `
 
 function displacement(mode: WindMode) {
   // `position` is the plant's local (unscaled) vertex; `inst` the instance origin.
+  // Tree foliage and branches share one weight so leaves stay attached to their limbs;
+  // branches additionally fade to zero at the trunk axis (trunks never move).
+  const crown = "smoothstep(2.2, 8.0, position.y) * (0.55 + 0.45 * clamp(length(position.xz) / 3.0, 0.0, 1.0))";
   const weight =
     mode === "grass"
       ? "float w = pow(clamp(position.y / 0.66, 0.0, 1.0), 2.0);"
-      : "float w = smoothstep(2.2, 8.0, position.y) * (0.55 + 0.45 * clamp(length(position.xz) / 3.0, 0.0, 1.0));";
+      : mode === "branch"
+        ? `float w = ${crown} * smoothstep(0.35, 1.4, length(position.xz));`
+        : `float w = ${crown};`;
   const amp = mode === "grass" ? "0.16" : "0.2";
   const freq = mode === "grass" ? "1.9" : "1.05";
   return /* glsl */ `
@@ -43,7 +48,7 @@ function displacement(mode: WindMode) {
     float sway = sin(uWindTime * ${freq} + phase) * 0.65 + sin(uWindTime * ${freq} * 2.31 + phase * 1.7) * 0.35;
     vec3 windOffset = vec3(uWindDir.x, 0.0, uWindDir.y) * (sway * 0.7 + 0.45) * gust * ${amp} * w;
     // Small high-frequency leaf/blade flutter.
-    windOffset.y += sin(uWindTime * 6.3 + dot(position, vec3(3.1, 1.7, 2.3)) + phase) * 0.02 * w;
+    ${mode === "branch" ? "" : "windOffset.y += sin(uWindTime * 6.3 + dot(position, vec3(3.1, 1.7, 2.3)) + phase) * 0.02 * w;"}
     windOffset *= uWindStrength;
   `;
 }

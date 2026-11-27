@@ -162,7 +162,7 @@ def leaf_spray(seed=7, size=1024):
 
 
 # ---------- Grass clump (rooted blades, v=0 at the roots) ----------
-def grass_clump(seed=3, w=1024, h=512):
+def grass_clump(seed=3, w=1024, h=512, name="grass_clump", dry_ratio=0.12, count=190):
     rnd = random.Random(seed)
     blades = sprites(f"{DL}/grass_medium_02/grass_medium_02_Diffuse_1k.jpg", f"{DL}/grass_medium_02/grass_medium_02_Alpha_1k.png", min_px=1200)
     # Orient each blade upright (scans are mostly vertical already); the long axis becomes height.
@@ -170,8 +170,8 @@ def grass_clump(seed=3, w=1024, h=512):
     green = [b for b in upright if not is_dry(b)] or upright
     dry = [b for b in upright if is_dry(b)] or upright
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    for i in range(190):
-        b = vary(rnd.choice(dry if rnd.random() < 0.12 else green), rnd, bright=(0.72, 1.05), sat=(0.85, 1.1))
+    for i in range(count):
+        b = vary(rnd.choice(dry if rnd.random() < dry_ratio else green), rnd, bright=(0.72, 1.05), sat=(0.85, 1.1))
         if rnd.random() < 0.5:
             b = b.transpose(Image.FLIP_LEFT_RIGHT)
         target = rnd.uniform(0.45, 1.0) * h
@@ -185,7 +185,7 @@ def grass_clump(seed=3, w=1024, h=512):
     dark = grad.point(lambda v: int(255 - max(0, v - 150) * 1.1))
     rgb = Image.composite(img.convert("RGB"), Image.new("RGB", (w, h)), dark)
     rgb.putalpha(img.getchannel("A"))
-    finish(rgb, f"{OUT}/grass_clump.png")
+    finish(rgb, f"{OUT}/{name}.png")
 
 
 # ---------- Shrub spray ----------
@@ -207,4 +207,5 @@ def shrub_spray(seed=5, size=512):
 
 leaf_spray()
 grass_clump()
+grass_clump(seed=9, name="grass_clump_b", dry_ratio=0.3, count=230)  # drier, denser variant (breaks repetition)
 shrub_spray()

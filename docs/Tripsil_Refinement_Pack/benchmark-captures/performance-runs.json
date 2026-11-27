@@ -1,0 +1,380 @@
+{"readyMs":4132}
+{
+ "domContentLoadedMs": 58,
+ "loadEventMs": 159,
+ "transferredMB": 8.16,
+ "lastAssetLoadedMs": 1537,
+ "carGlbMs": {
+  "start": 1329,
+  "end": 1537,
+  "MB": 2.53
+ },
+ "vehicleTriangles": 173337,
+ "vehicleMeshes": {
+  "before": 109,
+  "after": 40
+ },
+ "vehiclePrepMs": 100,
+ "readyAtMs": null,
+ "transferredByTypeMB": {
+  "webp": 3.47,
+  "glb": 2.53,
+  "hdr": 1.41,
+  "js": 0.62,
+  "png": 0.06,
+  "woff2": 0.05,
+  "css": 0.01,
+  "svg": 0
+ },
+ "hero": {
+  "fps": 45.6,
+  "frameMsAvg": 21.92,
+  "frameMsP95": 27.9,
+  "over33ms": 2,
+  "frames": 274
+ },
+ "heroRenderer": {
+  "drawCalls": 89,
+  "triangles": 353616,
+  "points": 0,
+  "lines": 0,
+  "geometries": 75,
+  "textures": 33,
+  "programs": 29
+ },
+ "journey": {
+  "fps": 43.2,
+  "frameMsAvg": 23.14,
+  "frameMsP95": 28.1,
+  "over33ms": 9,
+  "frames": 259
+ },
+ "journeyRenderer": {
+  "drawCalls": 290,
+  "triangles": 604716,
+  "points": 0,
+  "lines": 0,
+  "geometries": 227,
+  "textures": 35,
+  "programs": 32
+ },
+ "textureMemory": {
+  "sceneTextures": 30,
+  "approxMB": 86.3,
+  "note": "unique images, RGBA8 + mips estimate; excludes render targets, shadow map and PMREM env"
+ },
+ "vehicle": {
+  "triangles": 173337,
+  "wheelRadius": 0.405
+ },
+ "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "dpr": 1,
+ "viewport": [
+  1600,
+  900
+ ]
+}
+{"readyMs":5522}
+{
+ "domContentLoadedMs": 62,
+ "loadEventMs": 209,
+ "transferredMB": 8.16,
+ "lastAssetLoadedMs": 1544,
+ "carGlbMs": {
+  "start": 1348,
+  "end": 1544,
+  "MB": 2.53
+ },
+ "vehicleTriangles": 173337,
+ "vehicleMeshes": {
+  "before": 109,
+  "after": 40
+ },
+ "vehiclePrepMs": 100,
+ "readyAtMs": null,
+ "transferredByTypeMB": {
+  "webp": 3.47,
+  "glb": 2.53,
+  "hdr": 1.41,
+  "js": 0.62,
+  "png": 0.06,
+  "woff2": 0.05,
+  "css": 0.01,
+  "svg": 0
+ },
+ "hero": {
+  "fps": 35.7,
+  "frameMsAvg": 28,
+  "frameMsP95": 34.6,
+  "over33ms": 21,
+  "frames": 215
+ },
+ "heroRenderer": {
+  "drawCalls": 166,
+  "triangles": 622933,
+  "points": 0,
+  "lines": 0,
+  "geometries": 81,
+  "textures": 51,
+  "programs": 44
+ },
+ "journey": {
+  "fps": 34.1,
+  "frameMsAvg": 29.34,
+  "frameMsP95": 29.1,
+  "over33ms": 10,
+  "frames": 205
+ },
+ "journeyRenderer": {
+  "drawCalls": 379,
+  "triangles": 898449,
+  "points": 0,
+  "lines": 0,
+  "geometries": 227,
+  "textures": 53,
+  "programs": 48
+ },
+ "textureMemory": {
+  "sceneTextures": 30,
+  "approxMB": 86.3,
+  "note": "unique images, RGBA8 + mips estimate; excludes render targets, shadow map and PMREM env"
+ },
+ "vehicle": {
+  "triangles": 173337,
+  "wheelRadius": 0.405
+ },
+ "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "dpr": 1,
+ "viewport": [
+  1600,
+  900
+ ]
+}
+{"readyMs":6798}
+{
+ "domContentLoadedMs": 52,
+ "loadEventMs": 176,
+ "transferredMB": 8.16,
+ "lastAssetLoadedMs": 1645,
+ "carGlbMs": {
+  "start": 1450,
+  "end": 1645,
+  "MB": 2.53
+ },
+ "vehicleTriangles": 173337,
+ "vehicleMeshes": {
+  "before": 109,
+  "after": 40
+ },
+ "vehiclePrepMs": 165,
+ "readyAtMs": null,
+ "transferredByTypeMB": {
+  "webp": 3.47,
+  "glb": 2.53,
+  "hdr": 1.41,
+  "js": 0.62,
+  "png": 0.06,
+  "woff2": 0.05,
+  "css": 0.01,
+  "svg": 0
+ },
+ "hero": {
+  "fps": 11.9,
+  "frameMsAvg": 84.3,
+  "frameMsP95": 97.1,
+  "over33ms": 69,
+  "frames": 72
+ },
+ "heroRenderer": {
+  "drawCalls": 177,
+  "triangles": 629419,
+  "points": 0,
+  "lines": 0,
+  "geometries": 82,
+  "textures": 66,
+  "programs": 52
+ },
+ "journey": {
+  "fps": 13,
+  "frameMsAvg": 77.01,
+  "frameMsP95": 83.6,
+  "over33ms": 76,
+  "frames": 78
+ },
+ "journeyRenderer": {
+  "drawCalls": 396,
+  "triangles": 905095,
+  "points": 0,
+  "lines": 0,
+  "geometries": 228,
+  "textures": 68,
+  "programs": 56
+ },
+ "textureMemory": {
+  "sceneTextures": 30,
+  "approxMB": 86.3,
+  "note": "unique images, RGBA8 + mips estimate; excludes render targets, shadow map and PMREM env"
+ },
+ "vehicle": {
+  "triangles": 173337,
+  "wheelRadius": 0.405
+ },
+ "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "dpr": 1,
+ "viewport": [
+  1600,
+  900
+ ]
+}
+{"readyMs":6168}
+{
+ "domContentLoadedMs": 40,
+ "loadEventMs": 177,
+ "transferredMB": 8.16,
+ "lastAssetLoadedMs": 1918,
+ "carGlbMs": {
+  "start": 1738,
+  "end": 1918,
+  "MB": 2.53
+ },
+ "vehicleTriangles": 173337,
+ "vehicleMeshes": {
+  "before": 109,
+  "after": 40
+ },
+ "vehiclePrepMs": 111,
+ "readyAtMs": null,
+ "transferredByTypeMB": {
+  "webp": 3.47,
+  "glb": 2.53,
+  "hdr": 1.41,
+  "js": 0.62,
+  "png": 0.06,
+  "woff2": 0.05,
+  "css": 0.01,
+  "svg": 0
+ },
+ "hero": {
+  "fps": 36.6,
+  "frameMsAvg": 27.3,
+  "frameMsP95": 34.3,
+  "over33ms": 13,
+  "frames": 220
+ },
+ "heroRenderer": {
+  "drawCalls": 166,
+  "triangles": 622933,
+  "points": 0,
+  "lines": 0,
+  "geometries": 81,
+  "textures": 51,
+  "programs": 44
+ },
+ "journey": {
+  "fps": 35,
+  "frameMsAvg": 28.57,
+  "frameMsP95": 34.6,
+  "over33ms": 12,
+  "frames": 210
+ },
+ "journeyRenderer": {
+  "drawCalls": 379,
+  "triangles": 898449,
+  "points": 0,
+  "lines": 0,
+  "geometries": 227,
+  "textures": 53,
+  "programs": 48
+ },
+ "textureMemory": {
+  "sceneTextures": 30,
+  "approxMB": 86.3,
+  "note": "unique images, RGBA8 + mips estimate; excludes render targets, shadow map and PMREM env"
+ },
+ "vehicle": {
+  "triangles": 173337,
+  "wheelRadius": 0.405
+ },
+ "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "dpr": 1,
+ "viewport": [
+  1600,
+  900
+ ]
+}
+{"readyMs":14004}
+{
+ "domContentLoadedMs": 146,
+ "loadEventMs": 993,
+ "transferredMB": 8.16,
+ "lastAssetLoadedMs": 4111,
+ "carGlbMs": {
+  "start": 3849,
+  "end": 4111,
+  "MB": 2.53
+ },
+ "vehicleTriangles": 173337,
+ "vehicleMeshes": {
+  "before": 109,
+  "after": 40
+ },
+ "vehiclePrepMs": 209,
+ "readyAtMs": null,
+ "transferredByTypeMB": {
+  "webp": 3.47,
+  "glb": 2.53,
+  "hdr": 1.41,
+  "js": 0.62,
+  "png": 0.06,
+  "woff2": 0.05,
+  "css": 0.01,
+  "svg": 0
+ },
+ "hero": {
+  "fps": 24.7,
+  "frameMsAvg": 40.45,
+  "frameMsP95": 69.3,
+  "over33ms": 122,
+  "frames": 149
+ },
+ "heroRenderer": {
+  "drawCalls": 167,
+  "triangles": 684875,
+  "points": 0,
+  "lines": 0,
+  "geometries": 82,
+  "textures": 52,
+  "programs": 44
+ },
+ "journey": {
+  "fps": 20.8,
+  "frameMsAvg": 48.17,
+  "frameMsP95": 97.2,
+  "over33ms": 126,
+  "frames": 126
+ },
+ "journeyRenderer": {
+  "drawCalls": 366,
+  "triangles": 898215,
+  "points": 0,
+  "lines": 0,
+  "geometries": 227,
+  "textures": 53,
+  "programs": 48
+ },
+ "textureMemory": {
+  "sceneTextures": 30,
+  "approxMB": 86.3,
+  "note": "unique images, RGBA8 + mips estimate; excludes render targets, shadow map and PMREM env"
+ },
+ "vehicle": {
+  "triangles": 173337,
+  "wheelRadius": 0.405
+ },
+ "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "dpr": 1,
+ "viewport": [
+  390,
+  844
+ ]
+}

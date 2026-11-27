@@ -16,11 +16,27 @@ All from **Poly Haven** — licence **CC0 1.0** (public domain, commercial use a
 | `env/vegetation/bark_brown_02_{color,normal}.webp` | [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) | Rob Tuytel | 1k JPG → 512 WebP | 0.08 + 0.11 MB |
 | `env/vegetation/leaf_spray.webp` | **Derived** from [Island Tree 02](https://polyhaven.com/a/island_tree_02) `leaves_diff` + `leaves_alpha` (1k) | Rob Tuytel, Rico Cilliers | individual scanned leaves stamped into a branch-spray card, 1024² RGBA WebP | 0.08 MB |
 | `env/vegetation/grass_clump.webp` | **Derived** from [Grass Medium 02](https://polyhaven.com/a/grass_medium_02) `Diffuse` + `Alpha` (1k) | Rico Cilliers | scanned blades stamped into a rooted clump card, 1024×512 RGBA WebP | 0.20 MB |
+| `env/vegetation/grass_clump_b.webp` | **Derived** from [Grass Medium 02](https://polyhaven.com/a/grass_medium_02) (drier, denser variant) | Rico Cilliers | stamped clump card, 1024×512 RGBA WebP | 0.21 MB |
 | `env/vegetation/shrub_spray.webp` | **Derived** from [Shrub 03](https://polyhaven.com/a/shrub_03) `Diffuse` + `Alpha` (1k) | Rico Cilliers | scanned leaves stamped into a round spray card, 512² RGBA WebP | 0.05 MB |
 
 Derived atlases are reproducible with `tools/build_foliage_atlases.py <download_dir> <out_dir>` (Pillow only; deterministic seeds).
 
-**Total shipped environment assets: 4.8 MB** (measured transfer on first load: 5.4 MB including JS/fonts).
+**Total shipped environment assets: 5.0 MB** (measured transfer on first load: 5.4 MB including JS/fonts).
+
+## Interim benchmark vehicle (shipped while no production car is licensed)
+
+| Shipped file | Source | Licence | Changes | Size |
+|---|---|---|---|---|
+| `car/benchmark-concept.glb` | [Khronos glTF Sample Assets — CarConcept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), itself based on [FREE Concept Car 004](https://sketchfab.com/3d-models/free-concept-car-004-public-domain-cc0-4cba124633eb494eadc3bb0c4660ad7e) by Unity Fan (CC0) | **CC-BY 4.0** — model and textures © 2024 Eric Chadwick / Darmstadt Graphics Group GmbH. **Attribution required** | Khronos and 3D Commerce logos (trademarks, not covered by CC-BY) removed from the licence plate and tyre sidewalls and stripped from emissive slots; material variants/iridescence removed; small interior parts simplified; WebP textures; Meshopt-compressed (`tools/optimize-vehicle.mjs`). 213k → 173k triangles, 11.8 → 3.3 MB | 3.29 MB |
+
+**Before any public launch:** display the credit, e.g. *"Benchmark vehicle: “CarConcept” by Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0, modified"* on a credits/legal page — or replace this file with the licensed production car.
+
+## Build tools (dev dependencies, not shipped)
+
+| Package | Licence | Use |
+|---|---|---|
+| `@gltf-transform/core`, `/extensions`, `/functions` | MIT | `tools/optimize-vehicle.mjs` |
+| `meshoptimizer` | MIT | geometry compression + simplification |
 
 ## Self-hosted libraries (not third-party art)
 
@@ -33,7 +49,7 @@ Derived atlases are reproducible with `tools/build_foliage_atlases.py <download_
 
 | Path | Source | Licence | Notes |
 |---|---|---|---|
-| `dev/CarConcept.glb` | [Khronos glTF Sample Assets — CarConcept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) | CC-BY 4.0 (Eric Chadwick / Darmstadt Graphics Group), based on a CC0 model by Unity Fan; **contains Khronos logos (trademark)** | Used only with `/?debug&car=test` to validate the vehicle pipeline. Not a production candidate (sports-car body, logos). |
+| `dev/CarConcept.glb` (source for `car/benchmark-concept.glb`) | [Khronos glTF Sample Assets — CarConcept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) | CC-BY 4.0 (Eric Chadwick / Darmstadt Graphics Group), based on a CC0 model by Unity Fan; **contains Khronos logos (trademark)** | Used only with `/?debug&car=test` to validate the vehicle pipeline. Not a production candidate (sports-car body, logos). |
 
 ## Official brand assets
 

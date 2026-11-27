@@ -231,3 +231,21 @@ export function nearBoard(x: number, z: number, r = 9) {
 /** Curve range of the Stage B visual benchmark stretch (includes the road before the start). */
 export const BENCHMARK_U: [number, number] = [-0.05, journeyU(BENCHMARK_END)];
 export const inBenchmark = (u: number) => u >= BENCHMARK_U[0] && u <= BENCHMARK_U[1];
+
+/**
+ * 1 inside the benchmark stretch, easing to 0 over ~28 m at its far end. The upgraded and
+ * older vegetation are cross-faded with it (by a stable per-position hash) so there is no
+ * visible boundary between them.
+ */
+const FADE_U = 28 / ROAD_LENGTH;
+export function benchmarkWeight(u: number) {
+  if (u < BENCHMARK_U[0]) return 0;
+  return 1 - MathUtils.smoothstep(u, BENCHMARK_U[1] - FADE_U, BENCHMARK_U[1] + FADE_U * 0.25);
+}
+export const BENCHMARK_FADE_END = BENCHMARK_U[1] + FADE_U * 0.25;
+
+/** Stable 0–1 hash of a ground position (independent of scatter order). */
+export function posHash(x: number, z: number, salt = 0) {
+  const h = Math.sin(x * 12.9898 + z * 78.233 + salt * 37.719) * 43758.5453;
+  return h - Math.floor(h);
+}

@@ -168,16 +168,17 @@ export default function Atmosphere() {
       </mesh>
       <hemisphereLight ref={hemi} />
       <directionalLight
+        key={quality /* recreate the shadow map when its resolution changes */}
         ref={sun}
         castShadow={quality !== "low"}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={quality === "high" ? [2048, 2048] : [1024, 1024]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.04}
         shadow-radius={4}
-        shadow-camera-left={-34}
-        shadow-camera-right={34}
-        shadow-camera-top={34}
-        shadow-camera-bottom={-34}
+        shadow-camera-left={-28}
+        shadow-camera-right={28}
+        shadow-camera-top={28}
+        shadow-camera-bottom={-28}
         shadow-camera-near={1}
         shadow-camera-far={200}
       />

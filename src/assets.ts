@@ -57,6 +57,8 @@ export interface VegetationAtlases {
   leafSpray: string;
   /** Rooted grass clump card (RGBA, roots at the bottom). */
   grassClump: string;
+  /** Optional drier/denser second grass variant (breaks repetition). */
+  grassClumpB?: string;
   shrubSpray: string;
   bark: { color: string; normal: string };
 }
@@ -81,8 +83,17 @@ export const ASSETS: {
   appScreens: Partial<Record<WidgetKind, string>>;
 } = {
   logo: { src: "/assets/logo/tripsil-logo.png", alt: "Tripsil", aspect: 453 / 192 },
-  // No licensed production vehicle yet — the procedural placeholder renders. See LICENSES.md / Stage B report.
-  car: null,
+  // INTERIM BENCHMARK VEHICLE — not the final Tripsil car (2-seat concept body). Khronos "CarConcept",
+  // CC-BY 4.0 (Eric Chadwick / Darmstadt Graphics Group; based on a CC0 model by Unity Fan). Khronos and
+  // 3D Commerce logos removed, optimised with tools/optimize-vehicle.mjs. Attribution required — LICENSES.md.
+  car: {
+    url: "/assets/car/benchmark-concept.glb",
+    length: 4.6,
+    wheels: { frontLeft: "WheelFrontL", frontRight: "WheelFrontR", rearLeft: "WheelRearL", rearRight: "WheelRearR" },
+    wheelStaticPattern: "brakepad|caliper",
+    paintMaterials: ["Paint 1 Carmine", "Paint 2 Carmine"],
+    glassMaterials: ["Glass"],
+  },
   // CC0, Poly Haven "Rural Asphalt Road" (1k). Sun direction measured from the brightest texel.
   hdri: { day: "/assets/env/hdri/rural_asphalt_road_1k.hdr", sunDirection: [0.567, 0.714, 0.412] },
   // CC0, Poly Haven "Asphalt 04" (4.04 m tile).
@@ -109,6 +120,7 @@ export const ASSETS: {
   vegetation: {
     leafSpray: "/assets/env/vegetation/leaf_spray.webp",
     grassClump: "/assets/env/vegetation/grass_clump.webp",
+    grassClumpB: "/assets/env/vegetation/grass_clump_b.webp",
     shrubSpray: "/assets/env/vegetation/shrub_spray.webp",
     bark: { color: "/assets/env/vegetation/bark_brown_02_color.webp", normal: "/assets/env/vegetation/bark_brown_02_normal.webp" },
   },

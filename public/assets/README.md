@@ -10,7 +10,7 @@ Never use extracted game assets, editorial-only or non-commercial models.
 |---|---|---|---|
 | `logo` | SVG preferred | — | PNG supplied (official, confirm 2.0 + SVG). |
 | `appScreens.<feature>` | PNG/WebP portrait ~1170×2532 | ≤ 250 KB each | **Missing.** Real Tripsil 2.0 screens: timeline, chat, expenses, split, photos, settle, everyday. |
-| `car` | GLB (Draco / Meshopt / KTX2 — decoders self-hosted) | ≤ 4 MB, ≤ 150–200k tris | **Missing (blocking realism).** See vehicle spec below. |
+| `car` | GLB (Draco / Meshopt / KTX2 — decoders self-hosted) | ≤ 4 MB, ≤ 150–200k tris | **Interim benchmark car** (CC-BY concept car, logos removed). Production car still to be chosen — see spec below. |
 | `hdri.day` | `.hdr` equirect 1k–2k | ≤ 3 MB | ✅ Rural Asphalt Road 1k (CC0). Record `sunDirection` (brightest texel). |
 | `asphalt`, `shoulder`, `terrain` | WebP/KTX2: colour, normal (OpenGL), ARM | 1–2k | ✅ Asphalt 04, Tarred Gravel, Grass Ground (CC0). Set `tileMeters`. |
 | `vegetation` | RGBA card atlases + bark | ≤ 1 MB total | ✅ Stamped from CC0 scans (`tools/build_foliage_atlases.py`). Used on the benchmark stretch. |
@@ -42,6 +42,10 @@ car: {
   glassMaterials: ["Glass"],
 }
 ```
+
+Optimise any candidate with `node tools/optimize-vehicle.mjs <in.glb> public/assets/car/<name>.glb [textureDir] [stripEmissiveIndex]`
+(Meshopt + WebP; simplifies only hidden parts). The runtime pipeline then merges static meshes by material
+(e.g. 109 → 40 meshes) and rebuilds the wheel pivots.
 
 Test any candidate locally with `/?debug&cam=front34|wheel|rear` framings; `/?debug&car=test` loads the dev-only
 Khronos CarConcept (download it to `public/assets/dev/CarConcept.glb` from the Khronos glTF-Sample-Assets repo).

@@ -142,7 +142,7 @@ speed        eases toward targetSpeed (ACCELERATION); progress += speed * dt
 - `prefers-reduced-motion`: chat notifications show as a static conversation (final state, no looping), hero orbit is static, camera cuts instead of sweeping, cruise at 60% speed, no sway/body motion/board rise, instant chapter jumps; CSS animations disabled.
 - Space toggles cruise; arrows/PageUp/PageDown accelerate/reverse; Esc closes a board; progress bar is a keyboard slider; chapter changes announced via aria-live; feature list available as screen-reader text.
 - Portrait/mobile: wider FOV, higher/further camera, chat bubbles move to the bands above/below the car (max 2 visible), compact controls.
-- Quality tiers: high (AO, bloom, MSAA, shadows, DPR ≤ 1.75) → medium (no AO, DPR ≤ 1.25; default under 768 px) → low (no shadows, DPR 1). drei `PerformanceMonitor` steps down on sustained low FPS. Distant trees use low-poly LODs and cast no shadows.
+- Quality tiers: high (AO, bloom, MSAA, 2k shadows) → medium (no AO, 1k shadows; default under 768 px and on integrated/mobile GPUs) → low (no shadows). Render resolution adapts first (per-tier DPR range in `Scene.tsx`); a whole tier is dropped only when resolution is at its floor. Distant trees use far LODs and cast no shadows; benchmark grass density scales by tier.
 
 ## 7. Phase plan
 
@@ -151,6 +151,7 @@ speed        eases toward targetSpeed (ACCELERATION); progress += speed * dt
 - **Master refinement (done):** original hero restored + alternating chat notifications, straight rear chase camera, road elevation, procedural PBR road/ground maps, card-based vegetation + grass, display-style boards, café detail, production asset pipeline (`src/assets.ts`).
 - **R3 Stage A (done):** hero typography/scrim, eyebrow removed, R01 road stripes removed, static reduced-motion chat.
 - **R3 Stage B (done, awaiting visual approval):** CC0 HDRI/asphalt/shoulder/terrain, anti-tiling, vehicle GLB pipeline (tested on a dev-only CC-BY model), self-hosted decoders, benchmark stretch with photo-atlas vegetation + wind, logo backing. **Production car still missing** — the procedural placeholder is not production realism.
+- **Final realism benchmark (in review):** interim CC-BY benchmark car through the GLB pipeline (static-mesh merging, hero waits for the car), adaptive resolution before tier drops, integrated GPUs start on "medium", tree far-LODs, second tree species + grass variant, branch wind, cross-faded boundary to the older vegetation, premium board structure (all boards). The benchmark car is a stand-in, not the final Tripsil vehicle.
 - **Next (Stage C, after approval):** roll the benchmark vegetation/wind across the route, café environment, tree LODs/impostors, KTX2 texture compression; licensed car once chosen.
 - **Phase 3:** real 3D assets (GLTF car, environments), more environments, audio.
 - **Phase 4:** download CTA/end sequence, SEO/static fallback, device testing & performance budget, analytics.

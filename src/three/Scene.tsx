@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
@@ -14,7 +14,7 @@ import Road from "./Road";
 import Landscape from "./Landscape";
 import CafeScenery from "./CafeScenery";
 import FeatureBoards from "./FeatureBoards";
-import Car from "./Car";
+import Car, { vehicleSpec } from "./Car";
 import CameraRig from "./CameraRig";
 import { QualityContext, initialQuality, lowerQuality, type Quality } from "./quality";
 import BenchmarkVegetation from "./BenchmarkVegetation";
@@ -61,18 +61,53 @@ function Effects({ quality }: { quality: Quality }) {
 }
 
 /** The full-screen real-time journey. Client-only (loaded with ssr: false). */
+/**
+ * Adaptive resolution: render scale per tier [floor, ceiling] (ceiling also capped by the device DPR).
+ * On sustained low FPS the resolution drops first in small steps; a whole tier (effects/shadows)
+ * is only given up once resolution is already at its floor. Recovers upward when frames allow.
+ */
+const DPR_RANGE: Record<Quality, [number, number]> = { high: [0.85, 1.75], medium: [0.75, 1.25], low: [0.65, 1] };
+function targetDpr(q: Quality, factor: number) {
+  const [lo, hi] = DPR_RANGE[q];
+  const top = Math.max(lo, Math.min(hi, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1));
+  return Math.round((lo + (top - lo) * factor) * 20) / 20;
+}
+
 export default function Scene() {
   const [quality, setQuality] = useState<Quality>(initialQuality);
+  const [factor, setFactor] = useState(1);
+  const factorRef = useRef(1);
   return (
     <Canvas
       shadows={{ type: PCFShadowMap }}
-      dpr={quality === "high" ? [1, 1.75] : quality === "medium" ? [1, 1.25] : 1}
+      dpr={targetDpr(quality, factor)}
       camera={{ fov: 40, near: 0.3, far: 3000, position: [6, 2, 8] }}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
-      onCreated={() => journey.markReady()}
+      // With a GLB vehicle the Car marks the journey ready once the model is prepared (see Car.tsx).
+      onCreated={() => {
+        performance.mark("canvas-created");
+        if (!vehicleSpec()) journey.markReady();
+      }}
       style={{ touchAction: "none" }}
     >
-      <PerformanceMonitor flipflops={3} onDecline={() => setQuality(lowerQuality)} onFallback={() => setQuality("low")} />
+      <PerformanceMonitor
+        factor={1}
+        step={0.25}
+        flipflops={6}
+        onChange={({ factor: f }) => {
+          factorRef.current = f;
+          setFactor(f);
+        }}
+        onDecline={() => {
+          // Resolution already at the floor → give up a tier, and restart its resolution at the top.
+          if (factorRef.current <= 0.01) {
+            setQuality(lowerQuality);
+            factorRef.current = 1;
+            setFactor(1);
+          }
+        }}
+        onFallback={() => setQuality("low")}
+      />
       <QualityContext.Provider value={quality}>
         {/* Driver first: every other frame callback reads the values it updates. */}
         <JourneyDriver />

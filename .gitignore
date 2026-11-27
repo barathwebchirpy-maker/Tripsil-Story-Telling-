@@ -39,4 +39,4 @@ coverage
 public/assets/dev/
 
 # QA screenshots are generated locally (large PNGs); comparison sheets (*.jpg) are committed
-docs/Tripsil_Refinement_Pack/stage-*-captures/*.png
+docs/Tripsil_Refinement_Pack/*-captures/*.png

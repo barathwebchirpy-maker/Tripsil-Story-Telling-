@@ -1,0 +1,6 @@
+desk auto #2           ready 5405 | hero 36.3 p95 34.5 | journey 35.6 p95 28.4 | calls 166 379 | tris 622933 898449 | MB 8.16 | texMB 86.3
+desk low #2            ready 4957 | hero 48.2 p95 27.8 | journey 43.3 p95 28.1 | calls 89 290 | tris 353616 604716 | MB 8.16 | texMB 86.3
+mobile cpu4x #2        ready 61661 | hero 6.3 p95 430.6 | journey 3.7 p95 375.1 | calls 166 349 | tris 642875 872753 | MB 8.86 | texMB 86.3
+desk auto #3           ready 11581 | hero 36.3 p95 34.6 | journey 32.3 p95 35.1 | calls 164 380 | tris 620483 898529 | MB 8.16 | texMB 86.3
+desk low #3            ready 10725 | hero 47.2 p95 27.8 | journey 38.6 p95 28.6 | calls 87 291 | tris 351166 604796 | MB 8.16 | texMB 86.3
+mobile cpu4x #3        ready 66127 | hero 6.7 p95 381.9 | journey 2.7 p95 791.7 | calls 164 347 | tris 620483 872661 | MB 8.86 | texMB 86.3

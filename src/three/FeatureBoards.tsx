@@ -9,7 +9,8 @@ import { journey } from "@/journey/controller";
 import { useJourney } from "@/journey/useJourney";
 import BoardCard, { BOARD_PX } from "@/components/boards/BoardCard";
 import { BOARD_PLACEMENTS } from "./path";
-import { concreteMaterial, graphiteMaterial, screenMaterial, steelMaterial } from "./materials";
+import { BoxGeometry, CylinderGeometry, MeshStandardMaterial } from "three";
+import { aluminiumMaterial, concreteMaterial, graphiteMaterial, screenMaterial, steelMaterial } from "./materials";
 
 /** drei <Html transform>: 1 CSS px = DISTANCE_FACTOR / 400 world units. */
 const DISTANCE_FACTOR = 3.2;
@@ -18,7 +19,19 @@ const CARD_W = BOARD_PX.width * PX;
 const CARD_H = BOARD_PX.height * PX;
 const FRAME = 0.12;
 const PANEL_Y = 4.1;
-const POST_H = PANEL_Y - CARD_H / 2;
+const BOARD_GEO = {
+  column: new CylinderGeometry(0.13, 0.15, PANEL_Y, 20),
+  plate: new BoxGeometry(0.55, 0.05, 0.55),
+  plinth: new CylinderGeometry(0.42, 0.5, 0.36, 8),
+};
+/** Bezel bars [width, height, x, y] around the screen (brushed aluminium). */
+const BEZEL: [number, number, number, number][] = [
+  [CARD_W + FRAME * 2, 0.045, 0, CARD_H / 2 + FRAME - 0.02],
+  [CARD_W + FRAME * 2, 0.045, 0, -(CARD_H / 2 + FRAME - 0.02)],
+  [0.045, CARD_H + FRAME * 2, CARD_W / 2 + FRAME - 0.02, 0],
+  [0.045, CARD_H + FRAME * 2, -(CARD_W / 2 + FRAME - 0.02), 0],
+];
+const boardLedMaterial = new MeshStandardMaterial({ color: "#fffaf0", emissive: "#fff3e0", emissiveIntensity: 1.6 });
 
 /** Keeps the DOM card mounted long enough to play its close animation. */
 function usePresence(visible: boolean, exitMs = 750) {
@@ -68,38 +81,43 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
   return (
     <group position={placement.position} rotation-y={placement.rotationY}>
       <group ref={lift}>
-        {/* Mounting: steel posts on base plates and concrete footings, with a cross-brace. */}
-        {[-CARD_W * 0.3, CARD_W * 0.3].map((x) => (
-          <group key={x} position={[x, 0, -0.3]}>
-            <mesh position={[0, POST_H / 2, 0]} material={graphiteMaterial} castShadow>
-              <boxGeometry args={[0.24, POST_H, 0.24]} />
-            </mesh>
-            <mesh position={[0, 0.27, 0]} material={steelMaterial} castShadow>
-              <boxGeometry args={[0.52, 0.04, 0.52]} />
-            </mesh>
-            <mesh position={[0, 0.1, 0]} material={concreteMaterial} receiveShadow>
-              <boxGeometry args={[0.8, 0.5, 0.8]} />
-            </mesh>
+        {/* Premium mounted display: round steel columns on chamfered concrete plinths. */}
+        {[-CARD_W * 0.28, CARD_W * 0.28].map((x) => (
+          <group key={x} position={[x, 0, -0.34]}>
+            <mesh position={[0, PANEL_Y / 2, 0]} geometry={BOARD_GEO.column} material={steelMaterial} castShadow />
+            <mesh position={[0, 0.06, 0]} geometry={BOARD_GEO.plate} material={graphiteMaterial} castShadow />
+            <mesh position={[0, -0.12, 0]} geometry={BOARD_GEO.plinth} material={concreteMaterial} receiveShadow castShadow />
           </group>
         ))}
-        <mesh position={[0, POST_H * 0.55, -0.3]} material={graphiteMaterial} castShadow>
-          <boxGeometry args={[CARD_W * 0.6, 0.14, 0.12]} />
-        </mesh>
-        {/* Display cabinet + glossy screen behind the content layer */}
+        {/* Slim anodised cabinet with a brushed-aluminium bezel; rear vent slats for the service side. */}
         <RoundedBox
-          args={[CARD_W + FRAME * 2, CARD_H + FRAME * 2, 0.42]}
-          radius={0.06}
+          args={[CARD_W + FRAME * 2, CARD_H + FRAME * 2, 0.26]}
+          radius={0.05}
           smoothness={3}
-          position={[0, PANEL_Y, -0.23]}
+          position={[0, PANEL_Y, -0.15]}
           material={graphiteMaterial}
           castShadow
           receiveShadow
         />
+        {BEZEL.map(([w, h, x, y], i) => (
+          <mesh key={i} position={[x, PANEL_Y + y, -0.01]} material={aluminiumMaterial}>
+            <boxGeometry args={[w, h, 0.03]} />
+          </mesh>
+        ))}
         <mesh position={[0, PANEL_Y, -0.015]} material={screenMaterial}>
           <planeGeometry args={[CARD_W + 0.05, CARD_H + 0.05]} />
         </mesh>
-        <mesh position={[0, PANEL_Y - CARD_H / 2 - FRAME * 0.55, 0]} material={steelMaterial}>
-          <boxGeometry args={[0.5, 0.025, 0.02]} />
+        {Array.from({ length: 7 }, (_, i) => (
+          <mesh key={i} position={[0, PANEL_Y - CARD_H * 0.36 + i * CARD_H * 0.12, -0.29]} material={steelMaterial}>
+            <boxGeometry args={[CARD_W * 0.82, 0.035, 0.03]} />
+          </mesh>
+        ))}
+        {/* Overhanging LED light bar washing the display face. */}
+        <mesh position={[0, PANEL_Y + CARD_H / 2 + FRAME + 0.07, 0.16]} material={graphiteMaterial} castShadow>
+          <boxGeometry args={[CARD_W * 0.92, 0.09, 0.42]} />
+        </mesh>
+        <mesh position={[0, PANEL_Y + CARD_H / 2 + FRAME + 0.024, 0.3]} rotation-x={Math.PI / 2} material={boardLedMaterial}>
+          <planeGeometry args={[CARD_W * 0.88, 0.05]} />
         </mesh>
         {mounted && (
           <Html transform distanceFactor={DISTANCE_FACTOR} position={[0, PANEL_Y, 0.002]} zIndexRange={[20, 0]}>

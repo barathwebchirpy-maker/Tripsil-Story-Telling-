@@ -1,4 +1,5 @@
-import { Box3, Group, Matrix4, Mesh, Quaternion, Vector3, type Material, type Object3D } from "three";
+import { Box3, BufferGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, Quaternion, Vector3, type Material, type Object3D } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Axis, CarAsset } from "@/assets";
 
 /**
@@ -29,6 +30,8 @@ export interface PreparedVehicle {
   triangles: number;
   /** Diagnostics: oriented size before scaling, and the applied scale. */
   measured: { size: [number, number, number]; scale: number };
+  /** Diagnostics: mesh (draw) count before / after static merging. */
+  meshes?: { before: number; after: number };
 }
 
 const AXES: Record<Axis, Vector3> = {
@@ -177,11 +180,80 @@ export function prepareVehicle(
   for (const child of root.children) child.position.add(offset);
   root.updateWorldMatrix(true, true);
 
+  const drawCallsBefore = countMeshes(root);
+  mergeStaticByMaterial(root, oriented, spec);
+
   return {
     root,
     wheels,
     wheelRadius: spec.wheelRadius ?? (radius || 0.36),
     triangles: Math.round(triangles),
     measured: { size: [size.x, size.y, size.z], scale: s },
+    meshes: { before: drawCallsBefore, after: countMeshes(root) },
   };
+}
+
+function countMeshes(o: Object3D) {
+  let n = 0;
+  o.traverse((c) => (c as Mesh).isMesh && n++);
+  return n;
+}
+
+/** Dequantised float copy of the attributes three needs (meshopt/quantized GLBs use normalised ints). */
+const KEEP_ATTRS = ["position", "normal", "uv", "uv1", "tangent"] as const;
+function toFloatGeometry(src: BufferGeometry) {
+  const g = new BufferGeometry();
+  for (const name of KEEP_ATTRS) {
+    const a = src.getAttribute(name);
+    if (!a) continue;
+    const arr = new Float32Array(a.count * a.itemSize);
+    for (let i = 0; i < a.count; i++) {
+      arr[i * a.itemSize] = a.getX(i);
+      if (a.itemSize > 1) arr[i * a.itemSize + 1] = a.getY(i);
+      if (a.itemSize > 2) arr[i * a.itemSize + 2] = a.getZ(i);
+      if (a.itemSize > 3) arr[i * a.itemSize + 3] = a.getW(i);
+    }
+    g.setAttribute(name, new Float32BufferAttribute(arr, a.itemSize));
+  }
+  if (src.index) g.setIndex(Array.from(src.index.array as ArrayLike<number>));
+  return g;
+}
+
+/**
+ * Draw-call reduction: every non-wheel mesh (wheels already live in their rigs) is baked into
+ * root space and merged with others sharing its material and attribute layout. A 109-mesh
+ * concept car becomes ~25 draws per pass. Interior parts are excluded from shadow casting.
+ */
+function mergeStaticByMaterial(root: Group, staticRoot: Object3D, spec: CarAsset) {
+  const interior = /interior|floor|dash|seat|pedal|steering|license|panel sides/i;
+  const groups = new Map<string, { material: Material; geos: BufferGeometry[]; shadow: boolean }>();
+  const remove: Mesh[] = [];
+  const toRoot = new Matrix4();
+  const invRoot = root.matrixWorld.clone().invert();
+  staticRoot.updateWorldMatrix(true, true);
+  staticRoot.traverse((o) => {
+    const m = o as Mesh;
+    if (!m.isMesh || Array.isArray(m.material)) return; // multi-material meshes stay as they are
+    const g = toFloatGeometry(m.geometry);
+    toRoot.multiplyMatrices(invRoot, m.matrixWorld);
+    g.applyMatrix4(toRoot);
+    const key = `${m.material.uuid}|${KEEP_ATTRS.filter((a) => g.getAttribute(a)).join(",")}|${g.index ? 1 : 0}`;
+    const entry = groups.get(key) ?? { material: m.material, geos: [], shadow: false };
+    entry.geos.push(g);
+    entry.shadow ||= !interior.test(m.name) && !interior.test(m.material.name);
+    groups.set(key, entry);
+    remove.push(m);
+  });
+  for (const m of remove) m.parent?.remove(m);
+  for (const { material, geos, shadow } of groups.values()) {
+    const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+    if (!merged) continue;
+    merged.computeBoundingSphere();
+    const mesh = new Mesh(merged, material);
+    mesh.castShadow = shadow;
+    mesh.receiveShadow = true;
+    mesh.name = `merged:${material.name || "material"}`;
+    root.add(mesh);
+  }
+  void spec;
 }
