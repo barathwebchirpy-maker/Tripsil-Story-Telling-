@@ -49,18 +49,14 @@ function draw(ctx: CanvasRenderingContext2D, feature: Feature, index: number, to
 
   const left = 64;
   const colW = W - left - 40 - 56 - 258;
-  // Eyebrow: "01 / 07 ── PLAN TOGETHER"
+  // Eyebrow: "CHAPTER 02" (index/total kept in the signature for callers).
+  void index;
+  void total;
   ctx.textBaseline = "alphabetic";
   ctx.font = `600 17px ${f}`;
   (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "4px";
-  ctx.fillStyle = "rgba(27,51,94,0.35)";
-  const idx = `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
-  ctx.fillText(idx, left, 78);
-  const idxW = ctx.measureText(idx).width;
-  ctx.fillStyle = "rgba(27,51,94,0.15)";
-  ctx.fillRect(left + idxW + 16, 72, 32, 1.5);
   ctx.fillStyle = BRAND.blue;
-  ctx.fillText(feature.eyebrow.toUpperCase(), left + idxW + 64, 78);
+  ctx.fillText(feature.eyebrow.toUpperCase(), left, 78);
   (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
 
   // Title (bottom-aligned block like the card's mt-auto), body, action pill.
@@ -83,13 +79,15 @@ function draw(ctx: CanvasRenderingContext2D, feature: Feature, index: number, to
     ctx.fillText(l, left, y);
     y += 38;
   }
+  const action = `${feature.portal ? "Explore" : "Take a look"}  →`;
+  ctx.font = `600 20px ${f}`;
+  const pillW = ctx.measureText(action).width + 64;
   ctx.fillStyle = "#f1f4f9";
   ctx.beginPath();
-  ctx.roundRect(left, H - 50 - 64, 198, 64, 32);
+  ctx.roundRect(left, H - 50 - 64, pillW, 64, 32);
   ctx.fill();
   ctx.fillStyle = BRAND.navy;
-  ctx.font = `600 20px ${f}`;
-  ctx.fillText("Take a look  →", left + 32, H - 50 - 25);
+  ctx.fillText(action, left + 32, H - 50 - 25);
 
   // Phone preview (real screenshot when supplied; neutral skeleton otherwise — never invented UI).
   const px = W - 40 - 258;

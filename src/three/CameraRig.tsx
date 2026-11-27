@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { MathUtils, PerspectiveCamera, Vector3 } from "three";
-import { FEATURES, LANE_OFFSET, SHOWCASE_BOARDS } from "@/journey/config";
+import { LANE_OFFSET } from "@/journey/config";
 import { journey } from "@/journey/controller";
 import { BOARD_PLACEMENTS, UP, journeyU, sampleFrame } from "./path";
 import { CAPTURE_HERO, HERO_ORBIT_START } from "@/journey/capture";
@@ -52,7 +52,6 @@ export default function CameraRig() {
       followLook: new Vector3(),
       focus: new Vector3(),
       focusLook: new Vector3(),
-      right: new Vector3(),
       desired: new Vector3(),
       desiredLook: new Vector3(),
       offset: new Vector3(),
@@ -97,33 +96,11 @@ export default function CameraRig() {
     const focused = s.focusedBoard ? BOARD_PLACEMENTS[s.focusedBoard] : null;
     const fb = ease(MathUtils.clamp(journey.focusBlend, 0, 1));
     if (focused && fb > 0.0001) {
-      if (SHOWCASE_BOARDS.has(s.focusedBoard!)) {
-        // M-C showcase framing: the board sits on its own side of the viewport (landscape) or in the upper
-        // part (portrait), leaving the opposite side free for the feature copy. Distances are derived from
-        // the visible frustum so the 8 m display covers ~45 % of the width (landscape) / fits (portrait).
-        const fovT = Math.tan(MathUtils.degToRad(camera.fov / 2));
-        const aspect = size.width / size.height;
-        const dist = portrait ? 9.2 / (2 * fovT * aspect) : 8 / (0.45 * 2 * fovT * aspect);
-        const visW = 2 * dist * fovT * aspect;
-        const visH = 2 * dist * fovT;
-        v.right.crossVectors(focused.normal, UP).negate().normalize(); // screen-right when facing the board
-        const side = FEATURES.find((f) => f.id === s.focusedBoard)?.side === "left" ? -1 : 1;
-        v.focus.copy(focused.position).addScaledVector(focused.normal, dist).addScaledVector(UP, 4.1);
-        v.focusLook.copy(focused.position).addScaledVector(UP, 4.1);
-        if (portrait) {
-          v.focus.addScaledVector(UP, -visH * 0.2);
-          v.focusLook.addScaledVector(UP, -visH * 0.2);
-        } else {
-          v.focus.addScaledVector(v.right, -side * visW * 0.22);
-          v.focusLook.addScaledVector(v.right, -side * visW * 0.22);
-        }
-      } else {
-        v.focus
-          .copy(focused.position)
-          .addScaledVector(focused.normal, portrait ? 15 : 9.6)
-          .addScaledVector(UP, 4.1);
-        v.focusLook.copy(focused.position).addScaledVector(UP, 4.1);
-      }
+      v.focus
+        .copy(focused.position)
+        .addScaledVector(focused.normal, portrait ? 15 : 9.6)
+        .addScaledVector(UP, 4.1);
+      v.focusLook.copy(focused.position).addScaledVector(UP, 4.1);
       v.desired.lerp(v.focus, fb);
       v.desiredLook.lerp(v.focusLook, fb);
     }

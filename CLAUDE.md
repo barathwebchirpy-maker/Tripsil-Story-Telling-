@@ -12,19 +12,24 @@ We borrow interaction model and quality bar, never anyone's assets, layout, copy
 
 > **Redesign brief:** the "Tripsil 2.0 Website Redesign Brief" is expected in `docs/` but was **not present** when the prototype was built. Everything here comes from the kickoff messages and the live tripsil.com site. When the brief is added, reconcile this file with it — the brief wins on any conflict.
 
-## 2. Storytelling concept: "Beyond the Trip"
+## 2. Homepage concept (Version 2 — H-series brief, supersedes the earlier popup/HUD design)
 
-One continuous journey, **not** a stack of landing-page sections. Refine the existing prototype; don't replace the concept.
+A complete, scroll-driven **homepage** where the car is the storytelling and navigation medium, not the whole website. Source of truth for product positioning: the Tripsil 2.0 client brief (`docs/Tripsil_Refinement_Pack/Tripsil_Refinement_Pack/references/Tripsil_2.0_Website_Redesign_Brief.docx`). Content audit + original→V2 mapping + claims to verify: `docs/homepage/H01-audit-and-content-mapping.md`.
 
-1. **Hero — the approved Phase 1 car reveal (do not redesign), cinematic M-A timeline.** Centred blue car with the camera slowly orbiting it (orbit clock starts when the live car is ready, so frame 1 matches the preview still). Timeline from the first hero visual (`IntroOverlay.tsx`, GSAP): 0.35 s headline "Beyond the **Trip**" (#FFFFFF / "Trip" #8CCBFF, Jakarta 700) rises from behind the car (mask bottom = car roof line); 0.9 s subline "Plan trips. Split everyday expenses. Share photos. Stay connected." (#E4EDF7, 500); 1.65 s centred logo; 1.9 s **Explore the Trip** (or when the car is ready, if later — never shown disabled); 2.4 s chat. On Explore the single Header logo travels centre → top-left (FLIP, 0.95 s) during the original 3.2 s camera entry. Reduced motion: everything immediately.
-   - **Loading (M01):** `HeroPreview.tsx` shows a matching still of the real scene (`public/hero/preview-{landscape,portrait}.webp`, regenerate with `node tools/capture-hero-preview.mjs <baseUrl>` whenever car/lighting/hero camera change) in the server HTML, then cross-fades to the live canvas. Page backdrop matches the scene (no white frame). Hero assets preloaded in `layout.tsx`. Shader warm-up (`Scene.tsx` ShaderWarmup + `three/warm.ts`): render loop held from frame 1; programs built mesh-by-mesh with yields against a render target (post-processing variants), `compileAsync` (KHR_parallel_shader_compile), uniform tables pre-read in chunks, textures uploaded one per task. Car and deferred café use the same hidden compile-then-reveal path. `?capture=hero` renders the scene only (preview capture).
-   - **Supplementary chat notifications** (`components/ui/ChatNotifications.tsx`): small bubbles in the negative space beside the car, strictly LEFT → RIGHT → LEFT → RIGHT — Arun "Bro, can we plan a trip?", Priya "This weekend?", Kavin "I'm in!", Nila "Let's plan it on Tripsil!". start at the hero timeline's 2.4 s beat, ~1.7 s apart, max 3 visible (2 on mobile), older ones fade, loops after a pause, fade out on Explore. Never over the headline, car or CTA. HTML/CSS only, independent of the 3D scene.
-2. **Entry** — Phase 1 transition: camera blends from the orbit to the chase camera over 3.2 s (power2.inOut) while cruising eases in.
-3. **The drive** — the car always cruises slowly; scrolling accelerates it, then it eases back to cruise. Chapter navigation and a progress bar allow jumps.
-4. **Changing places** — environments blend as the car moves (Phase 1: open highway → golden-hour roadside café).
-5. **Feature boards** — roadside boards (~45 m apart, alternating sides) rise as the car approaches; opening one brings the car to a soft stop and the camera swings to it; closing resumes the drive.
-   - **Cinematic showcase (M-C benchmark, `SHOWCASE_BOARDS` in `config.ts`, currently only `split`):** on open the camera frames the board on its own side of the viewport (portrait: upper half); the board's copy column leaves the display and the app screen centres (`.board-card[data-showcase]`), a sharp DOM bezel covers the 3D frame; `FocusBlur.tsx` softens/dims the WebGL canvas element only (CSS filter — no extra render pass; phones: dim only); `ui/FeatureShowcase.tsx` reveals label → headline → body → "Continue the journey" on the opposite side over a directional gradient (masked, hero motion language) and reverses on close (board click, close control, Esc, scroll). Other boards keep the classic presentation until the benchmark is approved (Stage M-D).
-6. **Feature order:** trip planning → group chat → travel expenses → expense splitting → photo sharing → settlements → everyday expense splitting after the trip.
+**DRIVING → APPROACHING → BOARD EXPANSION → FULL-SCREEN WEBSITE CHAPTER → READING → COLLAPSE → RESUME → NEXT DESTINATION**
+
+1. **Header (all states, `ui/Header.tsx`):** logo left · Home, Features, About, FAQ, Contact, Blog centred · *Download Tripsil App* right (opens the homepage's own download section). Home stays active everywhere on the homepage (route-based, `aria-current`). Features/About/FAQ/Contact/Blog temporarily open the verified tripsil.com (V1) pages in a new tab; V2 routes reserved. Mobile: compact header + menu. No bottom HUD — only a small corner pause/resume (`ui/JourneyPause.tsx`) and a one-line cue when the car rests at a stop.
+2. **Hero (approved, keep):** rotating car, masked "Beyond the **Trip**" reveal (#FFFFFF / "Trip" #8CCBFF), subline, centred logo (the single header logo FLIP-moved into the hero slot), alternating chat, Explore → logo travels to the header (0.95 s) during the original 3.2 s entry. Below the CTA: link to the standard homepage.
+   - **Loading (M01):** matching preview still (`HeroPreview.tsx`, regenerate with `node tools/capture-hero-preview.mjs <baseUrl>` after car/lighting/hero-camera changes), shader warm-up in `Scene.tsx` + `three/warm.ts`, no white frame.
+3. **Journey:** slow cruise + scroll acceleration, straight rear chase camera, physical accel/brake limits, correct wheel rotation and brake lights (see §5).
+4. **Boards = chapter previews** (`FEATURES` in `config.ts`): Meet Tripsil, Trip Planner, Split Expenses, Photo Sharing, Chat, Beyond the Trip. A board with `portal: true` is a **gate**: the car brakes to rest `PORTAL_STOP_LEAD` before it; scrolling on (after a 0.6 s settle) or clicking the board expands it into its chapter. **H03 benchmark: only Trip Planner has `portal: true`** — roll out after approval (H04); other boards keep the classic focus.
+5. **Portal (`components/Portal.tsx`):** real HTML chapter in a layer below the header; the clip window grows from the board's live projected rect (`[data-board-card]`), road softens (`three/FocusBlur.tsx`), 3D rendering stops while the chapter fully covers it. The chapter scroller owns scrolling; an extra deliberate scroll past the end (wheel/touch/PageDown/Space/End) collapses forward and the car resumes; past the top (or Esc / "Back to the road") returns to the road with the car still at the board.
+6. **Finale (`home/Finale.tsx`):** at the end of the road (`FINALE_AT`) the same mechanism opens How it works → Who it's for → FAQ/trust → Download → footer. The homepage ends there (no loop).
+7. **Standard homepage (`StandardHome.tsx`, `/?view=standard`, automatic without WebGL):** the same chapters as one normally scrolling document — the lightweight/accessible alternative.
+8. **Chapter content (`components/home/`):** `content.ts` (verified store links, support email, V1 URLs, nav), `ui.tsx` (Section, Illustrative/Phone frames, StoreButtons, icon set), `chapters/TripPlanner.tsx` (full H03 chapter), `chapters/Pillars.tsx` (H02 skeletons), `Finale.tsx`. Illustrative mockups are always labelled; real 2.0 screenshots, official badges and verified reviews are pending.
+
+### Journey state (controller.ts)
+`journey.mode`: HERO · ENTERING · DRIVING · APPROACHING_BOARD · EXPANDING_BOARD · CONTENT_ACTIVE · COLLAPSING_BOARD · RESUMING · JOURNEY_COMPLETE (derived). Snapshot: `portal`, `portalPhase` (idle/expanding/open/collapsing), `arrived` (gate the car rests at). Methods: `openPortal`, `setPortalPhase`, `closePortal("forward"|"back")`, `finishPortal`. `GATES` = portal boards + finale.
 
 ### Feature source of truth (do not invent features)
 
@@ -104,7 +109,10 @@ src/
   components/
     Experience.tsx        client root: wheel/touch/key input -> controller, overlays, a11y text
     Logo.tsx, people.tsx  temporary wordmark; the four friends
-    ui/                   IntroOverlay (hero), ChatNotifications, Header, JourneyControls, EndCard
+    ui/                   IntroOverlay (hero), ChatNotifications, Header (website nav), JourneyPause
+    Portal.tsx            board → full-screen chapter transition + scroll ownership (H03)
+    StandardHome.tsx      conventional homepage (?view=standard / no WebGL)
+    home/                 homepage content: content.ts, ui.tsx, chapters/, Finale.tsx
     boards/               BoardCard (layout), AppPreview (real screenshot slot / neutral placeholder)
   assets.ts               PRODUCTION ASSET MANIFEST (null = procedural placeholder); spec in public/assets/README.md, licences in public/assets/LICENSES.md
 tools/build_foliage_atlases.py  rebuilds the vegetation card atlases from CC0 Poly Haven scans
@@ -128,7 +136,7 @@ speed        eases toward targetSpeed (ACCELERATION), capped at MAX_ACCEL 8 / MA
 - Default: slow continuous cruise (`CRUISE_SPEED` ≈ 105 s for the whole route).
 - Scroll adds boost (`SCROLL_GAIN` per px, clamped by `MAX_BOOST` / `MAX_REVERSE`); boost decays with `BOOST_DECAY`, so speed eases back to cruise when scrolling stops. Scrolling up briefly reverses.
 - Opening a board → cruise eases to 0 (`CRUISE_EASE_OUT`) and boost is cut: soft stop. Closing (or scrolling) clears focus → cruise eases back in (`CRUISE_EASE_IN`).
-- Chapter buttons / progress bar use `goTo()` (cubic Hermite drive integrated in `tick()`: starts at the current speed, arrives at cruising speed — no stop at either end) or `seek()` (scrub = cut); cruising continues afterwards.
+- Programmatic travel uses `goTo()` (cubic Hermite drive integrated in `tick()`: starts at the current speed, arrives at cruising speed — no stop at either end) or `seek()` (scrub = cut); cruising continues afterwards.
 - `velocity` and `acceleration` are *measured* from progress change and drive steering, body pitch/roll, brake lights and camera.
 - **Wheels (M08):** angle = distance the car actually moved / measured tyre radius (frame-rate independent, 0 % slip; a >3 m jump per frame is a cut, not a drive). Body pitch/roll/bounce move the chassis only — wheels stay on the road and on their hubs. Validate with `/?debug&cam=wheel|rearwheel`.
 - **Brake lights:** the car's `brakeLightMaterials` brighten (up to ×2.2 emissive) with measured deceleration above 1.5 m/s², stay on while stopped at a board / paused, and return to tail-light level on pull-away. Never during steady cruising.
@@ -151,7 +159,7 @@ speed        eases toward targetSpeed (ACCELERATION), capped at MAX_ACCEL 8 / MA
 ## 6. Accessibility, responsiveness & performance
 
 - `prefers-reduced-motion`: chat notifications show as a static conversation (final state, no looping), hero orbit is static, camera cuts instead of sweeping, cruise at 60% speed, no sway/body motion/board rise, instant chapter jumps; CSS animations disabled.
-- Space toggles cruise; arrows/PageUp/PageDown accelerate/reverse; Esc closes a board; progress bar is a keyboard slider; chapter changes announced via aria-live; feature list available as screen-reader text.
+- Space toggles cruise (and the corner pause button); arrows/PageUp/PageDown accelerate/reverse; Esc closes a board or leaves a chapter; chapter changes announced via aria-live; the standard homepage (`/?view=standard`) is linked from the hero and the screen-reader text.
 - Portrait/mobile: wider FOV, higher/further camera, chat bubbles move to the bands above/below the car (max 2 visible), compact controls.
 - Quality tiers: high (AO, bloom, MSAA, 2k shadows) → medium (no AO, 1k shadows; default under 768 px and on integrated/mobile GPUs) → low (no shadows). Render resolution adapts first (per-tier DPR range in `Scene.tsx`); a whole tier is dropped only when resolution is at its floor. Distant trees use far LODs and cast no shadows; benchmark grass density scales by tier.
 

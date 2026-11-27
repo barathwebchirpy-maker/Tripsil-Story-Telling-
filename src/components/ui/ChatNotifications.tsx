@@ -20,8 +20,8 @@ interface Note {
 }
 
 const NOTES: Note[] = [
-  { from: "arun", text: "Bro, can we plan a trip?", side: "left", top: 35, topMobile: 27 },
-  { from: "priya", text: "This weekend?", side: "right", top: 42, topMobile: 33 },
+  { from: "arun", text: "Bro, can we plan a trip?", side: "left", top: 35, topMobile: 31 },
+  { from: "priya", text: "This weekend?", side: "right", top: 42, topMobile: 37 },
   { from: "kavin", text: "I’m in!", side: "left", top: 55, topMobile: 63 },
   { from: "nila", text: "Let’s plan it on Tripsil!", side: "right", top: 62, topMobile: 69 },
 ];

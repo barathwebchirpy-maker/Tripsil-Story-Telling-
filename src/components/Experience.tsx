@@ -8,9 +8,10 @@ import { useJourney, useReducedMotionSync } from "@/journey/useJourney";
 import Header from "./ui/Header";
 import IntroOverlay from "./ui/IntroOverlay";
 import ChatNotifications from "./ui/ChatNotifications";
-import FeatureShowcase from "./ui/FeatureShowcase";
-import JourneyControls from "./ui/JourneyControls";
-import EndCard from "./ui/EndCard";
+import JourneyPause from "./ui/JourneyPause";
+import Portal, { openPortalAt } from "./Portal";
+import StandardHome from "./StandardHome";
+import { DOWNLOAD_EVENT } from "./ui/Header";
 import HeroPreview from "./HeroPreview";
 import { CAPTURE_HERO } from "@/journey/capture";
 
@@ -33,6 +34,25 @@ export default function Experience() {
   // Preview-capture mode renders only the 3D scene (switched on after hydration to keep SSR markup identical).
   const [capture, setCapture] = useState(false);
   useEffect(() => setCapture(CAPTURE_HERO), []);
+  // Standard (non-cinematic) homepage: chosen via ?view=standard, or automatic without WebGL.
+  const [standard, setStandard] = useState<null | "chosen" | "no-webgl">(null);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("view") === "standard") return setStandard("chosen");
+    try {
+      const c = document.createElement("canvas");
+      if (!(c.getContext("webgl2") || c.getContext("webgl"))) setStandard("no-webgl");
+    } catch {
+      setStandard("no-webgl");
+    }
+  }, []);
+
+  // "Download Tripsil App" (header): the homepage's own download section in the finale.
+  useEffect(() => {
+    if (standard) return;
+    const onDownload = () => openPortalAt("finale", "download");
+    window.addEventListener(DOWNLOAD_EVENT, onDownload);
+    return () => window.removeEventListener(DOWNLOAD_EVENT, onDownload);
+  }, [standard]);
 
   // Opt-in diagnostics: /?debug exposes the controller as window.__journey.
   useEffect(() => {
@@ -42,16 +62,20 @@ export default function Experience() {
   }, []);
 
   useEffect(() => {
+    if (standard) return; // the standard homepage scrolls natively
     let touchY: number | null = null;
     const isUi = (t: EventTarget | null) => t instanceof Element && !!t.closest("[data-ui]");
 
+    // While a website chapter is open it owns scrolling (Portal); the journey ignores input.
+    const chapterOpen = () => journey.getSnapshot().portal !== null;
     const onWheel = (e: WheelEvent) => {
+      if (chapterOpen()) return;
       if (isUi(e.target) && !journey.getSnapshot().started) return;
       e.preventDefault();
       journey.impulse(wheelPixels(e));
     };
     const onTouchStart = (e: TouchEvent) => {
-      touchY = isUi(e.target) ? null : e.touches[0].clientY;
+      touchY = isUi(e.target) || chapterOpen() ? null : e.touches[0].clientY;
     };
     const onTouchMove = (e: TouchEvent) => {
       if (touchY === null) return;
@@ -61,7 +85,7 @@ export default function Experience() {
     };
     const onTouchEnd = () => (touchY = null);
     const onKey = (e: KeyboardEvent) => {
-      if (!journey.getSnapshot().started) return;
+      if (!journey.getSnapshot().started || chapterOpen()) return;
       const interactive = (e.target as Element).closest?.("button, a, input, [role='slider']");
       if (e.code === "Space" && !interactive) {
         e.preventDefault();
@@ -89,7 +113,9 @@ export default function Experience() {
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [standard]);
+
+  if (standard) return <StandardHome reason={standard} />;
 
   return (
     <>
@@ -103,9 +129,8 @@ export default function Experience() {
           <Header />
           <ChatNotifications />
           <IntroOverlay />
-          <FeatureShowcase />
-          <JourneyControls />
-          <EndCard />
+          <Portal />
+          <JourneyPause />
         </>
       )}
 
@@ -121,6 +146,7 @@ export default function Experience() {
             </li>
           ))}
         </ul>
+        <a href="/?view=standard">Read the homepage as a standard page</a>
         <a href="/credits">Asset credits</a>
       </section>
     </>

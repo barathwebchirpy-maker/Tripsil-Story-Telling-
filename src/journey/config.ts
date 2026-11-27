@@ -50,12 +50,6 @@ export const LANE_OFFSET = -1.9;
 export const BOARD_OFFSET = 10.2;
 /** Board is "on stage" between t - BOARD_LEAD and t + BOARD_TRAIL. */
 export const BOARD_LEAD = 0.085;
-/**
- * M-C cinematic board showcase (benchmark): boards listed here open with the new presentation —
- * board on its own side of the viewport, feature copy on the opposite side, soft background blur,
- * masked text reveal. Roll out to every board only after the benchmark is approved (Stage M-D).
- */
-export const SHOWCASE_BOARDS: ReadonlySet<string> = new Set(["split"]);
 export const BOARD_TRAIL = 0.028;
 
 export type EnvironmentId = "highway" | "cafe";
@@ -68,38 +62,57 @@ export interface Chapter {
   environment: EnvironmentId;
 }
 
+/**
+ * Internal journey chapters (homepage story beats). Not website navigation: the visitor stays on Home
+ * throughout; these only drive the screen-reader announcement and environment palette.
+ */
 export const CHAPTERS: Chapter[] = [
-  { id: "plan", index: "01", label: "The Plan", start: 0, environment: "highway" },
-  { id: "road", index: "02", label: "On the Road", start: 0.19, environment: "highway" },
-  { id: "cafe", index: "03", label: "The Café Stop", start: 0.4, environment: "cafe" },
-  { id: "beyond", index: "04", label: "Beyond the Trip", start: 0.66, environment: "cafe" },
+  { id: "meet", index: "01", label: "Meet Tripsil", start: 0, environment: "highway" },
+  { id: "planner", index: "02", label: "Trip Planner", start: 0.12, environment: "highway" },
+  { id: "split", index: "03", label: "Split Expenses", start: 0.25, environment: "highway" },
+  { id: "photos", index: "04", label: "Photo Sharing", start: 0.45, environment: "cafe" },
+  { id: "chat", index: "05", label: "Chat", start: 0.6, environment: "cafe" },
+  { id: "beyond", index: "06", label: "Beyond the Trip", start: 0.68, environment: "cafe" },
 ];
 
-export type WidgetKind = "timeline" | "chat" | "expenses" | "split" | "photos" | "settle" | "everyday";
+/** Homepage chapter ids that have a roadside board. */
+export type WidgetKind = "meet" | "planner" | "split" | "photos" | "chat" | "everyday";
 
 export interface Feature {
   id: string;
   /** Journey progress at which the car passes the board. */
   t: number;
   side: "left" | "right";
+  /** Chapter label on the board, e.g. "Chapter 02". */
   eyebrow: string;
   title: string;
+  /** Short benefit line (client brief wording). */
   body: string;
   widget: WidgetKind;
+  /**
+   * Board → full-screen website chapter (H03 portal). The car stops at `t - PORTAL_STOP_LEAD`
+   * (board ahead, beside the road); further scrolling or a click expands the board into the chapter.
+   * Enabled on the Trip Planner benchmark only until it is approved (H04 rollout).
+   */
+  portal?: boolean;
 }
 
+/** Progress before a portal board where the car comes to rest (~31 m: board in view ahead, also in portrait). */
+export const PORTAL_STOP_LEAD = 0.05;
+/** Progress at which the journey reaches its destination: the homepage finale (How it works → footer). */
+export const FINALE_AT = 0.9;
+
 /**
- * Feature boards, ~45 m apart, alternating sides. Names follow tripsil.com/features.
- * "everyday" comes from the storytelling brief — confirm wording with the client.
+ * Roadside boards = homepage chapters (pillars per the Tripsil 2.0 client brief), ~45 m+ apart.
+ * Headlines are the client brief's suggested website headlines.
  */
 export const FEATURES: Feature[] = [
-  { id: "timeline", t: 0.075, side: "left", eyebrow: "Plan together", title: "Smart Trip Timeline", body: "One shared day-by-day plan.", widget: "timeline" },
-  { id: "chat", t: 0.15, side: "right", eyebrow: "Talk it through", title: "Built-in Group Chat", body: "A chat for every trip, next to the plan.", widget: "chat" },
-  { id: "expenses", t: 0.225, side: "left", eyebrow: "On the road", title: "Travel Expenses", body: "Log every spend as it happens.", widget: "expenses" },
-  { id: "split", t: 0.3, side: "right", eyebrow: "Fair shares", title: "Expense Splitting", body: "Split equally or by custom share.", widget: "split" },
-  { id: "memories", t: 0.545, side: "left", eyebrow: "Keep the moments", title: "Shared Trip Memories", body: "One album for the group, by day.", widget: "photos" },
-  { id: "settle", t: 0.62, side: "right", eyebrow: "Settle up", title: "Who Owes Whom", body: "Clear balances. Settle in a tap.", widget: "settle" },
-  { id: "everyday", t: 0.72, side: "left", eyebrow: "Beyond the trip", title: "Everyday Splitting", body: "Keep splitting shared costs at home.", widget: "everyday" },
+  { id: "meet", t: 0.075, side: "left", eyebrow: "Chapter 01", title: "Meet Tripsil", body: "One app for the trip — and everyday life with friends.", widget: "meet" },
+  { id: "planner", t: 0.15, side: "right", eyebrow: "Chapter 02", title: "Trip Planner", body: "Every destination. One itinerary.", widget: "planner", portal: true },
+  { id: "split", t: 0.3, side: "right", eyebrow: "Chapter 03", title: "Split Expenses", body: "Split bills, not friendships.", widget: "split" },
+  { id: "photos", t: 0.545, side: "left", eyebrow: "Chapter 04", title: "Photo Sharing", body: "Your memories deserve more than a group chat.", widget: "photos" },
+  { id: "chat", t: 0.62, side: "right", eyebrow: "Chapter 05", title: "Chat", body: "Stay connected, wherever life takes you.", widget: "chat" },
+  { id: "everyday", t: 0.72, side: "left", eyebrow: "Chapter 06", title: "Beyond the Trip", body: "Dinners, rent, birthdays — the same app after you're home.", widget: "everyday" },
 ];
 
 export interface EnvironmentPalette {

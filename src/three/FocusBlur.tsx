@@ -4,11 +4,10 @@ import { useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { MathUtils } from "three";
 import { journey } from "@/journey/controller";
-import { SHOWCASE_BOARDS } from "@/journey/config";
 import { MOBILE } from "./device";
 
 /**
- * M12 selective background focus for showcase boards (benchmark).
+ * Selective background focus while a board expands into / collapses from its website chapter (H03).
  *
  * The 3D scene (road, landscape, trees, café, car) is softened with a CSS filter on the WebGL canvas
  * element ONLY. Everything that must stay sharp lives in independent DOM layers above it: the board's
@@ -17,15 +16,18 @@ import { MOBILE } from "./device";
  * stall), and keeping it always on costs a full-resolution multi-pass every frame. The compositor blur
  * costs nothing while closed and needs no shader. Phones: dimming only (no blur), per the brief.
  */
-const BLUR_PX = MOBILE ? 0 : 3.2;
-const DIM = MOBILE ? 0.16 : 0.1;
+/** Diagnostics: /?debug&noblur disables the canvas filter (A/B performance checks). */
+const NOBLUR = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("noblur");
+const BLUR_PX = MOBILE || NOBLUR ? 0 : 3.2;
+const DIM = NOBLUR ? 0 : MOBILE ? 0.16 : 0.1;
 
 export default function FocusBlur() {
   const canvas = useThree((s) => s.gl.domElement);
   const st = useRef({ amount: 0, written: -1 }).current;
   useFrame((_, delta) => {
     const s = journey.getSnapshot();
-    const target = s.focusedBoard && SHOWCASE_BOARDS.has(s.focusedBoard) ? 1 : 0;
+    // H03: the road softens while a board expands into its chapter (and sharpens as it collapses).
+    const target = s.portal && s.portalPhase !== "collapsing" ? 1 : 0;
     const dt = Math.min(delta, 0.05);
     // ~150–750 ms ramp on open; slightly quicker release on close.
     st.amount = s.reducedMotion ? target : MathUtils.damp(st.amount, target, target ? 3.2 : 4, dt);

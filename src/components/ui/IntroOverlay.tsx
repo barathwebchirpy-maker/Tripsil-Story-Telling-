@@ -107,7 +107,7 @@ export default function IntroOverlay() {
       <div
         data-ui
         aria-hidden={started}
-        className={`pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-between px-6 pb-14 pt-12 text-center transition-opacity delay-300 duration-700 sm:pb-16 sm:pt-[60px] ${
+        className={`pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-between px-6 pb-12 pt-[88px] text-center transition-opacity delay-300 duration-700 sm:pb-14 lg:pt-[104px] ${
           started ? "opacity-0" : "opacity-100"
         }`}
       >
@@ -132,6 +132,7 @@ export default function IntroOverlay() {
           </div>
         </div>
 
+        <div className="flex flex-col items-center">
         <button
           ref={cta}
           type="button"
@@ -142,6 +143,17 @@ export default function IntroOverlay() {
         >
           {ready ? "Explore the Trip" : "Preparing the road…"}
         </button>
+        {/* Conventional alternative (H-brief §12): the same homepage as a normally scrolling page. */}
+        <a
+          href="/?view=standard"
+          tabIndex={started ? -1 : 0}
+          className={`pointer-events-auto mt-4 text-[13px] font-semibold text-white/75 underline-offset-4 transition-opacity duration-700 [text-shadow:0_1px_10px_rgba(4,10,22,0.5)] hover:text-white hover:underline ${
+            ctaBeat && ready && !started ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          Prefer reading? View the standard homepage
+        </a>
+        </div>
       </div>
     </>
   );
