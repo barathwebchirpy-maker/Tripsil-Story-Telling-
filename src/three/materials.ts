@@ -15,6 +15,7 @@ import {
 import { BRAND, ENVIRONMENTS } from "@/journey/config";
 import { ASSETS, type PbrSet } from "@/assets";
 import { asphaltSet, foliageTexture, groundSet } from "./textures";
+import { MOBILE } from "./device";
 
 /**
  * Shared materials. Environment-dependent colours (terrain, foliage, lamps)
@@ -35,7 +36,7 @@ function loadPbr(set: PbrSet, repeat: number, anisotropy = 8) {
     return t;
   };
   const arm = set.roughness ? load(set.roughness, false) : undefined;
-  return { map: load(set.color, true), normalMap: load(set.normal, false), roughnessMap: arm, aoMap: arm };
+  return { map: load(MOBILE && set.colorLite ? set.colorLite : set.color, true), normalMap: load(set.normal, false), roughnessMap: arm, aoMap: arm };
 }
 
 /** Road ribbons map v = distance / ribbon width, u = 0..1 across: one repeat = width / tile metres on both axes. */
@@ -130,7 +131,7 @@ if (ASSETS.terrain) antiTile(terrainMaterial, { blendScale: 0.09, macro: 0.16, m
 
 export const asphaltMaterial = new MeshStandardMaterial({
   // Asphalt 04 is a light, weathered surface; the tint brings it to a mid-dark highway grey.
-  color: ASSETS.asphalt ? "#55585e" : "#4a4d53",
+  color: ASSETS.asphalt ? "#62656b" : "#4a4d53",
   map: asphalt.map,
   roughnessMap: asphalt.roughnessMap,
   normalMap: asphalt.normalMap,

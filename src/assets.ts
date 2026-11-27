@@ -22,6 +22,8 @@ export type Axis = "+x" | "-x" | "+y" | "-y" | "+z" | "-z";
 export interface CarAsset {
   /** GLB/glTF (Draco, Meshopt or KTX2 supported). */
   url: string;
+  /** Optional phone LOD (same node names), used on mobile devices. */
+  liteUrl?: string;
   /**
    * Up / forward axes of the LOADED glTF scene (after its own node transforms). Defaults +Y / +Z.
    * The pipeline rotates the model to three.js +Y up, +Z forward.
@@ -45,6 +47,8 @@ export interface CarAsset {
 
 export interface PbrSet {
   color: string;
+  /** Optional lower-resolution colour map for phones. */
+  colorLite?: string;
   normal: string;
   /** ARM (AO, roughness, metalness in R, G, B) or a plain roughness map (read from G). Optional. */
   roughness?: string;
@@ -68,7 +72,7 @@ export const ASSETS: {
   logo: { src: string; alt: string; aspect: number } | null;
   car: CarAsset | null;
   /** Equirectangular HDR environment for image-based lighting and reflections. */
-  hdri: { day: string; /** Sun direction measured in the HDRI (three.js world axes). */ sunDirection: [number, number, number] } | null;
+  hdri: { day: string; /** Sun direction measured in the source HDRI (reference; the scene sun is art-directed in config.ts). */ sunDirection: [number, number, number] } | null;
   asphalt: PbrSet | null;
   shoulder: PbrSet | null;
   terrain: PbrSet | null;
@@ -88,17 +92,22 @@ export const ASSETS: {
   // 3D Commerce logos removed, optimised with tools/optimize-vehicle.mjs. Attribution required — LICENSES.md.
   car: {
     url: "/assets/car/benchmark-concept.glb",
+    liteUrl: "/assets/car/benchmark-concept-lite.glb",
     length: 4.6,
     wheels: { frontLeft: "WheelFrontL", frontRight: "WheelFrontR", rearLeft: "WheelRearL", rearRight: "WheelRearR" },
     wheelStaticPattern: "brakepad|caliper",
     paintMaterials: ["Paint 1 Carmine", "Paint 2 Carmine"],
     glassMaterials: ["Glass"],
   },
-  // CC0, Poly Haven "Rural Asphalt Road" (1k). Sun direction measured from the brightest texel.
-  hdri: { day: "/assets/env/hdri/rural_asphalt_road_1k.hdr", sunDirection: [0.567, 0.714, 0.412] },
+  // CC0, Poly Haven "Spaichingen Hill" (1k, Andreas Mischok) — late-afternoon sun at 12.8° elevation, blue sky.
+  // Sun direction = luminance-weighted centroid of the sun disc. (Previous midday HDRI: rural_asphalt_road_1k.hdr.)
+  // The image-based fill uses a copy with the sun disc clamped to 6× median sky luminance: the shadow-casting
+  // directional light supplies the sun, so shadows are not washed out by unshadowed sunlight from the IBL.
+  hdri: { day: "/assets/env/hdri/spaichingen_hill_1k_nosun.hdr", sunDirection: [0.788, 0.222, 0.574] },
   // CC0, Poly Haven "Asphalt 04" (4.04 m tile).
   asphalt: {
     color: "/assets/env/road/asphalt_04_color.webp",
+    colorLite: "/assets/env/road/asphalt_04_color_1k.webp",
     normal: "/assets/env/road/asphalt_04_normal.webp",
     roughness: "/assets/env/road/asphalt_04_arm.webp",
     tileMeters: 4.04,

@@ -35,6 +35,13 @@ export default function EndCard() {
             Get Tripsil
           </a>
         </div>
+        <a
+          href="/credits"
+          tabIndex={ended ? 0 : -1}
+          className={`mt-5 inline-block text-[12px] font-medium text-navy/55 underline-offset-4 hover:text-navy hover:underline ${ended ? "pointer-events-auto" : ""}`}
+        >
+          Credits
+        </a>
       </div>
     </div>
   );

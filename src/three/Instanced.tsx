@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { BufferGeometry, Color, InstancedMesh, Material, Object3D } from "three";
 
 export interface InstanceTransform {
@@ -21,10 +21,35 @@ interface Props {
   receiveShadow?: boolean;
   /** Alpha-tested depth material so shadows follow cut-out foliage. */
   depthMaterial?: Material;
+  /** Spatial chunk size in metres (0 = single mesh). */
+  chunk?: number;
 }
 
-/** Static instanced mesh from a list of transforms. */
-export default function Instanced({ geometry, material, items, castShadow, receiveShadow, depthMaterial }: Props) {
+/**
+ * Off-screen culling: instances are split into spatial chunks (default 140 m cells), each its own
+ * InstancedMesh with a tight bounding sphere, so three.js frustum-culls whole chunks that are behind
+ * or beside the camera instead of running the vertex shader for every plant on the route.
+ */
+export default function Instanced({ chunk = 140, ...props }: Props) {
+  const chunks = useMemo(() => {
+    if (!chunk || props.items.length < 64) return [props.items];
+    const cells = new Map<string, InstanceTransform[]>();
+    for (const it of props.items) {
+      const key = `${Math.floor(it.position[0] / chunk)}|${Math.floor(it.position[2] / chunk)}`;
+      (cells.get(key) ?? cells.set(key, []).get(key)!).push(it);
+    }
+    return [...cells.values()];
+  }, [props.items, chunk]);
+  return (
+    <>
+      {chunks.map((items, i) => (
+        <InstancedChunk key={i} {...props} items={items} />
+      ))}
+    </>
+  );
+}
+
+function InstancedChunk({ geometry, material, items, castShadow, receiveShadow, depthMaterial }: Omit<Props, "chunk">) {
   const ref = useRef<InstancedMesh>(null);
 
   useLayoutEffect(() => {

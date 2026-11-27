@@ -66,7 +66,8 @@ const skyFragment = /* glsl */ `
 
     // Sun disc, glow and broad scattering.
     float s = max(dot(dir, normalize(uSunDir)), 0.0);
-    c += uSunColor * (pow(s, 900.0) * 1.6 + pow(s, 32.0) * 0.16 + pow(s, 5.0) * 0.07);
+    // Crisp disc, restrained halo (no broad glare when the camera faces the low sun).
+    c += uSunColor * (pow(s, 1800.0) * 1.2 + pow(s, 96.0) * 0.1 + pow(s, 6.0) * 0.05);
 
     // Soft high cloud layer.
     if (h > 0.0) {
@@ -173,14 +174,14 @@ export default function Atmosphere() {
         castShadow={quality !== "low"}
         shadow-mapSize={quality === "high" ? [2048, 2048] : [1024, 1024]}
         shadow-bias={-0.0003}
-        shadow-normalBias={0.04}
+        shadow-normalBias={0.05 /* low sun → grazing angles */}
         shadow-radius={4}
         shadow-camera-left={-28}
         shadow-camera-right={28}
         shadow-camera-top={28}
         shadow-camera-bottom={-28}
         shadow-camera-near={1}
-        shadow-camera-far={200}
+        shadow-camera-far={220}
       />
       <primitive object={sunTarget} />
     </>

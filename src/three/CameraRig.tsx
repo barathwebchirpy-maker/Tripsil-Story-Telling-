@@ -9,12 +9,12 @@ import { BOARD_PLACEMENTS, UP, journeyU, sampleFrame } from "./path";
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-/** Diagnostics only (/?debug&cam=wheel|front34|rear): fixed close-up framings for vehicle QA captures. */
+/** Diagnostics only (/?debug&cam=wheel|front34|rear|side|chase): fixed framings for vehicle/lighting QA captures. */
 const PHOTO = (() => {
   if (typeof window === "undefined") return null;
   const q = new URLSearchParams(window.location.search);
   const cam = q.get("cam");
-  return q.has("debug") && (cam === "wheel" || cam === "front34" || cam === "rear") ? cam : null;
+  return q.has("debug") && (cam === "wheel" || cam === "front34" || cam === "rear" || cam === "side" || cam === "chase") ? cam : null;
 })();
 
 function dampVec(current: Vector3, target: Vector3, lambda: number, dt: number) {
@@ -106,6 +106,8 @@ export default function CameraRig() {
         wheel: [[2.7, -3.1, 0.7], [1.4, -0.9, 0.38]],
         front34: [[5.8, -3.8, 1.45], [0, 0, 0.65]],
         rear: [[-6.8, -1.4, 1.55], [0, 0, 0.6]],
+        side: [[0.3, 6.6, 1.05], [0.3, 0, 0.62]], // from the open road side (the guardrail is on the left)
+        chase: [[-11.5, 0, 3.5], [5, 0, 0.6]], // same framing as the journey rear chase camera
       } as const;
       const [c, l] = shots[PHOTO];
       v.desired.copy(v.car).addScaledVector(v.tan, c[0]).addScaledVector(v.side, c[1]).addScaledVector(UP, c[2]);

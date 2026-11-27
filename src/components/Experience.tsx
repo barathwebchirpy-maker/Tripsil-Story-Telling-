@@ -108,6 +108,7 @@ export default function Experience() {
             </li>
           ))}
         </ul>
+        <a href="/credits">Asset credits</a>
       </section>
     </>
   );

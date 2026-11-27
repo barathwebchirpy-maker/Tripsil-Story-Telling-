@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import { Group, MathUtils } from "three";
-import { BOARD_LEAD, FEATURES, type Feature } from "@/journey/config";
+import { BOARD_LEAD, BOARD_TRAIL, FEATURES, type Feature } from "@/journey/config";
+import { createBoardFace } from "./boardFace";
 import { journey } from "@/journey/controller";
 import { useJourney } from "@/journey/useJourney";
 import BoardCard, { BOARD_PX } from "@/components/boards/BoardCard";
@@ -62,6 +63,25 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
   const focused = useJourney((s) => s.focusedBoard === feature.id);
   const { mounted, shown } = usePresence(visible);
 
+  // Board face texture: prepared before the board starts rising, released after it has been passed.
+  const [prepared, setPrepared] = useState(false);
+  const preparedRef = useRef(false);
+  const faceTexture = useMemo(() => (prepared ? createBoardFace(feature, index, FEATURES.length) : null), [prepared, feature, index]);
+  const faceMaterial = useMemo(
+    () =>
+      faceTexture
+        ? new MeshStandardMaterial({ map: faceTexture, emissiveMap: faceTexture, emissive: "#ffffff", emissiveIntensity: 0.55, roughness: 0.3, metalness: 0 })
+        : null,
+    [faceTexture],
+  );
+  useEffect(
+    () => () => {
+      faceTexture?.dispose();
+      faceMaterial?.dispose();
+    },
+    [faceTexture, faceMaterial],
+  );
+
   // The structure rises out of the ground just before its card appears.
   useFrame(({ camera }) => {
     // Hide the DOM card when the camera is behind the board (CSS3D would show it mirrored).
@@ -70,9 +90,15 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
         (camera.position.x - placement.position.x) * placement.normal.x + (camera.position.z - placement.position.z) * placement.normal.z > 0;
       face.current.style.visibility = front ? "visible" : "hidden";
     }
+    const start = feature.t - BOARD_LEAD;
+    const p = journey.progress;
+    const want = focused || (p > start - 0.075 && p < feature.t + BOARD_TRAIL + 0.06);
+    if (want !== preparedRef.current) {
+      preparedRef.current = want;
+      setPrepared(want);
+    }
     if (!lift.current) return;
     const reduced = journey.getSnapshot().reducedMotion;
-    const start = feature.t - BOARD_LEAD;
     const r = reduced ? 1 : MathUtils.smoothstep(journey.progress, start - 0.04, start - 0.004);
     lift.current.position.y = (1 - r) * -(PANEL_Y + CARD_H);
     lift.current.visible = r > 0.001;
@@ -107,6 +133,12 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
         <mesh position={[0, PANEL_Y, -0.015]} material={screenMaterial}>
           <planeGeometry args={[CARD_W + 0.05, CARD_H + 0.05]} />
         </mesh>
+        {/* Content is on the display before the board rises; the DOM card fades in exactly on top. */}
+        {faceMaterial && (
+          <mesh position={[0, PANEL_Y, -0.006]} material={faceMaterial}>
+            <planeGeometry args={[CARD_W, CARD_H]} />
+          </mesh>
+        )}
         {Array.from({ length: 7 }, (_, i) => (
           <mesh key={i} position={[0, PANEL_Y - CARD_H * 0.36 + i * CARD_H * 0.12, -0.29]} material={steelMaterial}>
             <boxGeometry args={[CARD_W * 0.82, 0.035, 0.03]} />

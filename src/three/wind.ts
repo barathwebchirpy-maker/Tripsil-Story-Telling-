@@ -21,6 +21,11 @@ const COMMON = /* glsl */ `
   uniform float uWindTime;
   uniform float uWindStrength;
   uniform vec2 uWindDir;
+  float windHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  float windNoise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(windHash(i), windHash(i + vec2(1.0, 0.0)), f.x), mix(windHash(i + vec2(0.0, 1.0)), windHash(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
 `;
 
 function displacement(mode: WindMode) {
@@ -42,13 +47,19 @@ function displacement(mode: WindMode) {
       inst = instanceMatrix[3].xyz;
     #endif
     ${weight}
-    float phase = dot(inst.xz, vec2(0.37, 0.23));
-    // Gust wave travelling along the wind direction.
-    float gust = 0.55 + 0.45 * sin(dot(inst.xz, uWindDir) * 0.09 - uWindTime * 0.8);
-    float sway = sin(uWindTime * ${freq} + phase) * 0.65 + sin(uWindTime * ${freq} * 2.31 + phase * 1.7) * 0.35;
-    vec3 windOffset = vec3(uWindDir.x, 0.0, uWindDir.y) * (sway * 0.7 + 0.45) * gust * ${amp} * w;
-    // Small high-frequency leaf/blade flutter.
-    ${mode === "branch" ? "" : "windOffset.y += sin(uWindTime * 6.3 + dot(position, vec3(3.1, 1.7, 2.3)) + phase) * 0.02 * w;"}
+    // Per-plant identity: phase, natural frequency and a slight heading variation (no lockstep motion).
+    float h1 = windHash(inst.xz);
+    float h2 = windHash(inst.zx + 17.3);
+    float phase = h1 * 6.2831;
+    float freq = ${freq} * (0.82 + 0.36 * h2);
+    vec2 dir = normalize(uWindDir + (vec2(h1, h2) - 0.5) * 0.35);
+    // Gusts: a noise field drifting downwind across the landscape (not a uniform wave).
+    float gust = 0.35 + 0.65 * windNoise(inst.xz * 0.035 - uWindDir * uWindTime * 0.55);
+    gust *= 0.8 + 0.2 * windNoise(inst.xz * 0.11 + uWindTime * 0.3);
+    float sway = sin(uWindTime * freq + phase) * 0.65 + sin(uWindTime * freq * 2.31 + phase * 1.7) * 0.35;
+    vec3 windOffset = vec3(dir.x, 0.0, dir.y) * (sway * 0.7 + 0.45) * gust * ${amp} * w;
+    // Small high-frequency leaf/blade flutter, strength varying per card.
+    ${mode === "branch" ? "" : "windOffset.y += sin(uWindTime * (5.4 + 2.2 * h2) + dot(position, vec3(3.1, 1.7, 2.3)) + phase) * (0.012 + 0.018 * windHash(position.xz)) * w * (0.6 + 0.6 * gust);"}
     windOffset *= uWindStrength;
   `;
 }

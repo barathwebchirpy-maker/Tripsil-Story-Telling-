@@ -101,34 +101,35 @@ export interface EnvironmentPalette {
 /** Muted, natural palettes — daylight highway, then golden-hour café. */
 export const ENVIRONMENTS: Record<EnvironmentId, EnvironmentPalette> = {
   highway: {
-    skyTop: "#4f86c8",
-    horizon: "#d6e2ee",
-    fog: "#d0dce8",
+    // Late-afternoon "automotive photography" light (R3): art-directed sun 20° up, almost directly behind the direction of travel
+    // (long car/tree shadows fall along the verges, the road stays sunlit). The HDRI fill has its sun removed.
+    skyTop: "#3b74c3",
+    horizon: "#d9e2ea",
+    fog: "#d4dce4",
     ground: "#8b9858",
-    sun: "#fff1df",
-    sunIntensity: 3.5,
-    // Matches the measured sun in the Rural Asphalt Road HDRI (45.5° elevation) — one coherent light.
-    sunOffset: [48.2, 60.6, 35.0],
-    hemiSky: "#dce8f4",
-    hemiGround: "#6b6650",
-    hemiIntensity: 0.22,
+    sun: "#ffe2bf",
+    sunIntensity: 7.2, // low sun: irradiance on flat ground ∝ sin(elevation) — compensate so the road reads sunlit
+    sunOffset: [11.2, 29.1, 79.1],
+    hemiSky: "#e4e8ee",
+    hemiGround: "#7a6a4e",
+    hemiIntensity: 0.3,
     foliage: "#56603f",
-    fogDensity: 0.0016,
+    fogDensity: 0.0013,
   },
   cafe: {
-    skyTop: "#6f83b2",
-    horizon: "#f0d6c4",
-    fog: "#e8cfbf",
+    skyTop: "#5f7db4",
+    horizon: "#f0d9c6",
+    fog: "#e6d3c3",
     ground: "#998f6c",
-    sun: "#ffbe86",
-    sunIntensity: 2.8,
-    // Same azimuth as the highway sun, lower for golden hour (no 180° flip during the blend).
-    sunOffset: [60.8, 27.4, 44.2],
+    sun: "#ffc792",
+    sunIntensity: 3.4,
+    // Same azimuth as the highway sun, lower for golden hour (no swing during the blend).
+    sunOffset: [11.1, 11.1, 78.4],
     hemiSky: "#f5ded2",
     hemiGround: "#72604b",
-    hemiIntensity: 0.2,
+    hemiIntensity: 0.16,
     foliage: "#66653f",
-    fogDensity: 0.0032,
+    fogDensity: 0.0026,
   },
 };
 

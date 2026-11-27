@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { PCFShadowMap } from "three";
 import { journey } from "@/journey/controller";
+import { useJourney } from "@/journey/useJourney";
 import { ASSETS } from "@/assets";
 import JourneyDriver from "./JourneyDriver";
 import Atmosphere from "./Atmosphere";
@@ -40,6 +41,24 @@ function DebugStats() {
 }
 const DEBUG = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("debug");
 
+/**
+ * Progressive loading: scenery that is far down the route (the café plot) mounts only once the hero
+ * is ready and the browser is idle (or the journey starts), so the first screen compiles and uploads less.
+ */
+function useDeferredScenery() {
+  const ready = useJourney((s) => s.ready);
+  const started = useJourney((s) => s.started);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (on || !ready) return;
+    if (started) return setOn(true);
+    const idle = "requestIdleCallback" in window;
+    const id = idle ? window.requestIdleCallback(() => setOn(true), { timeout: 2500 }) : window.setTimeout(() => setOn(true), 1200);
+    return () => (idle ? window.cancelIdleCallback(id) : clearTimeout(id));
+  }, [ready, started, on]);
+  return on;
+}
+
 /** Cinematic grade: ambient occlusion for grounding, gentle bloom on lights, ACES tone mapping, soft vignette. */
 function Effects({ quality }: { quality: Quality }) {
   if (quality === "low") {
@@ -53,7 +72,7 @@ function Effects({ quality }: { quality: Quality }) {
   return (
     <EffectComposer multisampling={quality === "high" ? 4 : 0} enableNormalPass={false}>
       {quality === "high" ? <N8AO aoRadius={2.2} intensity={2.2} distanceFalloff={1} halfRes quality="medium" /> : <></>}
-      <Bloom luminanceThreshold={1.05} luminanceSmoothing={0.2} intensity={0.35} mipmapBlur />
+      <Bloom luminanceThreshold={1.6} luminanceSmoothing={0.25} intensity={0.22} mipmapBlur /* only true light sources glow — no glare on paint */ />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <Vignette offset={0.32} darkness={0.42} />
     </EffectComposer>
@@ -73,14 +92,31 @@ function targetDpr(q: Quality, factor: number) {
   return Math.round((lo + (top - lo) * factor) * 20) / 20;
 }
 
+/**
+ * Applies adaptive-resolution changes INSIDE the render loop (right before the frame renders), so the
+ * canvas resize and the new frame land in the same browser frame — no one-frame blank canvas flash.
+ */
+function AdaptiveDpr({ quality, factorRef }: { quality: Quality; factorRef: React.MutableRefObject<number> }) {
+  const setDpr = useThree((s) => s.setDpr);
+  const current = useRef(0);
+  useFrame(() => {
+    const target = targetDpr(quality, factorRef.current);
+    if (Math.abs(target - current.current) > 0.01) {
+      current.current = target;
+      setDpr(target);
+    }
+  }, -2);
+  return null;
+}
+
 export default function Scene() {
   const [quality, setQuality] = useState<Quality>(initialQuality);
-  const [factor, setFactor] = useState(1);
+  const deferred = useDeferredScenery();
   const factorRef = useRef(1);
   return (
     <Canvas
       shadows={{ type: PCFShadowMap }}
-      dpr={targetDpr(quality, factor)}
+      dpr={targetDpr(quality, 1)}
       camera={{ fov: 40, near: 0.3, far: 3000, position: [6, 2, 8] }}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
       // With a GLB vehicle the Car marks the journey ready once the model is prepared (see Car.tsx).
@@ -95,26 +131,25 @@ export default function Scene() {
         step={0.25}
         flipflops={6}
         onChange={({ factor: f }) => {
-          factorRef.current = f;
-          setFactor(f);
+          factorRef.current = f; // applied by <AdaptiveDpr /> inside the frame loop
         }}
         onDecline={() => {
           // Resolution already at the floor → give up a tier, and restart its resolution at the top.
           if (factorRef.current <= 0.01) {
             setQuality(lowerQuality);
             factorRef.current = 1;
-            setFactor(1);
           }
         }}
         onFallback={() => setQuality("low")}
       />
+      <AdaptiveDpr quality={quality} factorRef={factorRef} />
       <QualityContext.Provider value={quality}>
         {/* Driver first: every other frame callback reads the values it updates. */}
         <JourneyDriver />
         <Atmosphere />
         <Road />
         <Landscape />
-        <CafeScenery />
+        {deferred && <CafeScenery />}
         <BenchmarkVegetation />
         <FeatureBoards />
         <Car />
@@ -122,7 +157,7 @@ export default function Scene() {
         {DEBUG && <DebugStats />}
         {ASSETS.hdri ? (
           // CC0 HDRI image-based lighting + reflections (not shown as background: the sky shader matches it).
-          <Environment files={ASSETS.hdri.day} environmentIntensity={0.7} />
+          <Environment files={ASSETS.hdri.day} environmentIntensity={0.8} />
         ) : (
           // Placeholder: local studio-style reflections built from Lightformers (no downloads).
           <Environment resolution={256} frames={1} environmentIntensity={0.7}>

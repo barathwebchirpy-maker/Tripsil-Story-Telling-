@@ -17,6 +17,7 @@ import {
 import { ASSETS, DEV_TEST_CAR, type CarAsset } from "@/assets";
 import { useAssetGLTF } from "./GltfModel";
 import { prepareVehicle, type PreparedVehicle } from "./vehicle";
+import { MOBILE } from "./device";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LANE_OFFSET } from "@/journey/config";
 import { journey } from "@/journey/controller";
@@ -105,17 +106,26 @@ function build() {
 }
 export const carGeometries = () => (cache ??= build());
 
-/** Soft radial blob texture for grounded contact shadow (generated, no image files). */
+/**
+ * Ambient contact shadow under the car (generated, no image files): a soft, car-shaped footprint —
+ * darkest under the floor pan and between the wheels — complementing the directional sun shadow.
+ */
 function useBlobTexture() {
   return useMemo(() => {
     const c = document.createElement("canvas");
-    c.width = c.height = 128;
+    c.width = 128;
+    c.height = 256;
     const ctx = c.getContext("2d")!;
-    const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 64);
-    g.addColorStop(0, "rgba(0,0,0,0.6)");
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
+    ctx.filter = "blur(13px)";
+    ctx.fillStyle = "rgba(0,0,0,0.5)";
+    ctx.beginPath();
+    ctx.roundRect(26, 30, 76, 196, 30);
+    ctx.fill();
+    ctx.filter = "blur(8px)";
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath();
+    ctx.roundRect(38, 52, 52, 152, 20);
+    ctx.fill();
     return new CanvasTexture(c);
   }, []);
 }
@@ -241,7 +251,7 @@ export function vehicleSpec(): CarAsset | null {
 }
 
 function VehicleModel({ spec, onReady }: { spec: CarAsset; onReady: (v: PreparedVehicle) => void }) {
-  const { scene } = useAssetGLTF(spec.url);
+  const { scene } = useAssetGLTF(MOBILE && spec.liteUrl ? spec.liteUrl : spec.url);
   const vehicle = useMemo(() => {
     performance.mark("vehicle-gltf-resolved");
     const t0 = performance.now();

@@ -1,7 +1,8 @@
 /**
  * Vehicle GLB optimiser for the web (reproducible).
  *
- * usage: node tools/optimize-vehicle.mjs <in.glb> <out.glb> [textureDir] [stripEmissiveTextureIndex]
+ * usage: node tools/optimize-vehicle.mjs <in.glb> <out.glb> [textureDir] [stripEmissiveTextureIndex] [--lite]
+ *         --lite: phone LOD (all parts simplified, pair with a half-resolution textureDir)
  *
  *  - textureDir (optional): replacement images named NN.webp by image index (e.g. logo-free textures).
  *    Replaced images are stored as WebP (EXT_texture_webp; three.js GLTFLoader supports it).
@@ -17,7 +18,9 @@ import { ALL_EXTENSIONS, EXTTextureWebP } from "@gltf-transform/extensions";
 import { dedup, prune, weld, meshopt, simplifyPrimitive } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 
-const [input, output, texDir, stripEmissive] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const lite = args.includes("--lite"); // phone LOD: simplify every part (body included) to ~45 %
+const [input, output, texDir, stripEmissive] = args.filter((a) => a !== "--lite");
 if (!input || !output) throw new Error("usage: node tools/optimize-vehicle.mjs <in.glb> <out.glb> [textureDir]");
 
 await MeshoptEncoder.ready;
@@ -65,8 +68,8 @@ for (const node of root.listNodes()) {
   for (const prim of mesh.listPrimitives()) {
     const n = (prim.getIndices()?.getCount() ?? 0) / 3;
     before += n;
-    if (SIMPLIFY.test(node.getName()) && n > 600) {
-      simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio: 0.45, error: 0.002, lockBorder: true });
+    if ((lite || SIMPLIFY.test(node.getName())) && n > 600) {
+      simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio: lite ? 0.42 : 0.45, error: lite ? 0.004 : 0.002, lockBorder: true });
     }
     after += (prim.getIndices()?.getCount() ?? 0) / 3;
   }

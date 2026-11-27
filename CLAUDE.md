@@ -49,7 +49,7 @@ Copy rules: short, factual, no superlatives the site does not use, no invented s
 - **Type:** Plus Jakarta Sans (`next/font/google`, CSS var `--font-jakarta`, weights 300–800 incl. italic).
 - **Logo:** official asset at `public/assets/logo/tripsil-logo.png` (cropped from the supplied `Tripsil Logo/Tripsil Logo.png`), wired via `ASSETS.logo`; `Logo.tsx` falls back to a text placeholder only if the slot is null. Do not draw or redesign the logo.
 - **App UI:** never invent Tripsil app screens. Boards show real screenshots from `ASSETS.appScreens`; until supplied, a neutral skeleton placeholder.
-- **Art direction — premium realism (R3):** cinematic, calm, natural. CC0 HDRI image-based lighting; the directional sun, sky-shader sun and shadows follow the HDRI's measured sun direction (`ASSETS.hdri.sunDirection`; café keeps the same azimuth, lower). ACES tone mapping, light exp² haze, soft shadows + AO. No toy colours, no baked tyre stripes / skid marks on the road (marks may only ever come from actual braking/slip, behind the tyres).
+- **Art direction — premium realism (R3):** cinematic, calm, natural. late-afternoon "automotive photography" light: CC0 Spaichingen Hill HDRI with its sun disc removed provides sky fill + reflections; the shadow-casting directional sun is art-directed in `config.ts` (20° up, almost directly behind the direction of travel — long car shadows ahead, roadside tree shadows along the verges, road stays sunlit; café: same azimuth, 8°). Bloom only on true light sources (threshold 1.6). Natural blue sky, no orange grade, light haze. Adaptive resolution is applied inside the frame loop (no canvas-resize flash). ACES tone mapping, light exp² haze, soft shadows + AO. No toy colours, no baked tyre stripes / skid marks on the road (marks may only ever come from actual braking/slip, behind the tyres).
 - **Real-world scale (metres):** car 4.6, two-lane road 8, trees 7–12, street lights 8, boards ≈ 8 wide.
 - UI chrome is quiet: frosted white surfaces, navy type, blue only for the primary action and progress. The logo sits on a small frosted pill (Header) so it reads over sky and foliage — artwork unchanged.
 - The car is the only strongly saturated object (brand blue, clear-coat metallic paint).
@@ -96,6 +96,9 @@ src/
     textures.ts           procedural asphalt/ground PBR maps, foliage alpha textures, signage
     GltfModel.tsx         shared GLB loader (self-hosted Draco/Basis decoders under /public/decoders, Meshopt bundled)
     FeatureBoards.tsx     3D board structures + DOM card presence (reveal/close)
+    boardFace.ts          board content drawn to a texture, prepared before the board rises (no empty screen); DOM card fades in on top
+    device.ts             device profile (phones: car LOD, 1k road colour, more far-LOD trees, sparser grass); ?device=mobile|desktop
+    Instanced.tsx         instanced meshes split into ~140 m spatial chunks so off-screen chunks are frustum-culled
   components/
     Experience.tsx        client root: wheel/touch/key input -> controller, overlays, a11y text
     Logo.tsx, people.tsx  temporary wordmark; the four friends
@@ -103,6 +106,9 @@ src/
     boards/               BoardCard (layout), AppPreview (real screenshot slot / neutral placeholder)
   assets.ts               PRODUCTION ASSET MANIFEST (null = procedural placeholder); spec in public/assets/README.md, licences in public/assets/LICENSES.md
 tools/build_foliage_atlases.py  rebuilds the vegetation card atlases from CC0 Poly Haven scans
+tools/optimize-vehicle.mjs      web-optimises a car GLB (logo-free textures, Meshopt, --lite phone LOD)
+tools/inspect-vehicle.mjs       Blender-free inspection report for a candidate car (nodes, wheels, materials, budgets)
+src/credits.ts + app/credits    public asset attribution page (/credits), linked from the closing card
 ```
 
 ### Motion model (controller.ts)

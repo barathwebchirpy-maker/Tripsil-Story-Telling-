@@ -13,6 +13,7 @@ import { heightAt } from "./terrain";
 import { useQuality } from "./quality";
 import { photoBroadleaf, photoGrassClump, shrub } from "./vegetation";
 import { applyWind, wind } from "./wind";
+import { MOBILE } from "./device";
 
 /**
  * Visual benchmark — opening highway stretch only.
@@ -22,7 +23,7 @@ import { applyWind, wind } from "./wind";
  */
 
 /** Trees nearer than this to the road use the full-detail crown; beyond it the far LOD (no shadows). */
-const NEAR_TREE_M = 34;
+const NEAR_TREE_M = MOBILE ? 22 : 34; // phones switch to the far LOD sooner
 const NEAR_VARIANTS = [11, 23, 37, 53, 71];
 const FAR_VARIANTS = [101, 131];
 
@@ -157,7 +158,7 @@ export default function BenchmarkVegetation() {
   );
   const d = useMemo(scatter, []);
   // Alpha-tested grass is fill-rate bound: thin it on lower tiers (items are randomly ordered).
-  const grassShare = quality === "high" ? 0.7 : quality === "medium" ? 0.5 : 0.3;
+  const grassShare = (quality === "high" ? 0.7 : quality === "medium" ? 0.5 : 0.3) * (MOBILE ? 0.7 : 1);
   const grass = useMemo(() => d.grass.map((g) => g.slice(0, Math.round(g.length * grassShare))), [d, grassShare]);
 
   useFrame((state) => {
