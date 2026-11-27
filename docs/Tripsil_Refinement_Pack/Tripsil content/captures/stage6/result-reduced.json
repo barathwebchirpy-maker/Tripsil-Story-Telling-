@@ -1,0 +1,679 @@
+{
+ "profile": "reduced",
+ "checks": [
+  {
+   "name": "initial load ready",
+   "ok": true
+  },
+  {
+   "name": "cycle 1: board 01 reached",
+   "ok": true
+  },
+  {
+   "name": "cycle 1: board 07 reached",
+   "ok": true
+  },
+  {
+   "name": "cycle 1: board 07 closes and ending begins after one gesture",
+   "ok": true,
+   "detail": {
+    "ms": 5
+   }
+  },
+  {
+   "name": "cycle 1: ending content fully visible",
+   "ok": true,
+   "detail": {
+    "msAfterFinaleStart": 12
+   }
+  },
+  {
+   "name": "layout reduced: no horizontal overflow, nothing clipped, CTA targets ≥ 44 px",
+   "ok": true,
+   "detail": {
+    "vw": 1440,
+    "vh": 900,
+    "docW": 1440,
+    "bodyW": 1440,
+    "inner": {
+     "sh": 900,
+     "ch": 900
+    },
+    "outside": [],
+    "minCta": 56,
+    "navLinks": [
+     31,
+     31,
+     31,
+     31
+    ]
+   }
+  },
+  {
+   "name": "final copy exact",
+   "ok": true,
+   "detail": {
+    "eyebrow": "Beyond the Trip",
+    "h2": "Better plans. Shared moments. Together.",
+    "copy": "Everything you need for your next trip and every day after.",
+    "primary": "Download Tripsil",
+    "replay": "Replay the Journey",
+    "stores": [
+     {
+      "store": "app_store",
+      "href": "https://apps.apple.com/us/app/tripsil/id6760128801",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "h": 56
+     },
+     {
+      "store": "google_play",
+      "href": "https://play.google.com/store/apps/details?id=com.ballphin.tripsil",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "h": 56
+     }
+    ]
+   }
+  },
+  {
+   "name": "store links verified + new tab",
+   "ok": true,
+   "detail": [
+    {
+     "store": "app_store",
+     "href": "https://apps.apple.com/us/app/tripsil/id6760128801",
+     "target": "_blank",
+     "rel": "noopener noreferrer",
+     "h": 56
+    },
+    {
+     "store": "google_play",
+     "href": "https://play.google.com/store/apps/details?id=com.ballphin.tripsil",
+     "target": "_blank",
+     "rel": "noopener noreferrer",
+     "h": 56
+    }
+   ]
+  },
+  {
+   "name": "Download Tripsil (desktop) focuses the store buttons",
+   "ok": true,
+   "detail": {
+    "focus": "app_store"
+   }
+  },
+  {
+   "name": "store badge clicks tracked (dataLayer)",
+   "ok": true,
+   "detail": {
+    "dl": [
+     {
+      "event": "download_cta_click",
+      "platform": "other",
+      "placement": "journey_ending"
+     },
+     {
+      "event": "store_badge_click",
+      "store": "app_store",
+      "placement": "journey_ending",
+      "href": "https://apps.apple.com/us/app/tripsil/id6760128801"
+     },
+     {
+      "event": "store_badge_click",
+      "store": "google_play",
+      "placement": "journey_ending",
+      "href": "https://play.google.com/store/apps/details?id=com.ballphin.tripsil"
+     }
+    ],
+    "blocked": [
+     "https://apps.apple.com/us/app/tripsil/id6760128801",
+     "https://play.google.com/store/apps/details?id=com.ballphin.tripsil"
+    ]
+   }
+  },
+  {
+   "name": "reverse from ending returns to board 07",
+   "ok": true,
+   "detail": {
+    "started": true,
+    "f": "everyday",
+    "ph": "hold",
+    "finale": false,
+    "epoch": 0,
+    "p": 0.69,
+    "ib": 1,
+    "eb": 0,
+    "hero": true,
+    "mode": "HOLD_COMPLETED_FRAME"
+   }
+  },
+  {
+   "name": "forward again re-enters the ending",
+   "ok": true
+  },
+  {
+   "name": "header usable during ending (links hit-testable) and Home active",
+   "ok": true,
+   "detail": {
+    "nav": [
+     {
+      "t": "",
+      "hit": true,
+      "vis": true
+     },
+     {
+      "t": "Home",
+      "hit": true,
+      "vis": true
+     },
+     {
+      "t": "Features (opens tripsil.com in a new tab)",
+      "hit": true,
+      "vis": true
+     },
+     {
+      "t": "About (opens tripsil.com in a new tab)",
+      "hit": true,
+      "vis": true
+     },
+     {
+      "t": "FAQ (opens tripsil.com in a new tab)",
+      "hit": true,
+      "vis": true
+     },
+     {
+      "t": "Contact (opens tripsil.com in a new tab)",
+      "hit": true,
+      "vis": true
+     },
+     {
+      "t": "Blog (opens tripsil.com in a new tab)",
+      "hit": true,
+      "vis": true
+     }
+    ],
+    "homeActive": "Home"
+   }
+  },
+  {
+   "name": "cycle 1: replay resets state (epoch 1)",
+   "ok": true,
+   "detail": {
+    "ms": 16
+   }
+  },
+  {
+   "name": "cycle 1: hero restored",
+   "ok": true,
+   "detail": {
+    "started": false,
+    "finale": false,
+    "feature": null,
+    "p": 0,
+    "ib": 0,
+    "eb": 0,
+    "fb": 0,
+    "h1": 1,
+    "cta": {
+     "op": 1,
+     "disabled": false,
+     "text": "Explore the Trip"
+    },
+    "logoCx": 720,
+    "vw": 1440,
+    "notes": 3,
+    "cardsMax": 0,
+    "filter": "",
+    "wheel": 0,
+    "endHidden": "true",
+    "pauseOp": 0
+   }
+  },
+  {
+   "name": "cycle 1: friends' messages animate again",
+   "ok": true,
+   "detail": {
+    "ms": 4
+   }
+  },
+  {
+   "name": "cycle 2: board 01 reached",
+   "ok": true
+  },
+  {
+   "name": "cycle 2: board 07 reached",
+   "ok": true
+  },
+  {
+   "name": "cycle 2: board 07 closes and ending begins after one gesture",
+   "ok": true,
+   "detail": {
+    "ms": 5
+   }
+  },
+  {
+   "name": "cycle 2: ending content fully visible",
+   "ok": true,
+   "detail": {
+    "msAfterFinaleStart": 9
+   }
+  },
+  {
+   "name": "cycle 2: replay resets state (epoch 2)",
+   "ok": true,
+   "detail": {
+    "ms": 5
+   }
+  },
+  {
+   "name": "cycle 2: hero restored",
+   "ok": true,
+   "detail": {
+    "started": false,
+    "finale": false,
+    "feature": null,
+    "p": 0,
+    "ib": 0,
+    "eb": 0,
+    "fb": 0,
+    "h1": 1,
+    "cta": {
+     "op": 1,
+     "disabled": false,
+     "text": "Explore the Trip"
+    },
+    "logoCx": 720,
+    "vw": 1440,
+    "notes": 3,
+    "cardsMax": 0,
+    "filter": "",
+    "wheel": 0,
+    "endHidden": "true",
+    "pauseOp": 0
+   }
+  },
+  {
+   "name": "cycle 2: friends' messages animate again",
+   "ok": true,
+   "detail": {
+    "ms": 3
+   }
+  },
+  {
+   "name": "cycle 3: board 01 reached",
+   "ok": true
+  },
+  {
+   "name": "cycle 3: board 07 reached",
+   "ok": true
+  },
+  {
+   "name": "cycle 3: board 07 closes and ending begins after one gesture",
+   "ok": true,
+   "detail": {
+    "ms": 8
+   }
+  },
+  {
+   "name": "cycle 3: ending content fully visible",
+   "ok": true,
+   "detail": {
+    "msAfterFinaleStart": 5
+   }
+  },
+  {
+   "name": "cycle 3: replay resets state (epoch 3)",
+   "ok": true,
+   "detail": {
+    "ms": 5
+   }
+  },
+  {
+   "name": "cycle 3: hero restored",
+   "ok": true,
+   "detail": {
+    "started": false,
+    "finale": false,
+    "feature": null,
+    "p": 0,
+    "ib": 0,
+    "eb": 0,
+    "fb": 0,
+    "h1": 1,
+    "cta": {
+     "op": 1,
+     "disabled": false,
+     "text": "Explore the Trip"
+    },
+    "logoCx": 720,
+    "vw": 1440,
+    "notes": 3,
+    "cardsMax": 0,
+    "filter": "",
+    "wheel": 0,
+    "endHidden": "true",
+    "pauseOp": 0
+   }
+  },
+  {
+   "name": "cycle 3: friends' messages animate again",
+   "ok": true,
+   "detail": {
+    "ms": 1
+   }
+  },
+  {
+   "name": "no listener growth across replays",
+   "ok": true,
+   "detail": {
+    "baseline": {
+     "window": 19,
+     "document": 145,
+     "heapMB": 35.4,
+     "nodes": 1165,
+     "gsap": null
+    },
+    "cycles": [
+     {
+      "window": 19,
+      "document": 145,
+      "heapMB": 30.6,
+      "nodes": 5709,
+      "gsap": null
+     },
+     {
+      "window": 19,
+      "document": 145,
+      "heapMB": 50.4,
+      "nodes": 12051,
+      "gsap": null
+     },
+     {
+      "window": 19,
+      "document": 145,
+      "heapMB": 48,
+      "nodes": 7471,
+      "gsap": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "header Download (from hero) opens the ending with focus on Download Tripsil",
+   "ok": true,
+   "detail": {
+    "ms": 192,
+    "active": "Download Tripsil"
+   }
+  },
+  {
+   "name": "replay 4: hero restored",
+   "ok": true,
+   "detail": {
+    "started": false,
+    "finale": false,
+    "feature": null,
+    "p": 0,
+    "ib": 0,
+    "eb": 0,
+    "fb": 0,
+    "h1": 1,
+    "cta": {
+     "op": 1,
+     "disabled": false,
+     "text": "Explore the Trip"
+    },
+    "logoCx": 720,
+    "vw": 1440,
+    "notes": 3,
+    "cardsMax": 0,
+    "filter": "",
+    "wheel": 0,
+    "endHidden": "true",
+    "pauseOp": 0
+   }
+  },
+  {
+   "name": "replay 4: friends' messages animate again",
+   "ok": true,
+   "detail": {
+    "ms": 2
+   }
+  },
+  {
+   "name": "header Download (mid-journey, board 01 open) opens the ending",
+   "ok": true,
+   "detail": {
+    "started": true,
+    "f": null,
+    "ph": "idle",
+    "finale": true,
+    "epoch": 4,
+    "p": 0.7674,
+    "ib": 1,
+    "eb": 1,
+    "hero": true,
+    "mode": "ENDING"
+   }
+  },
+  {
+   "name": "replay 5: hero restored",
+   "ok": true,
+   "detail": {
+    "started": false,
+    "finale": false,
+    "feature": null,
+    "p": 0,
+    "ib": 0,
+    "eb": 0,
+    "fb": 0,
+    "h1": 1,
+    "cta": {
+     "op": 1,
+     "disabled": false,
+     "text": "Explore the Trip"
+    },
+    "logoCx": 720,
+    "vw": 1440,
+    "notes": 3,
+    "cardsMax": 0,
+    "filter": "",
+    "wheel": 0,
+    "endHidden": "true",
+    "pauseOp": 0
+   }
+  },
+  {
+   "name": "replay 5: friends' messages animate again",
+   "ok": true,
+   "detail": {
+    "ms": 2
+   }
+  },
+  {
+   "name": "no runtime errors/exceptions",
+   "ok": true,
+   "detail": [
+    "warning THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+   ]
+  }
+ ],
+ "baseline": {
+  "window": 19,
+  "document": 145,
+  "heapMB": 35.4,
+  "nodes": 1165,
+  "gsap": null
+ },
+ "cycles": [
+  {
+   "cycle": 1,
+   "hero": {
+    "started": false,
+    "finale": false,
+    "feature": null,
+    "p": 0,
+    "ib": 0,
+    "eb": 0,
+    "fb": 0,
+    "h1": 1,
+    "cta": {
+     "op": 1,
+     "disabled": false,
+     "text": "Explore the Trip"
+    },
+    "logoCx": 720,
+    "vw": 1440,
+    "notes": 3,
+    "cardsMax": 0,
+    "filter": "",
+    "wheel": 0,
+    "endHidden": "true",
+    "pauseOp": 0
+   },
+   "listeners": {
+    "window": 19,
+    "document": 145,
+    "heapMB": 30.6,
+    "nodes": 5709,
+    "gsap": null
+   }
+  },
+  {
+   "cycle": 2,
+   "hero": {
+    "started": false,
+    "finale": false,
+    "feature": null,
+    "p": 0,
+    "ib": 0,
+    "eb": 0,
+    "fb": 0,
+    "h1": 1,
+    "cta": {
+     "op": 1,
+     "disabled": false,
+     "text": "Explore the Trip"
+    },
+    "logoCx": 720,
+    "vw": 1440,
+    "notes": 3,
+    "cardsMax": 0,
+    "filter": "",
+    "wheel": 0,
+    "endHidden": "true",
+    "pauseOp": 0
+   },
+   "listeners": {
+    "window": 19,
+    "document": 145,
+    "heapMB": 50.4,
+    "nodes": 12051,
+    "gsap": null
+   }
+  },
+  {
+   "cycle": 3,
+   "hero": {
+    "started": false,
+    "finale": false,
+    "feature": null,
+    "p": 0,
+    "ib": 0,
+    "eb": 0,
+    "fb": 0,
+    "h1": 1,
+    "cta": {
+     "op": 1,
+     "disabled": false,
+     "text": "Explore the Trip"
+    },
+    "logoCx": 720,
+    "vw": 1440,
+    "notes": 3,
+    "cardsMax": 0,
+    "filter": "",
+    "wheel": 0,
+    "endHidden": "true",
+    "pauseOp": 0
+   },
+   "listeners": {
+    "window": 19,
+    "document": 145,
+    "heapMB": 48,
+    "nodes": 7471,
+    "gsap": null
+   }
+  }
+ ],
+ "layout": {
+  "vw": 1440,
+  "vh": 900,
+  "docW": 1440,
+  "bodyW": 1440,
+  "inner": {
+   "sh": 900,
+   "ch": 900
+  },
+  "outside": [],
+  "minCta": 56,
+  "navLinks": [
+   31,
+   31,
+   31,
+   31
+  ]
+ },
+ "content": {
+  "eyebrow": "Beyond the Trip",
+  "h2": "Better plans. Shared moments. Together.",
+  "copy": "Everything you need for your next trip and every day after.",
+  "primary": "Download Tripsil",
+  "replay": "Replay the Journey",
+  "stores": [
+   {
+    "store": "app_store",
+    "href": "https://apps.apple.com/us/app/tripsil/id6760128801",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "h": 56
+   },
+   {
+    "store": "google_play",
+    "href": "https://play.google.com/store/apps/details?id=com.ballphin.tripsil",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "h": 56
+   }
+  ]
+ },
+ "analytics": {
+  "dl": [
+   {
+    "event": "download_cta_click",
+    "platform": "other",
+    "placement": "journey_ending"
+   },
+   {
+    "event": "store_badge_click",
+    "store": "app_store",
+    "placement": "journey_ending",
+    "href": "https://apps.apple.com/us/app/tripsil/id6760128801"
+   },
+   {
+    "event": "store_badge_click",
+    "store": "google_play",
+    "placement": "journey_ending",
+    "href": "https://play.google.com/store/apps/details?id=com.ballphin.tripsil"
+   }
+  ],
+  "blocked": [
+   "https://apps.apple.com/us/app/tripsil/id6760128801",
+   "https://play.google.com/store/apps/details?id=com.ballphin.tripsil"
+  ]
+ },
+ "console": [
+  "warning THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+ ]
+}

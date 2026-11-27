@@ -1,7 +1,7 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
-import { ASSETS } from "@/assets";
 import { BRAND, type Feature } from "@/journey/config";
 import { BOARD_PX } from "@/components/boards/BoardCard";
+import { PREVIEW_SRC } from "@/components/boards/boardContent";
 
 /**
  * In-world board face: the feature card drawn into a texture on the display surface.
@@ -36,7 +36,9 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   return lines;
 }
 
-function draw(ctx: CanvasRenderingContext2D, feature: Feature, index: number, total: number, screen?: HTMLImageElement) {
+function draw(ctx: CanvasRenderingContext2D, feature: Feature, index: number, total: number, preview?: HTMLImageElement) {
+  void index;
+  void total;
   const f = family();
   const W = BOARD_PX.width;
   const H = BOARD_PX.height;
@@ -47,88 +49,41 @@ function draw(ctx: CanvasRenderingContext2D, feature: Feature, index: number, to
   ctx.roundRect(0, 0, W, H, 18);
   ctx.fill();
 
+  // Mirrors BoardCard's inactive surface: px-16, gap-12, 300 × 440 preview tile on the right.
   const left = 64;
-  const colW = W - left - 40 - 56 - 258;
-  // Eyebrow: "CHAPTER 02" (index/total kept in the signature for callers).
-  void index;
-  void total;
+  const tileX = W - 64 - 300;
+  const tileY = (H - 440) / 2;
+  const colW = tileX - 48 - left;
+  const ls = ctx as CanvasRenderingContext2D & { letterSpacing: string };
   ctx.textBaseline = "alphabetic";
-  ctx.font = `600 17px ${f}`;
-  (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "4px";
-  ctx.fillStyle = BRAND.blue;
-  ctx.fillText(feature.eyebrow.toUpperCase(), left, 78);
-  (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
-
-  // Title (bottom-aligned block like the card's mt-auto), body, action pill.
-  ctx.font = `600 64px ${f}`;
+  ctx.font = `700 52px ${f}`;
+  ls.letterSpacing = "-1.5px";
   const title = wrap(ctx, feature.title, colW);
-  ctx.font = `400 27px ${f}`;
-  const body = wrap(ctx, feature.body, Math.min(colW, 22 * 15));
-  const blockH = title.length * 65 + 24 + body.length * 38;
-  let y = H / 2 + 30 - blockH / 2 + 52;
+  const blockH = 24 + 24 + title.length * 55;
+  let y = (H - blockH) / 2 + 19;
+  ls.letterSpacing = "5px";
+  ctx.font = `700 19px ${f}`;
+  ctx.fillStyle = BRAND.blue;
+  ctx.fillText(feature.eyebrow.toUpperCase(), left, y);
+  ls.letterSpacing = "-1.5px";
+  y += 24 + 46;
+  ctx.font = `700 52px ${f}`;
   ctx.fillStyle = BRAND.navy;
-  ctx.font = `600 64px ${f}`;
   for (const l of title) {
     ctx.fillText(l, left - 2, y);
-    y += 65;
+    y += 55;
   }
-  y += 18;
-  ctx.fillStyle = "rgba(27,51,94,0.6)";
-  ctx.font = `400 27px ${f}`;
-  for (const l of body) {
-    ctx.fillText(l, left, y);
-    y += 38;
-  }
-  const action = `${feature.portal ? "Explore" : "Take a look"}  →`;
-  ctx.font = `600 20px ${f}`;
-  const pillW = ctx.measureText(action).width + 64;
-  ctx.fillStyle = "#f1f4f9";
-  ctx.beginPath();
-  ctx.roundRect(left, H - 50 - 64, pillW, 64, 32);
-  ctx.fill();
-  ctx.fillStyle = BRAND.navy;
-  ctx.fillText(action, left + 32, H - 50 - 25);
+  ls.letterSpacing = "0px";
 
-  // Phone preview (real screenshot when supplied; neutral skeleton otherwise — never invented UI).
-  const px = W - 40 - 258;
-  const py = (H - 520) / 2;
-  ctx.fillStyle = "#0e1726";
-  ctx.beginPath();
-  ctx.roundRect(px, py, 258, 520, 44);
-  ctx.fill();
+  // Preview tile: the same captured image the DOM card shows (PreviewTile, 300 × 440).
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(px + 7, py + 7, 244, 506, 37);
-  ctx.clip();
-  ctx.fillStyle = "#f4f6f9";
-  ctx.fillRect(px + 7, py + 7, 244, 506);
-  if (screen) {
-    ctx.drawImage(screen, px + 7, py + 7, 244, 506);
-  } else {
-    const block = "rgba(27,51,94,0.07)";
-    ctx.fillStyle = block;
-    ctx.beginPath();
-    ctx.roundRect(px + 23, py + 63, 140, 20, 10);
-    ctx.roundRect(px + 23, py + 95, 212, 96, 12);
-    ctx.fill();
-    for (let i = 0; i < 4; i++) {
-      const ry = py + 207 + i * 52;
-      ctx.fillStyle = "rgba(2,115,252,0.15)";
-      ctx.beginPath();
-      ctx.arc(px + 41, ry + 18, 18, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = block;
-      ctx.beginPath();
-      ctx.roundRect(px + 71, ry + 8, 140, 10, 5);
-      ctx.roundRect(px + 71, ry + 26, 88, 10, 5);
-      ctx.fill();
-    }
-  }
-  ctx.restore();
-  ctx.fillStyle = "#0e1726";
-  ctx.beginPath();
-  ctx.roundRect(px + 92, py + 9, 74, 22, 11);
+  ctx.roundRect(tileX, tileY, 300, 440, 26);
+  ctx.fillStyle = "#FBF4F4";
   ctx.fill();
+  ctx.clip();
+  if (preview && preview.naturalWidth) ctx.drawImage(preview, tileX, tileY, 300, 440);
+  ctx.restore();
 }
 
 /** Create the face texture; redraws once the web font (and app screenshot, if any) are ready. */
@@ -147,11 +102,11 @@ export function createBoardFace(feature: Feature, index: number, total: number) 
   };
   redraw();
   const f = family();
-  Promise.all([document.fonts.load(`600 64px ${f}`), document.fonts.load(`400 27px ${f}`), document.fonts.load(`600 17px ${f}`)])
+  Promise.all([document.fonts.load(`700 52px ${f}`), document.fonts.load(`700 19px ${f}`)])
     .then(redraw)
     .catch(() => {});
-  const src = ASSETS.appScreens[feature.widget];
-  if (src) {
+  const src = PREVIEW_SRC(feature.widget);
+  {
     const img = new Image();
     img.onload = () => {
       screen = img;

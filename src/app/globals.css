@@ -34,6 +34,24 @@ body {
   box-shadow: 0 1px 0 rgba(27, 51, 94, 0.07);
 }
 
+/* Feature stop: restrained directional gradient behind the side typography — never a modal box. */
+.feature-shade--left {
+  background: linear-gradient(90deg, rgba(10, 16, 28, 0.58) 0%, rgba(10, 16, 28, 0.34) 32%, rgba(10, 16, 28, 0) 58%);
+}
+.feature-shade--right {
+  background: linear-gradient(270deg, rgba(10, 16, 28, 0.58) 0%, rgba(10, 16, 28, 0.34) 32%, rgba(10, 16, 28, 0) 58%);
+}
+@media (max-width: 639px) {
+  .feature-shade--left,
+  .feature-shade--right {
+    background: linear-gradient(0deg, rgba(10, 16, 28, 0.7) 0%, rgba(10, 16, 28, 0.4) 34%, rgba(10, 16, 28, 0) 56%);
+  }
+}
+.feature-copy h2,
+.feature-copy p {
+  text-shadow: 0 1px 18px rgba(4, 10, 22, 0.35);
+}
+
 /* Standard homepage: a normal document that scrolls natively. */
 html.standard-view,
 html.standard-view body {

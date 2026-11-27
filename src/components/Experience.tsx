@@ -9,7 +9,10 @@ import Header from "./ui/Header";
 import IntroOverlay from "./ui/IntroOverlay";
 import ChatNotifications from "./ui/ChatNotifications";
 import JourneyPause from "./ui/JourneyPause";
-import Portal, { openPortalAt } from "./Portal";
+import FeatureStop from "./ui/FeatureStop";
+import JourneyEnding, { FOCUS_DOWNLOAD_EVENT } from "./ui/JourneyEnding";
+import JourneyVeil, { runVeil } from "./ui/JourneyVeil";
+import { initAnalytics } from "@/lib/analytics";
 import StandardHome from "./StandardHome";
 import { DOWNLOAD_EVENT } from "./ui/Header";
 import HeroPreview from "./HeroPreview";
@@ -30,6 +33,11 @@ function wheelPixels(e: WheelEvent) {
 export default function Experience() {
   const started = useJourney((s) => s.started);
   const chapterIndex = useJourney((s) => s.chapterIndex);
+  const finale = useJourney((s) => s.finale);
+  // Replay: overlay layers remount on each new journey epoch so they replay their original hero
+  // animations from a clean state (the 3D scene and its cached assets are never remounted).
+  const epoch = useJourney((s) => s.epoch);
+  useEffect(() => initAnalytics(), []);
   useReducedMotionSync();
   // Preview-capture mode renders only the 3D scene (switched on after hydration to keep SSR markup identical).
   const [capture, setCapture] = useState(false);
@@ -46,10 +54,17 @@ export default function Experience() {
     }
   }, []);
 
-  // "Download Tripsil App" (header): the homepage's own download section in the finale.
+  // "Download Tripsil App" (header): the journey's own closing download composition (Stage 6) — a veiled
+  // cut from anywhere in the journey (hero included), or focus on the options when already there.
   useEffect(() => {
     if (standard) return;
-    const onDownload = () => openPortalAt("finale", "download");
+    const onDownload = () => {
+      if (journey.getSnapshot().finale) {
+        window.dispatchEvent(new Event(FOCUS_DOWNLOAD_EVENT));
+        return;
+      }
+      void runVeil(() => journey.jumpToFinale()).then(() => window.dispatchEvent(new Event(FOCUS_DOWNLOAD_EVENT)));
+    };
     window.addEventListener(DOWNLOAD_EVENT, onDownload);
     return () => window.removeEventListener(DOWNLOAD_EVENT, onDownload);
   }, [standard]);
@@ -66,8 +81,7 @@ export default function Experience() {
     let touchY: number | null = null;
     const isUi = (t: EventTarget | null) => t instanceof Element && !!t.closest("[data-ui]");
 
-    // While a website chapter is open it owns scrolling (Portal); the journey ignores input.
-    const chapterOpen = () => journey.getSnapshot().portal !== null;
+    const chapterOpen = () => false; // no full-screen content: the journey always owns scroll input
     const onWheel = (e: WheelEvent) => {
       if (chapterOpen()) return;
       if (isUi(e.target) && !journey.getSnapshot().started) return;
@@ -126,16 +140,18 @@ export default function Experience() {
       {!capture && (
         <>
           <HeroPreview />
-          <Header />
-          <ChatNotifications />
-          <IntroOverlay />
-          <Portal />
+          <Header key={`header-${epoch}`} />
+          <ChatNotifications key={`chat-${epoch}`} />
+          <IntroOverlay key={`intro-${epoch}`} />
+          <FeatureStop key={`stop-${epoch}`} />
+          <JourneyEnding key={`end-${epoch}`} />
           <JourneyPause />
+          <JourneyVeil />
         </>
       )}
 
       <p className="sr-only" aria-live="polite">
-        {started ? `Chapter ${CHAPTERS[chapterIndex].index}: ${CHAPTERS[chapterIndex].label}` : ""}
+        {finale ? "Better plans. Shared moments. Together. Download Tripsil." : started ? `Chapter ${CHAPTERS[chapterIndex].index}: ${CHAPTERS[chapterIndex].label}` : ""}
       </p>
       {/* Text alternative for the journey's feature boards. */}
       <section className="sr-only" aria-label="Tripsil features on this journey">

@@ -16,7 +16,7 @@ const CC0 = { licence: "CC0 1.0 (public domain)", licenceUrl: "https://creativec
 
 export const CREDITS: Credit[] = [
   {
-    asset: "“CarConcept” 3D vehicle model (interim benchmark vehicle)",
+    asset: "“CarConcept” 3D vehicle model",
     creator: "Eric Chadwick / Darmstadt Graphics Group GmbH, based on “FREE Concept Car 004” by Unity Fan (CC0)",
     source: "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
     licence: "CC BY 4.0",

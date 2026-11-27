@@ -4,16 +4,8 @@ import { Eyebrow, H2, Icon, Lead, Section } from "../ui";
 /**
  * H02 skeleton chapters. Copy is the Tripsil 2.0 client brief's headline + feature inventory only;
  * the distinct per-chapter layouts (transactions/balances, editorial photo grid, conversation-led)
- * and real app screens arrive in H04. Each skeleton says so visibly.
+ * and real app screens arrive in H04 (internal note; nothing visitor-facing).
  */
-
-function Pending() {
-  return (
-    <p className="mt-10 inline-flex items-center gap-2 rounded-full border border-dashed border-navy/20 px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-navy/45">
-      Full chapter layout &amp; app screens in progress
-    </p>
-  );
-}
 
 function Points({ items }: { items: { icon: Parameters<typeof Icon>[0]["name"]; title: string; body: ReactNode }[] }) {
   return (
@@ -57,7 +49,6 @@ export function MeetTripsil() {
             </article>
           ))}
         </div>
-        <Pending />
       </Section>
     </div>
   );
@@ -80,7 +71,6 @@ export function SplitExpenses() {
             { icon: "calendar", title: "Everyday, not just travel", body: "Shared bills, meals, rent and outings — no trip needed." },
           ]}
         />
-        <Pending />
       </Section>
     </div>
   );
@@ -101,7 +91,6 @@ export function PhotoSharing() {
             { icon: "search", title: "Revisit the moments", body: "Browse albums, zoom in and revisit past memories — organized, not buried in threads." },
           ]}
         />
-        <Pending />
       </Section>
     </div>
   );
@@ -121,7 +110,6 @@ export function ChatChapter() {
             { icon: "note", title: "Message controls", body: "Send, edit, copy and delete messages where permitted, with unread indicators." },
           ]}
         />
-        <Pending />
       </Section>
     </div>
   );
@@ -141,7 +129,6 @@ export function BeyondTheTrip() {
             </li>
           ))}
         </ul>
-        <Pending />
       </Section>
     </div>
   );

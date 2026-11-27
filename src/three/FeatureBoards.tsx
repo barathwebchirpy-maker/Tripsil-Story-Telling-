@@ -16,10 +16,10 @@ import { aluminiumMaterial, concreteMaterial, graphiteMaterial, screenMaterial, 
 /** drei <Html transform>: 1 CSS px = DISTANCE_FACTOR / 400 world units. */
 const DISTANCE_FACTOR = 3.2;
 const PX = DISTANCE_FACTOR / 400;
-const CARD_W = BOARD_PX.width * PX;
+export const CARD_W = BOARD_PX.width * PX;
 const CARD_H = BOARD_PX.height * PX;
 const FRAME = 0.12;
-const PANEL_Y = 4.1;
+export const PANEL_Y = 4.1;
 const BOARD_GEO = {
   column: new CylinderGeometry(0.13, 0.15, PANEL_Y, 20),
   plate: new BoxGeometry(0.55, 0.05, 0.55),
@@ -60,8 +60,10 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
   const lift = useRef<Group>(null);
   const face = useRef<HTMLDivElement>(null);
   const visible = useJourney((s) => s.visibleBoards.split(",").includes(feature.id));
-  const focused = useJourney((s) => s.focusedBoard === feature.id);
-  const { mounted, shown } = usePresence(visible);
+  const presenting = useJourney((s) => s.feature === feature.id && s.featurePhase !== "exit");
+  const isFeature = useJourney((s) => s.feature === feature.id);
+  const reduced = useJourney((s) => s.reducedMotion);
+  const { mounted, shown } = usePresence(visible || isFeature);
 
   // Board face texture: prepared before the board starts rising, released after it has been passed.
   const [prepared, setPrepared] = useState(false);
@@ -97,7 +99,7 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
     }
     const start = feature.t - BOARD_LEAD;
     const p = journey.progress;
-    const want = focused || (p > start - 0.075 && p < feature.t + BOARD_TRAIL + 0.06);
+    const want = journey.getSnapshot().feature === feature.id || (p > start - 0.075 && p < feature.t + BOARD_TRAIL + 0.06);
     if (want !== preparedRef.current) {
       preparedRef.current = want;
       setPrepared(want);
@@ -160,14 +162,7 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
           <Html transform distanceFactor={DISTANCE_FACTOR} position={[0, PANEL_Y, 0.002]} zIndexRange={[20, 0]}>
             {/* data-board-card: the portal reads this element's projected screen rect to expand from it. */}
             <div ref={face} data-board-card={feature.id}>
-              <BoardCard
-                feature={feature}
-                index={index}
-                total={FEATURES.length}
-                shown={shown}
-                focused={focused}
-                onToggle={() => journey.focusBoard(feature.id)}
-              />
+              <BoardCard feature={feature} shown={shown} presenting={presenting} reduced={reduced} onActivate={() => journey.focusBoard(feature.id)} />
             </div>
           </Html>
         )}

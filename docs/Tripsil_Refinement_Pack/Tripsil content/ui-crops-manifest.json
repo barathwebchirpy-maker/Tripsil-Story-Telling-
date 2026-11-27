@@ -1,0 +1,216 @@
+[
+ {
+  "id": "home-overview",
+  "src": "S10",
+  "box": [
+   0,
+   196,
+   738,
+   1045
+  ],
+  "use": "Board 01/02/07: Home \u00e2\u20ac\u201d Your Trips Live Here, Create Trip / Split Expenses / Add Photos shortcuts, Plan Your Next Trip",
+  "file": "WhatsApp Image 2026-11-27 at 6.14.28 PM (2).jpeg",
+  "output": "/tripsil-ui/home-overview.webp",
+  "size": [
+   738,
+   849
+  ],
+  "bytes": 53744
+ },
+ {
+  "id": "trips-create",
+  "src": "S11",
+  "box": [
+   60,
+   360,
+   678,
+   1120
+  ],
+  "use": "Board 02: Trips \u00e2\u20ac\u201d Plan your next trip / Create Trip (cleaner than S09: no capture overlay)",
+  "file": "WhatsApp Image 2026-11-27 at 6.14.28 PM.jpeg",
+  "output": "/tripsil-ui/trips-create.webp",
+  "size": [
+   618,
+   760
+  ],
+  "bytes": 37294
+ },
+ {
+  "id": "expenses-overall",
+  "src": "S07",
+  "box": [
+   0,
+   198,
+   738,
+   545
+  ],
+  "use": "Board 01/04/07: Expenses Friends / Trips / Groups tabs + overall balance",
+  "file": "WhatsApp Image 2026-11-27 at 6.14.27 PM (1).jpeg",
+  "output": "/tripsil-ui/expenses-overall.webp",
+  "size": [
+   738,
+   347
+  ],
+  "bytes": 15870
+ },
+ {
+  "id": "expenses-friends",
+  "src": "S07",
+  "box": [
+   0,
+   545,
+   738,
+   1320
+  ],
+  "redact": [
+   [
+    170,
+    248,
+    480,
+    296
+   ],
+   [
+    170,
+    428,
+    480,
+    476
+   ],
+   [
+    170,
+    612,
+    480,
+    660
+   ]
+  ],
+  "use": "Board 04/07: person balances (handles blurred)",
+  "file": "WhatsApp Image 2026-11-27 at 6.14.27 PM (1).jpeg",
+  "output": "/tripsil-ui/expenses-friends.webp",
+  "size": [
+   738,
+   775
+  ],
+  "bytes": 19692
+ },
+ {
+  "id": "expenses-trips",
+  "src": "S08",
+  "box": [
+   0,
+   198,
+   738,
+   1300
+  ],
+  "use": "Board 04: Trips balances list",
+  "file": "WhatsApp Image 2026-11-27 at 6.14.27 PM.jpeg",
+  "output": "/tripsil-ui/expenses-trips.webp",
+  "size": [
+   738,
+   1102
+  ],
+  "bytes": 69882
+ },
+ {
+  "id": "trip-totals",
+  "src": "S02",
+  "box": [
+   0,
+   205,
+   738,
+   640
+  ],
+  "use": "Board 04: trip totals + All Settled status",
+  "file": "WhatsApp Image 2026-11-27 at 6.14.25 PM (2).jpeg",
+  "output": "/tripsil-ui/trip-totals.webp",
+  "size": [
+   738,
+   435
+  ],
+  "bytes": 19396
+ },
+ {
+  "id": "trip-expense-entries",
+  "src": "S03",
+  "box": [
+   0,
+   515,
+   738,
+   1290
+  ],
+  "use": "Board 04: hotel / transportation / lunch entries, split with 4 people",
+  "file": "WhatsApp Image 2026-11-27 at 6.14.25 PM.jpeg",
+  "output": "/tripsil-ui/trip-expense-entries.webp",
+  "size": [
+   738,
+   775
+  ],
+  "bytes": 33516
+ },
+ {
+  "id": "photos-grid",
+  "src": "S01",
+  "box": [
+   20,
+   325,
+   718,
+   1030
+  ],
+  "use": "Board 01/05: Mine gallery grid (gallery styling only, not proof of sharing)",
+  "file": "WhatsApp Image 2026-11-27 at 6.14.25 PM (1).jpeg",
+  "output": "/tripsil-ui/photos-grid.webp",
+  "size": [
+   698,
+   705
+  ],
+  "bytes": 79250
+ },
+ {
+  "id": "chat-list",
+  "src": "S05",
+  "box": [
+   0,
+   150,
+   738,
+   1300
+  ],
+  "redact": [
+   [
+    190,
+    270,
+    640,
+    314
+   ],
+   [
+    190,
+    842,
+    640,
+    890
+   ]
+  ],
+  "use": "Board 01/06/07: Chat list, All / Trips / Groups (phone number and link previews blurred)",
+  "file": "WhatsApp Image 2026-11-27 at 6.14.26 PM (2).jpeg",
+  "output": "/tripsil-ui/chat-list.webp",
+  "size": [
+   738,
+   1150
+  ],
+  "bytes": 57354
+ },
+ {
+  "id": "chat-trip-planning",
+  "src": "S06",
+  "box": [
+   0,
+   250,
+   738,
+   700
+  ],
+  "use": "Board 06: Trip Planning conversation (header handle and keyboard removed)",
+  "file": "WhatsApp Image 2026-11-27 at 6.14.26 PM.jpeg",
+  "output": "/tripsil-ui/chat-trip-planning.webp",
+  "size": [
+   738,
+   450
+  ],
+  "bytes": 15180
+ }
+]

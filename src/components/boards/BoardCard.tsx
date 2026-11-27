@@ -1,61 +1,181 @@
 "use client";
 
+import { useEffect, useMemo, useRef } from "react";
+import gsap from "gsap";
 import type { Feature } from "@/journey/config";
-import AppPreview from "./AppPreview";
+import { journey } from "@/journey/controller";
+import { Composition, PREVIEW_SRC } from "./boardContent";
 
 /** Pixel size of the card; FeatureBoards converts this to world units. */
 export const BOARD_PX = { width: 1000, height: 600 };
 
+/** Modern display activation (not retro pixel art): ~31 px blocks resolving into the UI. */
+const COLS = 32;
+const ROWS = 19;
+const CELL_TONES = ["#ffffff", "#d6eaff", "#a9d6ff", "#8CCBFF", "#5aa2ff"];
+
+/**
+ * Times (s) from the start of the presentation (one clock with the side typography in FeatureStop:
+ * label 0.55 s, headline 0.6 s, supporting text 1.0 s).
+ */
+export const ACTIVATION = { blue: 1.2, pixels: 1.75, content: 2.2 } as const;
+
 interface Props {
   feature: Feature;
-  index: number;
-  total: number;
-  /** Drives the reveal / close animation. */
+  /** Card is up on the roadside (fade-in over the pre-rendered face texture). */
   shown: boolean;
-  focused: boolean;
-  onToggle: () => void;
+  /** The car is presenting this board. */
+  presenting: boolean;
+  reduced: boolean;
+  onActivate: () => void;
 }
 
-/** DOM content rendered onto a 3D roadside board (drei <Html transform>). */
-export default function BoardCard({ feature, index, total, shown, focused, onToggle }: Props) {
+/** Board 01 "Four become one": spread offsets (from the final layout) for the four capability crops. */
+// Start as a tidy, non-overlapping 2 × 2 cluster in the centre (scale 0.85, 18 px gutter), then open
+// out to the final layout as Home rises between them. Order: Trips, Photos, Expenses, Chat.
+const MEET_SPREAD = [
+  { x: 197, y: 32, rotation: -1.5, scale: 0.85 },
+  { x: 197, y: -12, rotation: 1, scale: 0.85 },
+  { x: -197, y: 42, rotation: 1.5, scale: 0.85 },
+  { x: -197, y: -3, rotation: -1, scale: 0.85 },
+];
+
+/**
+ * One reusable board presentation (TRIPSIL_CONTENT_MOTION_MASTER §7) with per-board compositions.
+ *
+ * Inactive: neutral white surface — feature label, headline and the board's preview tile, ready
+ * before the board is on screen (the pre-rendered face texture shows the same layout underneath).
+ * Active: neutral → Tripsil blue with one restrained light sweep, a ~0.5 s block activation that
+ * resolves into sharp UI, then the board's composition. Board 01 plays its motion storyboard;
+ * boards 02–07 show their static completed composition until their motion is approved (Stage 3).
+ * Exit returns the surface to its inactive state.
+ */
+export default function BoardCard({ feature, shown, presenting, reduced, onActivate }: Props) {
+  const blue = useRef<HTMLDivElement>(null);
+  const sweep = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const tl = useRef<gsap.core.Timeline | null>(null);
+  const wasPresenting = useRef(false);
+  const cells = useMemo(() => {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    return Array.from({ length: COLS * ROWS }, () => CELL_TONES[Math.floor(rnd() * CELL_TONES.length)]);
+  }, []);
+  const animated = feature.widget === "meet";
+
+  useEffect(() => {
+    const cellEls = grid.current ? Array.from(grid.current.children) : [];
+    const root = content.current;
+    const q = (sel: string) => (root ? Array.from(root.querySelectorAll(sel)) : []);
+    tl.current?.kill();
+
+    const settleComplete = () => {
+      if (!animated) return; // only Board 01 has motion elements to settle
+      gsap.set(q(".meet-card"), { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1 });
+      gsap.set(q(".meet-home"), { opacity: 1, y: 0, scale: 1 });
+      gsap.set(q(".meet-caption"), { opacity: 1, y: 0 });
+    };
+
+    if (presenting) {
+      wasPresenting.current = true;
+      if (reduced) {
+        // Simplified reveal: blue surface and the completed composition, no sweep / blocks / motion.
+        gsap.set(blue.current, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 });
+        gsap.set(content.current, { opacity: 1 });
+        settleComplete();
+        journey.setFeaturePhase("hold");
+        return;
+      }
+      gsap.set(blue.current, { clipPath: "inset(0% 100% 0% 0%)", opacity: 1 });
+      gsap.set(sweep.current, { xPercent: -120, opacity: 0 });
+      gsap.set(cellEls, { opacity: 0 });
+      gsap.set(content.current, { opacity: 0 });
+      if (animated) {
+        q(".meet-card").forEach((el, i) => gsap.set(el, { ...MEET_SPREAD[i], opacity: 0, transformOrigin: "50% 50%" }));
+        gsap.set(q(".meet-home"), { opacity: 0, y: 24, scale: 0.94, transformOrigin: "50% 60%" });
+        gsap.set(q(".meet-caption"), { opacity: 0, y: 10 });
+      }
+      const C = ACTIVATION.content;
+      const t = gsap.timeline();
+      // 1. Neutral → Tripsil blue, wiping across the surface, with one restrained light sweep.
+      t.to(blue.current, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "power2.inOut" }, ACTIVATION.blue)
+        .to(sweep.current, { opacity: 0.55, duration: 0.15 }, ACTIVATION.blue + 0.15)
+        .to(sweep.current, { xPercent: 260, duration: 0.75, ease: "power1.inOut" }, ACTIVATION.blue + 0.15)
+        .to(sweep.current, { opacity: 0, duration: 0.2 }, ACTIVATION.blue + 0.7)
+        // 2. Blocks activate from the centre and resolve away (~0.5 s); the UI is sharp beneath.
+        .call(() => journey.setFeaturePhase("pixel"), [], ACTIVATION.pixels)
+        .to(cellEls, { opacity: 0.8, duration: 0.12, ease: "none", stagger: { grid: [ROWS, COLS], from: "center", amount: 0.22 } }, ACTIVATION.pixels)
+        .set(content.current, { opacity: 1 }, ACTIVATION.pixels + 0.2)
+        .to(cellEls, { opacity: 0, duration: 0.14, ease: "none", stagger: { grid: [ROWS, COLS], from: "random", amount: 0.26 } }, ACTIVATION.pixels + 0.22);
+
+      if (animated) {
+        // 3. Board 01 "Four become one" (§6): four capability crops appear (0–1 s), converge into the
+        //    composition (1–2.3 s) as the genuine Home screen rises in the centre (2.3–3.5 s).
+        t.call(() => journey.setFeaturePhase("demo"), [], C)
+          .to(q(".meet-card"), { opacity: 1, duration: 0.45, ease: "power2.out", stagger: 0.18 }, C)
+          .to(q(".meet-card"), { x: 0, y: 0, rotation: 0, scale: 1, duration: 1.2, ease: "power3.inOut", stagger: 0.06 }, C + 1.0)
+          .to(q(".meet-home"), { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power3.out" }, C + 2.2)
+          .to(q(".meet-caption"), { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, C + 2.9)
+          .call(() => journey.setFeaturePhase("hold"), [], C + 3.5);
+      } else {
+        t.call(() => journey.setFeaturePhase("hold"), [], C);
+      }
+      tl.current = t;
+      return;
+    }
+
+    if (!wasPresenting.current) return;
+    wasPresenting.current = false;
+    // Exit: composition and blue surface retract back to the neutral board.
+    const t = gsap.timeline();
+    t.to(content.current, { opacity: 0, duration: reduced ? 0 : 0.3, ease: "power1.in" }, 0)
+      .to(cellEls, { opacity: 0, duration: 0.1 }, 0)
+      .to(blue.current, { opacity: 0, duration: reduced ? 0 : 0.4, ease: "power1.inOut" }, reduced ? 0 : 0.15);
+    tl.current = t;
+  }, [presenting, reduced, animated]);
+
+  useEffect(() => () => void tl.current?.kill(), []);
+
   return (
     <article
       data-state={shown ? "open" : "closed"}
-      data-focused={focused}
-      onClick={onToggle}
-      className="board-card relative flex cursor-pointer items-center gap-14 overflow-hidden rounded-[18px] bg-white py-10 pl-16 pr-10 text-navy"
+      onClick={onActivate}
+      className="board-card relative cursor-pointer overflow-hidden rounded-[18px] bg-white text-navy"
       style={{ width: BOARD_PX.width, height: BOARD_PX.height }}
+      aria-label={`${feature.eyebrow}: ${feature.title}`}
     >
-      <div className="board-copy flex h-full min-w-0 flex-1 flex-col py-4">
-        <div className="text-[17px] font-semibold uppercase tracking-[0.24em] text-blue">{feature.eyebrow}</div>
-
-        <h3 className="mt-auto text-[64px] font-semibold leading-[1.02] tracking-[-0.035em]">{feature.title}</h3>
-        <p className="mt-6 max-w-[22ch] text-[27px] leading-[1.4] text-navy/60">{feature.body}</p>
-
-        <button
-          type="button"
-          aria-pressed={focused}
-          aria-label={feature.portal ? `Explore the ${feature.title} chapter` : focused ? `Close ${feature.title} and continue the journey` : `Open ${feature.title}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggle();
-          }}
-          className="board-action mt-auto inline-flex h-16 w-fit items-center gap-3 rounded-full px-8 text-[20px] font-semibold"
-        >
-          {focused ? (
-            <>
-              <span aria-hidden className="text-[24px] leading-none">×</span> Continue
-            </>
-          ) : (
-            <>
-              {feature.portal ? "Explore" : "Take a look"} <span aria-hidden>→</span>
-            </>
-          )}
-        </button>
+      {/* Inactive surface. */}
+      <div className="absolute inset-0 flex items-center gap-12 px-16">
+        <div className="min-w-0 flex-1">
+          <p className="text-[19px] font-bold uppercase tracking-[0.26em] text-blue">{feature.eyebrow}</p>
+          <h3 className="mt-6 text-[52px] font-bold leading-[1.06] tracking-[-0.035em]">{feature.title}</h3>
+        </div>
+        {/* Same image as the in-world face texture (captured from PreviewTile). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={PREVIEW_SRC(feature.widget)} alt="" decoding="async" className="h-[440px] w-[300px] shrink-0 rounded-[26px]" />
       </div>
 
-      <div className="board-preview">
-        <AppPreview kind={feature.widget} />
+      {/* Active surface: Tripsil blue. */}
+      <div ref={blue} className="absolute inset-0 bg-blue opacity-0" style={{ clipPath: "inset(0% 100% 0% 0%)" }}>
+        <div
+          ref={sweep}
+          className="absolute inset-y-0 left-0 w-[45%]"
+          style={{ background: "linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.35) 50%, transparent 100%)", opacity: 0 }}
+        />
+      </div>
+      <div ref={content} className="absolute inset-0 opacity-0">
+        <Composition widget={feature.widget} />
+      </div>
+      <div
+        ref={grid}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 grid"
+        style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)` }}
+      >
+        {cells.map((c, i) => (
+          <span key={i} className="m-[1px] rounded-[2px]" style={{ background: c, opacity: 0 }} />
+        ))}
       </div>
     </article>
   );

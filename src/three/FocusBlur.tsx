@@ -18,7 +18,7 @@ import { MOBILE } from "./device";
  */
 /** Diagnostics: /?debug&noblur disables the canvas filter (A/B performance checks). */
 const NOBLUR = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("noblur");
-const BLUR_PX = MOBILE || NOBLUR ? 0 : 3.2;
+const BLUR_PX = MOBILE || NOBLUR ? 0 : 2.4;
 const DIM = NOBLUR ? 0 : MOBILE ? 0.16 : 0.1;
 
 export default function FocusBlur() {
@@ -26,11 +26,11 @@ export default function FocusBlur() {
   const st = useRef({ amount: 0, written: -1 }).current;
   useFrame((_, delta) => {
     const s = journey.getSnapshot();
-    // H03: the road softens while a board expands into its chapter (and sharpens as it collapses).
-    const target = s.portal && s.portalPhase !== "collapsing" ? 1 : 0;
+    // AR-03: the road, landscape and car soften during a feature presentation; sharp again on exit.
+    const target = s.feature && s.featurePhase !== "exit" ? 1 : 0;
     const dt = Math.min(delta, 0.05);
-    // ~150–750 ms ramp on open; slightly quicker release on close.
-    st.amount = s.reducedMotion ? target : MathUtils.damp(st.amount, target, target ? 3.2 : 4, dt);
+    // §26: background focus over ~250–1000 ms of the stop; sharpens with the exit.
+    st.amount = s.reducedMotion ? target : MathUtils.damp(st.amount, target, target ? 2.6 : 4.5, dt);
     if (st.amount < 0.002) st.amount = target ? st.amount : 0;
     const q = Math.round(st.amount * 100) / 100;
     if (q === st.written) return;

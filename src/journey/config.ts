@@ -41,6 +41,13 @@ export const CRUISE_EASE_IN = 0.9;
 export const CRUISE_EASE_OUT = 3.2;
 /** Journey counts as finished (closing card) after this progress. */
 export const END_AT = 0.93;
+/**
+ * Stage 6 ending: after the last board the car pulls away gently and rolls to rest this far beyond the
+ * final stop (golden-hour stretch of the existing route) while the camera pulls back and the closing
+ * brand message + download options appear. Peak acceleration of the eased drive = 6·d/T² ≈ 0.7 g.
+ */
+export const FINALE_DISTANCE_M = 48;
+export const FINALE_DRIVE_S = 6.4;
 
 /* ---------- Layout ---------- */
 
@@ -75,44 +82,44 @@ export const CHAPTERS: Chapter[] = [
   { id: "beyond", index: "06", label: "Beyond the Trip", start: 0.68, environment: "cafe" },
 ];
 
-/** Homepage chapter ids that have a roadside board. */
-export type WidgetKind = "meet" | "planner" | "split" | "photos" | "chat" | "everyday";
+/** Product demonstration shown on each board (TRIPSIL_CONTENT_MOTION_MASTER §6). */
+export type WidgetKind = "meet" | "planner" | "organize" | "split" | "photos" | "chat" | "everyday";
 
 export interface Feature {
   id: string;
   /** Journey progress at which the car passes the board. */
   t: number;
   side: "left" | "right";
-  /** Chapter label on the board, e.g. "Chapter 02". */
+  /** Small feature label. */
   eyebrow: string;
+  /** Benefit-led headline (exact approved copy). */
   title: string;
-  /** Short benefit line (client brief wording). */
+  /** Supporting copy (exact approved copy). */
   body: string;
   widget: WidgetKind;
   /**
-   * Board → full-screen website chapter (H03 portal). The car stops at `t - PORTAL_STOP_LEAD`
-   * (board ahead, beside the road); further scrolling or a click expands the board into the chapter.
-   * Enabled on the Trip Planner benchmark only until it is approved (H04 rollout).
+   * Automatic feature stop: the car brakes to rest `STOP_LEAD` before the board, the presentation
+   * plays (focus, side typography, blue/pixel activation, product composition) and one intentional
+   * gesture continues to the next board.
    */
-  portal?: boolean;
+  stop?: boolean;
 }
 
-/** Progress before a portal board where the car comes to rest (~31 m: board in view ahead, also in portrait). */
-export const PORTAL_STOP_LEAD = 0.05;
-/** Progress at which the journey reaches its destination: the homepage finale (How it works → footer). */
-export const FINALE_AT = 0.9;
+/** Progress before a board where the car comes to rest. */
+export const STOP_LEAD = 0.03;
 
 /**
- * Roadside boards = homepage chapters (pillars per the Tripsil 2.0 client brief), ~45 m+ apart.
- * Headlines are the client brief's suggested website headlines.
+ * Seven feature boards on the existing route (positions/sides are the route's existing board slots;
+ * text appears opposite each board). Copy: TRIPSIL_CONTENT_MOTION_MASTER.md §6, verbatim.
  */
 export const FEATURES: Feature[] = [
-  { id: "meet", t: 0.075, side: "left", eyebrow: "Chapter 01", title: "Meet Tripsil", body: "One app for the trip — and everyday life with friends.", widget: "meet" },
-  { id: "planner", t: 0.15, side: "right", eyebrow: "Chapter 02", title: "Trip Planner", body: "Every destination. One itinerary.", widget: "planner", portal: true },
-  { id: "split", t: 0.3, side: "right", eyebrow: "Chapter 03", title: "Split Expenses", body: "Split bills, not friendships.", widget: "split" },
-  { id: "photos", t: 0.545, side: "left", eyebrow: "Chapter 04", title: "Photo Sharing", body: "Your memories deserve more than a group chat.", widget: "photos" },
-  { id: "chat", t: 0.62, side: "right", eyebrow: "Chapter 05", title: "Chat", body: "Stay connected, wherever life takes you.", widget: "chat" },
-  { id: "everyday", t: 0.72, side: "left", eyebrow: "Chapter 06", title: "Beyond the Trip", body: "Dinners, rent, birthdays — the same app after you're home.", widget: "everyday" },
+  { id: "meet", t: 0.075, side: "left", eyebrow: "Meet Tripsil", title: "Everything you do together, in one app.", body: "Plan trips, split expenses, share memories and stay connected — on the road and in everyday life.", widget: "meet", stop: true },
+  { id: "planner", t: 0.15, side: "right", eyebrow: "Trip Planner", title: "Every destination. One itinerary.", body: "From weekend getaways to multi-city adventures, plan every part of your journey — together or on your own.", widget: "planner", stop: true },
+  { id: "organize", t: 0.225, side: "left", eyebrow: "Trip Organization", title: "Less to remember. More to experience.", body: "Organize tasks, notes and travel details in one place, with access to your saved itinerary even when you're offline.", widget: "organize", stop: true },
+  { id: "split", t: 0.3, side: "right", eyebrow: "Split Expenses", title: "Split bills, not friendships.", body: "Track shared expenses, see who owes what and keep balances clear — on trips or in everyday life.", widget: "split", stop: true },
+  { id: "photos", t: 0.545, side: "left", eyebrow: "Photo Sharing", title: "Your memories deserve more than a group chat.", body: "Bring everyone's photos into shared albums and choose exactly who gets to see them.", widget: "photos", stop: true },
+  { id: "chat", t: 0.62, side: "right", eyebrow: "Direct & Group Chat", title: "Stay connected, wherever life takes you.", body: "Keep conversations close to the plans, expenses and memories they belong to.", widget: "chat", stop: true },
+  { id: "everyday", t: 0.72, side: "left", eyebrow: "Beyond the Trip", title: "Not just for trips. For life together.", body: "Split everyday bills, create shared albums and stay connected with your people — no trip required.", widget: "everyday", stop: true },
 ];
 
 export interface EnvironmentPalette {

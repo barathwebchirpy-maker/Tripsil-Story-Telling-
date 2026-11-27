@@ -3,7 +3,8 @@ import { Eyebrow, H2, Icon, Lead, Section, StoreButtons } from "./ui";
 
 /**
  * Chapters 07–10: the conventional homepage ending (How it works → Who it's for → Trust & FAQ →
- * Download → footer). H02 skeleton with verified content only; visuals pending (H05).
+ * Download → footer). H02 skeleton with verified content only. Internal: onboarding screens, lifestyle photography and
+ * official store badges are still to be supplied (H05) — no visitor-facing placeholder text.
  */
 
 export function HowItWorks() {
@@ -22,9 +23,6 @@ export function HowItWorks() {
             <span className="text-[14px] font-bold tabular-nums text-blue">{s.n}</span>
             <h3 className="mt-3 text-[24px] font-bold tracking-[-0.02em]">{s.t}</h3>
             <p className="mt-2 text-[15px] font-medium leading-relaxed text-navy/65">{s.b}</p>
-            <div className="mt-6 grid h-40 place-items-center rounded-2xl border border-dashed border-navy/15 text-[11px] font-semibold uppercase tracking-[0.14em] text-navy/35">
-              2.0 onboarding screen pending
-            </div>
           </li>
         ))}
       </ol>
@@ -53,7 +51,6 @@ export function WhoItsFor() {
           </li>
         ))}
       </ul>
-      <p className="mt-8 text-[12px] font-semibold uppercase tracking-[0.14em] text-navy/40">Lifestyle photography pending</p>
     </Section>
   );
 }
@@ -85,11 +82,8 @@ export function TrustAndFaq() {
             </a>
             .
           </Lead>
-          <div className="mt-10 rounded-3xl border border-dashed border-navy/20 p-6">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-navy/45">Reviews</p>
-            <p className="mt-2 text-[15px] font-medium text-navy/60">Verified reviews will appear here once approved by Tripsil.</p>
-          </div>
-          <p className="mt-6 text-[15px] font-medium text-navy/60">
+          {/* Internal: verified reviews go here once approved by Tripsil (no visitor-facing placeholder). */}
+          <p className="mt-10 text-[15px] font-medium text-navy/60">
             Made by the Tripsil team in Bangalore, India.{" "}
             <a href={V1.about} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue underline-offset-4 hover:underline">
               About us
@@ -125,7 +119,6 @@ export function DownloadSection() {
             Organize your itineraries, track who owes what, preserve your memories and stay connected — all in one app.
           </p>
           <StoreButtons light className="mt-10" />
-          <p className="mt-4 text-[12px] font-medium text-white/40">Official store badges pending from Tripsil.</p>
         </div>
         <ul className="grid grid-cols-2 gap-3">
           {[

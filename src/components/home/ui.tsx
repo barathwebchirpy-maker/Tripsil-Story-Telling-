@@ -24,14 +24,15 @@ export function Lead({ children, className = "" }: { children: ReactNode; classN
 }
 
 /**
- * Frame for TEMPORARY illustrative product visuals (H-brief §17): always labelled so it can never be
- * mistaken for an official Tripsil screenshot. Replace with real 2.0 app screens (ASSETS.appScreens).
+ * Frame for product visuals reconstructed before the real Tripsil 2.0 screens are supplied
+ * (internal note: replace with ASSETS.appScreens). Per client direction no visitor-facing
+ * "illustrative" caption is shown; an optional `label` renders a plain caption if ever needed.
  */
-export function Illustrative({ children, className = "", label = "Illustrative preview — real Tripsil 2.0 screens pending" }: { children: ReactNode; className?: string; label?: string }) {
+export function Illustrative({ children, className = "", label }: { children: ReactNode; className?: string; label?: string }) {
   return (
     <figure className={`relative ${className}`}>
       {children}
-      <figcaption className="mt-3 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-navy/40">{label}</figcaption>
+      {label && <figcaption className="mt-3 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-navy/40">{label}</figcaption>}
     </figure>
   );
 }
@@ -52,20 +53,40 @@ export function Phone({ children, className = "" }: { children: ReactNode; class
  * Store buttons with the verified official store URLs. Styled text buttons, NOT the official badge
  * artwork — the official App Store / Google Play badges are pending from the product owner.
  */
-export function StoreButtons({ light = false, className = "" }: { light?: boolean; className?: string }) {
-  const base = `inline-flex h-14 items-center gap-3 rounded-2xl px-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue/30 ${
+export function StoreButtons({ light = false, className = "", placement = "standard_home", compact = false }: { light?: boolean; className?: string; placement?: string; compact?: boolean }) {
+  const base = `inline-flex h-14 items-center gap-3 rounded-2xl ${compact ? "gap-2.5 px-3.5 sm:px-5" : "px-5"} text-left transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue/30 ${
     light ? "bg-white text-navy hover:bg-white/90" : "bg-navy text-white hover:bg-[#13274a]"
   }`;
   return (
-    <div className={`flex flex-wrap gap-3 ${className}`}>
-      <a href={STORE.appStore} target="_blank" rel="noopener noreferrer" className={base} aria-label="Download Tripsil on the App Store (opens in a new tab)">
+    <div className={`flex flex-wrap ${compact ? "gap-2.5 sm:gap-3" : "gap-3"} ${className}`}>
+      <a
+        href={STORE.appStore}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={base}
+        aria-label="Download Tripsil on the App Store (opens in a new tab)"
+        data-store-badge="app_store"
+        data-track="store_badge_click"
+        data-track-store="app_store"
+        data-track-placement={placement}
+      >
         <AppleIcon />
         <span className="leading-tight">
           <span className="block text-[11px] font-medium opacity-70">Download on the</span>
           <span className="block text-[17px] font-semibold">App Store</span>
         </span>
       </a>
-      <a href={STORE.googlePlay} target="_blank" rel="noopener noreferrer" className={base} aria-label="Get Tripsil on Google Play (opens in a new tab)">
+      <a
+        href={STORE.googlePlay}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={base}
+        aria-label="Get Tripsil on Google Play (opens in a new tab)"
+        data-store-badge="google_play"
+        data-track="store_badge_click"
+        data-track-store="google_play"
+        data-track-placement={placement}
+      >
         <PlayIcon />
         <span className="leading-tight">
           <span className="block text-[11px] font-medium opacity-70">Get it on</span>

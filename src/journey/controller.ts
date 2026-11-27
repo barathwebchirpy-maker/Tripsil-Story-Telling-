@@ -10,9 +10,10 @@ import {
   CRUISE_EASE_OUT,
   CRUISE_SPEED,
   END_AT,
+  FINALE_DISTANCE_M,
+  FINALE_DRIVE_S,
   FEATURES,
-  FINALE_AT,
-  PORTAL_STOP_LEAD,
+  STOP_LEAD,
   JERK,
   MAX_ACCEL,
   MAX_BOOST,
@@ -58,39 +59,60 @@ export interface JourneySnapshot {
   /** Visitor has used scroll at least once (hides the hint). */
   hasScrolled: boolean;
   /**
-   * H03 portal (board → full-screen website chapter). `portal` is the chapter id ("planner", …, or
-   * "finale" for the closing homepage sections); `portalPhase` drives the UI transition.
-   * While a portal is set the car is held and scroll input belongs to the HTML content.
+   * Automatic feature stop. `feature` = board being presented (car stopping / stopped at it).
+   * `featurePhase`: reveal (focus + side text) → pixel (blue/pixel activation) → demo (product motion)
+   * → hold (completed frame) → exit (retract, car about to drive to the next board). While set, the car
+   * is held and one intentional gesture decides when the journey continues.
    */
-  portal: string | null;
-  portalPhase: "idle" | "expanding" | "open" | "collapsing";
-  /** Gate (portal stop) the car is resting at, waiting for the visitor to scroll in. */
+  feature: string | null;
+  featurePhase: "idle" | "reveal" | "pixel" | "demo" | "hold" | "exit";
+  /**
+   * Stage 6 closing sequence: set when the car leaves the last board (or Download jumps here). The car
+   * rolls to rest at the finale point, the camera pulls back and the brand message / download options
+   * show. A deliberate reverse gesture returns to the last board.
+   */
+  finale: boolean;
+  /** Incremented by replay(): UI layers key on it to restart their original hero animations. */
+  epoch: number;
+  /** Stop the car is resting at. */
   arrived: string | null;
 }
 
+/** Explicit experience states (TRIPSIL_CONTENT_MOTION_MASTER §8), derived from the snapshot + hot values. */
 export type JourneyMode =
-  | "HERO"
-  | "ENTERING"
-  | "DRIVING"
-  | "APPROACHING_BOARD"
-  | "EXPANDING_BOARD"
-  | "CONTENT_ACTIVE"
-  | "COLLAPSING_BOARD"
-  | "RESUMING"
-  | "JOURNEY_COMPLETE";
+  | "INITIAL_LOADING"
+  | "HERO_REVEAL"
+  | "HERO_READY"
+  | "ENTER_JOURNEY"
+  | "READY_FOR_FIRST_SCROLL"
+  | "DRIVE_TO_NEXT_BOARD"
+  | "DECELERATE_AND_STOP"
+  | "REVEAL_SIDE_TEXT"
+  | "PIXEL_ACTIVATION"
+  | "PLAY_PRODUCT_ANIMATION"
+  | "HOLD_COMPLETED_FRAME"
+  | "EXIT_AND_RESUME"
+  | "ENDING"
+  | "REPLAYING";
 
-/** Gate = a point on the route where the car stops and a website chapter can be entered. */
-export const GATES: { id: string; p: number }[] = [
-  ...FEATURES.filter((f) => f.portal).map((f) => ({ id: f.id, p: f.t - PORTAL_STOP_LEAD })),
-  { id: "finale", p: FINALE_AT },
-].sort((a, b) => a.p - b.p);
+/** Gate = point on the route where the car automatically stops for a feature presentation. */
+export const GATES: { id: string; p: number }[] = FEATURES.filter((f) => f.stop)
+  .map((f) => ({ id: f.id, p: f.t - STOP_LEAD }))
+  .sort((a, b) => a.p - b.p);
 
-/** Scroll distance (px) needed at a gate to enter its chapter — one small gesture, not a hair trigger. */
-const ENTER_INTENT_PX = 90;
-/** Braking used to arrive at a gate (m/s²) — below MAX_DECEL so the stop is gentle. */
-const GATE_BRAKE = 3.2;
-/** Seconds the car rests at a gate before scroll can open the chapter (ignores trackpad inertia). */
-const ARRIVE_SETTLE_S = 0.6;
+/** Scroll (px) needed to leave a presentation — one deliberate gesture, not a hair trigger. */
+const EXIT_INTENT_PX = 110;
+/** Braking used to arrive at a stop (m/s²) — below MAX_DECEL so the stop is calm and controlled. */
+const GATE_BRAKE = 3.0;
+/** The presentation begins this close to the stop (m), while the car completes its last metres. */
+const PRESENT_AT_M = 2.5;
+/** Seconds after a presentation starts during which scroll is ignored (absorbs the arrival gesture/inertia). */
+const PRESENT_SETTLE_S = 1.1;
+/**
+ * A presentation is only left by a NEW gesture: input must pause at least this long after it starts.
+ * Continuous scrolling (or trackpad inertia) that carried the car here never skips the chapter.
+ */
+const GESTURE_GAP_S = 0.5;
 
 const INITIAL: JourneySnapshot = {
   ready: false,
@@ -106,9 +128,11 @@ const INITIAL: JourneySnapshot = {
   reducedMotion: false,
   ended: false,
   hasScrolled: false,
-  portal: null,
-  portalPhase: "idle",
+  feature: null,
+  featurePhase: "idle",
   arrived: null,
+  finale: false,
+  epoch: 0,
 };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -123,6 +147,8 @@ class JourneyController {
   introBlend = 0;
   /** 0 = follow camera, 1 = focused on a board. */
   focusBlend = 0;
+  /** 0 = follow camera, 1 = closing pull-back framing (Stage 6). */
+  endingBlend = 0;
   /** Set when the camera should snap instead of easing (e.g. replay). */
   cut = true;
   /** Simulated seconds since load (frame-rate independent; used for diagnostics). */
@@ -136,28 +162,169 @@ class JourneyController {
   private drive = 0;
   /** Metres per unit of progress (set by the scene from the road length) for the physical limits. */
   private metres = 618;
-  /** Gates completed in the forward direction (reset when the car goes back before them). */
+  /** Stops completed in the forward direction (re-armed when the car goes back before them). */
   private passed = new Set<string>();
-  /** Accumulated forward scroll while resting at a gate. */
-  private enterIntent = 0;
-  private closeDirection: "forward" | "back" = "forward";
-  /** Wall-clock time of the last state transition (for the RESUMING mode window). */
+  /** Stops the visitor backed out of: no automatic re-presentation until the car has moved away. */
+  private suppressed = new Set<string>();
+  /** Accumulated scroll during a presentation (+ forward / − back). */
+  private exitIntent = 0;
+  private exitDirection: "forward" | "back" = "forward";
   private resumedAt = -Infinity;
-  private arrivedAt = -Infinity;
+  private presentedAt = -Infinity;
+  private lastInputAt = -Infinity;
+  /** True once a pause in input has been seen during the current presentation. */
+  private freshGesture = false;
+  /** Simulated time at which the closing sequence began (input settle, like a presentation). */
+  private finaleAt = -Infinity;
 
-  /** Single descriptive state (H-brief §20) derived from the snapshot + hot values. */
   get mode(): JourneyMode {
     const s = this.snapshot;
-    if (!s.started) return "HERO";
-    if (s.portal === "finale" && s.portalPhase === "open") return "JOURNEY_COMPLETE";
-    if (s.portalPhase === "expanding") return "EXPANDING_BOARD";
-    if (s.portalPhase === "open") return "CONTENT_ACTIVE";
-    if (s.portalPhase === "collapsing") return "COLLAPSING_BOARD";
-    if (this.introBlend < 1) return "ENTERING";
-    if (this.elapsed - this.resumedAt < 1.5) return "RESUMING";
+    if (!s.started) return !s.heroVisible ? "INITIAL_LOADING" : s.heroIntroDone && s.ready ? "HERO_READY" : "HERO_REVEAL";
+    if (s.finale) return "ENDING";
+    if (s.feature) {
+      if (s.featurePhase === "exit") return "EXIT_AND_RESUME";
+      if (s.featurePhase === "pixel") return "PIXEL_ACTIVATION";
+      if (s.featurePhase === "demo") return "PLAY_PRODUCT_ANIMATION";
+      if (s.featurePhase === "hold") return "HOLD_COMPLETED_FRAME";
+      return "REVEAL_SIDE_TEXT";
+    }
+    if (this.introBlend < 1) return "ENTER_JOURNEY";
+    const drive = this.seekDrive;
+    if (drive && this.seekGate) return drive.t / drive.dur > 0.55 ? "DECELERATE_AND_STOP" : "DRIVE_TO_NEXT_BOARD";
     const next = this.nextGate();
-    if (s.arrived || (next && (next.p - this.progress) * this.metres < 40)) return "APPROACHING_BOARD";
-    return "DRIVING";
+    if (!next || this.progress >= END_AT) return "ENDING";
+    const d = (next.p - this.progress) * this.metres;
+    const v = this.speed * this.metres;
+    if (d < (v * v) / (2 * GATE_BRAKE) + 1) return "DECELERATE_AND_STOP";
+    return this.passed.size === 0 ? "READY_FOR_FIRST_SCROLL" : "DRIVE_TO_NEXT_BOARD";
+  }
+
+  /**
+   * One intentional gesture = one board (§8): a smooth, deterministic drive to exactly one stop —
+   * accelerating from the current speed and decelerating to rest at the board, never past it.
+   * Arrival presents the board. Duration scales gently with distance (~3 s between neighbours).
+   */
+  private driveToGate(gate: { id: string; p: number }) {
+    this.passed.delete(gate.id);
+    this.suppressed.delete(gate.id);
+    this.boost = 0;
+    if (this.snapshot.reducedMotion) {
+      this.seekDrive = null;
+      this.progress = gate.p;
+      this.speed = this.drive = 0;
+      this.cut = true;
+      this.set({ arrived: gate.id });
+      this.present(gate.id);
+      return;
+    }
+    const delta = gate.p - this.progress;
+    const dist = Math.abs(delta) * this.metres;
+    const dur = MathUtils.clamp(1.2 + dist / 26, 1.6, 3.6);
+    const limit = 2.5 * Math.abs(delta);
+    const m0 = Math.sign(this.speed) === Math.sign(delta) ? MathUtils.clamp(this.speed * dur, -limit, limit) : 0;
+    this.seekDrive = { p0: this.progress, p1: gate.p, m0, m1: 0, t: 0, dur, v1: 0 };
+    this.seekGate = gate.id;
+    this.set({ arrived: null });
+  }
+
+  private previousGate(before: number) {
+    let prev: { id: string; p: number } | null = null;
+    for (const g of GATES) if (g.p < before - 1e-4) prev = g;
+    return prev;
+  }
+
+  /** Progress at which the car rests for the closing sequence. */
+  private finaleP() {
+    const last = GATES[GATES.length - 1];
+    return Math.min(END_AT - 0.01, last.p + FINALE_DISTANCE_M / this.metres);
+  }
+
+  /**
+   * Stage 6: the car pulls away from the last board and rolls gently to rest (standing start, eased
+   * stop — no harsh acceleration) while the camera pulls back and the closing message is revealed.
+   */
+  private beginFinale() {
+    const p1 = this.finaleP();
+    this.killSeek();
+    this.boost = 0;
+    this.finaleAt = this.elapsed;
+    this.set({ finale: true, focusedBoard: null, arrived: null });
+    if (this.snapshot.reducedMotion) {
+      this.progress = p1;
+      this.speed = this.drive = 0;
+      this.endingBlend = 1;
+      this.cut = true;
+      return;
+    }
+    this.seekDrive = { p0: this.progress, p1, m0: 0, m1: 0, t: 0, dur: FINALE_DRIVE_S, v1: 0 };
+  }
+
+  /** Reverse from the closing sequence: back to the last board, which presents again. */
+  private leaveFinale() {
+    const last = GATES[GATES.length - 1];
+    this.set({ finale: false });
+    this.driveToGate(last);
+  }
+
+  /**
+   * Header "Download": jump straight to the closing download composition from anywhere in the journey
+   * (the UI covers the cut with its transition veil). No travel, no waiting.
+   */
+  jumpToFinale() {
+    gsap.killTweensOf(this);
+    this.killSeek();
+    for (const g of GATES) this.passed.add(g.id);
+    this.suppressed.clear();
+    this.progress = this.finaleP();
+    this.speed = this.boost = this.drive = this.cruise = 0;
+    this.introBlend = 1;
+    this.focusBlend = 0;
+    this.endingBlend = 1;
+    this.exitIntent = 0;
+    this.finaleAt = this.elapsed;
+    this.cut = true;
+    this.set({ started: true, playing: true, feature: null, featurePhase: "idle", focusedBoard: null, arrived: null, finale: true, hasScrolled: true });
+  }
+
+  /**
+   * Replay the Journey: full reset to the original hero without reloading anything. Called by the UI
+   * while its transition veil covers the screen. Cancels the controller's own tweens and drives, clears
+   * every gate / gesture / presentation state, puts the car back at the start (Car.tsx resets its wheel
+   * state on the new epoch) and snaps the camera to the hero orbit. UI layers keyed on `epoch` remount
+   * and play their original hero animations again (logo, headline, Explore CTA, friends' messages).
+   */
+  replay() {
+    gsap.killTweensOf(this);
+    this.killSeek();
+    this.passed.clear();
+    this.suppressed.clear();
+    this.progress = 0;
+    this.velocity = this.acceleration = 0;
+    this.speed = this.boost = this.drive = this.cruise = 0;
+    this.introBlend = 0;
+    this.focusBlend = 0;
+    this.endingBlend = 0;
+    this.exitIntent = 0;
+    this.exitDirection = "forward";
+    this.freshGesture = false;
+    this.presentedAt = this.resumedAt = this.lastInputAt = this.finaleAt = -Infinity;
+    this.cut = true;
+    this.set({
+      started: false,
+      playing: false,
+      heroIntroDone: false,
+      progress: 0,
+      chapterIndex: 0,
+      visibleBoards: "",
+      focusedBoard: null,
+      ended: false,
+      hasScrolled: false,
+      feature: null,
+      featurePhase: "idle",
+      arrived: null,
+      finale: false,
+      epoch: this.snapshot.epoch + 1,
+    });
   }
 
   private nextGate() {
@@ -165,48 +332,53 @@ class JourneyController {
     return null;
   }
 
-  /** Board click or scroll at a gate: expand the chapter. */
-  openPortal(id: string) {
-    const s = this.snapshot;
-    // The finale (download, FAQ, footer) is reachable from anywhere, even the hero (header Download).
-    if ((!s.started && id !== "finale") || s.portal) return;
-    this.killSeek();
-    this.boost = 0;
-    this.enterIntent = 0;
-    const isBoard = FEATURES.some((f) => f.id === id);
-    this.set({ portal: id, portalPhase: "expanding", focusedBoard: isBoard ? id : null, hasScrolled: true });
+  private present(id: string) {
+    if (this.snapshot.feature) return;
+    this.presentedAt = this.elapsed;
+    this.freshGesture = false;
+    this.exitIntent = 0;
+    this.boost = Math.min(this.boost, 0);
+    this.set({ feature: id, featurePhase: "reveal", focusedBoard: id });
   }
 
-  /** Called by the portal UI when a transition completes. */
-  setPortalPhase(phase: "open") {
-    if (this.snapshot.portal && this.snapshot.portalPhase === "expanding") this.set({ portalPhase: phase });
+  /** Called by the presentation UI as its timeline advances. */
+  setFeaturePhase(phase: "pixel" | "demo" | "hold") {
+    const s = this.snapshot;
+    if (s.feature && s.featurePhase !== "exit") this.set({ featurePhase: phase });
   }
 
   /**
-   * Leave a chapter. forward = continue the drive (gate marked passed, cruise resumes once the
-   * collapse finished); back = return to the road and stay at the board.
+   * Leave the presentation. forward = continue the journey (stop marked passed); back = dismiss it
+   * and stay parked (no automatic re-presentation until the car has left the stop).
    */
-  closePortal(direction: "forward" | "back") {
+  exitFeature(direction: "forward" | "back" = "forward") {
     const s = this.snapshot;
-    if (!s.portal || s.portalPhase === "collapsing") return;
-    if (s.portal === "finale" && direction === "forward") return; // the homepage ends there
-    this.closeDirection = direction;
-    // Camera starts returning to the chase framing with the collapse; the car stays held until done.
-    this.set({ portalPhase: "collapsing", focusedBoard: null });
+    if (!s.feature || s.featurePhase === "exit") return;
+    this.exitDirection = direction;
+    // Camera, focus and typography start returning now; the car stays held until finishFeature().
+    this.set({ featurePhase: "exit", focusedBoard: null });
   }
 
-  /** Called by the portal UI when the collapse animation has finished. */
-  finishPortal() {
+  /** Called by the presentation UI when the exit choreography has finished (~0.7 s). */
+  finishFeature() {
     const s = this.snapshot;
-    if (!s.portal) return;
-    const id = s.portal;
-    this.enterIntent = 0;
-    if (this.closeDirection === "forward") {
+    if (!s.feature) return;
+    const id = s.feature;
+    this.exitIntent = 0;
+    this.resumedAt = this.elapsed;
+    if (this.exitDirection === "forward") {
       this.passed.add(id);
-      this.resumedAt = this.elapsed;
-      this.set({ portal: null, portalPhase: "idle", arrived: null, playing: true });
+      this.set({ feature: null, featurePhase: "idle", arrived: null, playing: true });
+      const next = this.nextGate();
+      if (next) this.driveToGate(next); // exactly one board further
+      else this.beginFinale(); // after the last board: the closing sequence
     } else {
-      this.set({ portal: null, portalPhase: "idle" });
+      // Reverse: drive back to the previous board and present it (coherent previous-stop state).
+      const here = GATES.find((g) => g.id === id)!;
+      const prev = this.previousGate(here.p);
+      this.set({ feature: null, featurePhase: "idle", playing: true });
+      if (prev) this.driveToGate(prev);
+      else this.suppressed.add(id); // first board: stay parked; a forward gesture presents it again
     }
   }
 
@@ -215,11 +387,13 @@ class JourneyController {
     if (metres > 0) this.metres = metres;
   }
   /**
-   * Chapter travel (M09): a cubic Hermite drive from the current position AND speed to the target,
+   * Programmatic travel (M09): a cubic Hermite drive from the current position AND speed to the target,
    * arriving at cruising speed — no stop at the start, no stop at the end, integrated in tick() with
    * the same dt as everything else (wheels/camera never see a timing mismatch).
    */
   private seekDrive: { p0: number; p1: number; m0: number; m1: number; t: number; dur: number; v1: number } | null = null;
+  /** Board the current drive is heading to (presented on arrival). */
+  private seekGate: string | null = null;
 
   private listeners = new Set<() => void>();
   private snapshot: JourneySnapshot = INITIAL;
@@ -299,6 +473,7 @@ class JourneyController {
   private restart() {
     this.killSeek();
     this.passed.clear();
+    this.suppressed.clear();
     this.set({ arrived: null });
     this.progress = 0;
     this.speed = this.boost = this.drive = 0;
@@ -312,20 +487,53 @@ class JourneyController {
   impulse(px: number) {
     const s = this.snapshot;
     if (!s.started) return;
-    if (s.portal) return; // the HTML chapter owns scrolling while it is on screen
-    if (s.arrived && px > 0) {
-      // Momentum from the scroll that drove the car here must not tip it into the chapter: only input
-      // after the car has rested briefly counts (a new deliberate scroll, or a continued slow one).
-      if (this.elapsed - this.arrivedAt < ARRIVE_SETTLE_S) return;
-      this.enterIntent += px;
-      if (!s.hasScrolled) this.set({ hasScrolled: true });
-      if (this.enterIntent >= ENTER_INTENT_PX) this.openPortal(s.arrived);
+    if (s.finale) {
+      // Closing sequence: the page ends here (header navigation and the CTAs stay available). A fresh,
+      // deliberate backward gesture returns to the last board; forward input is absorbed.
+      const gap = this.elapsed - this.lastInputAt;
+      this.lastInputAt = this.elapsed;
+      if (px >= 0 || this.elapsed - this.finaleAt < PRESENT_SETTLE_S || gap < GESTURE_GAP_S) return;
+      this.leaveFinale();
       return;
     }
+    if (s.feature) {
+      // During a presentation scroll decides when to continue — after the arrival has settled.
+      const gap = this.elapsed - this.lastInputAt;
+      this.lastInputAt = this.elapsed;
+      if (s.featurePhase === "exit" || this.elapsed - this.presentedAt < PRESENT_SETTLE_S) return;
+      if (!this.freshGesture) {
+        if (gap < GESTURE_GAP_S) return; // still the same continuous scroll
+        this.freshGesture = true;
+      }
+      if (Math.sign(px) !== Math.sign(this.exitIntent)) this.exitIntent = 0;
+      this.exitIntent += px;
+      if (!s.hasScrolled) this.set({ hasScrolled: true });
+      if (this.exitIntent >= EXIT_INTENT_PX) this.exitFeature("forward");
+      else if (this.exitIntent <= -EXIT_INTENT_PX) this.exitFeature("back");
+      return;
+    }
+    // Resting at a stop the visitor backed out of: a forward scroll presents it again.
+    if (s.arrived && px > 0 && this.suppressed.has(s.arrived)) {
+      this.suppressed.delete(s.arrived);
+      this.present(s.arrived);
+      return;
+    }
+    if (!s.hasScrolled) this.set({ hasScrolled: true });
+    // A drive to a board is in progress: the rest of this gesture (and its inertia) is absorbed.
+    if (this.seekDrive && this.seekGate) {
+      this.lastInputAt = this.elapsed;
+      return;
+    }
+    const target = px > 0 ? this.nextGate() : this.previousGate(this.progress);
+    if (target) {
+      this.lastInputAt = this.elapsed;
+      this.driveToGate(target);
+      return;
+    }
+    // Past the last board (ending stretch) or before the first one going back: plain speed control.
     this.killSeek();
     if (s.focusedBoard) this.clearFocus();
     this.boost = MathUtils.clamp(this.boost + px * SCROLL_GAIN, -MAX_REVERSE, MAX_BOOST);
-    if (!s.hasScrolled) this.set({ hasScrolled: true });
   }
 
   /** Animate to a progress value (chapter navigation), then keep cruising from there. */
@@ -365,17 +573,24 @@ class JourneyController {
 
   /** Open / close a feature board. Opening eases the car to a stop; closing resumes. */
   focusBoard(id: string) {
-    if (FEATURES.find((f) => f.id === id)?.portal) return this.openPortal(id);
-    this.set({ focusedBoard: this.snapshot.focusedBoard === id ? null : id });
+    const f = FEATURES.find((x) => x.id === id);
+    if (!f?.stop) return; // placeholder displays (destinations not built yet) are not interactive
+    const s = this.snapshot;
+    if (s.feature === id) return this.exitFeature("forward");
+    const gate = GATES.find((g) => g.id === id)!;
+    // Optional click on a board: controlled drive to its stop; arrival presents it.
+    if (!s.feature && Math.abs(gate.p - this.progress) > 1e-4) this.driveToGate(gate);
+    else if (!s.feature) this.present(id);
   }
 
   clearFocus() {
-    if (this.snapshot.portal) return this.closePortal("back"); // Esc inside a chapter: back to the road
+    if (this.snapshot.feature) return this.exitFeature("forward"); // Esc: continue the journey
     this.set({ focusedBoard: null });
   }
 
   private killSeek() {
     this.seekDrive = null;
+    this.seekGate = null;
   }
 
   /** Advance one frame. Must run before anything reads hot values. */
@@ -399,9 +614,17 @@ class JourneyController {
         this.speed = drive.v1; // hands straight back to cruising (cruise level unchanged)
         this.drive = 0;
         this.seekDrive = null;
+        if (this.seekGate) {
+          // Arrived at the intended board: automatic presentation.
+          const id = this.seekGate;
+          this.seekGate = null;
+          this.boost = 0;
+          this.set({ arrived: id });
+          this.present(id);
+        }
       }
     } else if (s.started) {
-      const holding = !!s.focusedBoard || !!s.portal;
+      const holding = !!s.focusedBoard || !!s.feature || s.finale;
       const cruiseTarget = s.playing && !holding && this.progress < 1 ? 1 : 0;
       this.cruise = MathUtils.damp(this.cruise, cruiseTarget, cruiseTarget > this.cruise ? CRUISE_EASE_IN : CRUISE_EASE_OUT, dt);
       this.boost = MathUtils.damp(this.boost, 0, holding ? 8 : BOOST_DECAY, dt);
@@ -433,13 +656,11 @@ class JourneyController {
         }
       }
       this.progress += this.speed * dt;
+      if (gate && !s.feature && !this.suppressed.has(gate.id) && (gate.p - this.progress) * this.metres < PRESENT_AT_M) this.present(gate.id);
       if (gate && this.progress >= gate.p - 1e-6) {
         this.progress = gate.p;
         this.speed = this.boost = this.drive = 0;
-        if (s.arrived !== gate.id) {
-          this.arrivedAt = this.elapsed;
-          this.set({ arrived: gate.id });
-        }
+        if (s.arrived !== gate.id) this.set({ arrived: gate.id });
       }
 
       if (this.progress >= 1) {
@@ -460,12 +681,17 @@ class JourneyController {
       const g = GATES.find((x) => x.id === s.arrived);
       if (g && this.progress < g.p - 0.0015) this.set({ arrived: null });
     }
-    for (const g of GATES) if (this.passed.has(g.id) && this.progress < g.p - 0.02) this.passed.delete(g.id);
-    this.enterIntent = MathUtils.damp(this.enterIntent, 0, 1.5, dt);
+    for (const g of GATES) {
+      if (this.passed.has(g.id) && this.progress < g.p - 0.02) this.passed.delete(g.id);
+      if (this.suppressed.has(g.id) && this.progress < g.p - 0.01) this.suppressed.delete(g.id);
+    }
+    this.exitIntent = MathUtils.damp(this.exitIntent, 0, 1.2, dt);
 
     this.velocity = (this.progress - prev) / dt;
     this.acceleration = MathUtils.damp(this.acceleration, (this.velocity - prevVelocity) / dt, 4, dt);
     this.focusBlend = MathUtils.damp(this.focusBlend, s.focusedBoard ? 1 : 0, s.reducedMotion ? 12 : 2.4, dt);
+    // Closing pull-back: slow and continuous across the finale drive; instant with reduced motion.
+    this.endingBlend = s.reducedMotion ? (s.finale ? 1 : 0) : MathUtils.damp(this.endingBlend, s.finale ? 1 : 0, s.finale ? 0.75 : 2.2, dt);
 
     const p = this.progress;
     let chapterIndex = 0;

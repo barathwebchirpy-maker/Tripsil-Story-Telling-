@@ -136,6 +136,7 @@ export default function IntroOverlay() {
         <button
           ref={cta}
           type="button"
+          data-hero-cta
           disabled={!ready || started}
           tabIndex={started ? -1 : 0}
           onClick={() => journey.start()}

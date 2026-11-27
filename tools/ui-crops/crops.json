@@ -1,0 +1,146 @@
+[
+ {
+  "id": "home-overview",
+  "src": "S10",
+  "box": [
+   0,
+   196,
+   738,
+   1045
+  ],
+  "use": "Board 01/02/07: Home \u00e2\u20ac\u201d Your Trips Live Here, Create Trip / Split Expenses / Add Photos shortcuts, Plan Your Next Trip"
+ },
+ {
+  "id": "trips-create",
+  "src": "S11",
+  "box": [
+   60,
+   360,
+   678,
+   1120
+  ],
+  "use": "Board 02: Trips \u00e2\u20ac\u201d Plan your next trip / Create Trip (cleaner than S09: no capture overlay)"
+ },
+ {
+  "id": "expenses-overall",
+  "src": "S07",
+  "box": [
+   0,
+   198,
+   738,
+   545
+  ],
+  "use": "Board 01/04/07: Expenses Friends / Trips / Groups tabs + overall balance"
+ },
+ {
+  "id": "expenses-friends",
+  "src": "S07",
+  "box": [
+   0,
+   545,
+   738,
+   1320
+  ],
+  "redact": [
+   [
+    170,
+    248,
+    480,
+    296
+   ],
+   [
+    170,
+    428,
+    480,
+    476
+   ],
+   [
+    170,
+    612,
+    480,
+    660
+   ]
+  ],
+  "use": "Board 04/07: person balances (handles blurred)"
+ },
+ {
+  "id": "expenses-trips",
+  "src": "S08",
+  "box": [
+   0,
+   198,
+   738,
+   1300
+  ],
+  "use": "Board 04: Trips balances list"
+ },
+ {
+  "id": "trip-totals",
+  "src": "S02",
+  "box": [
+   0,
+   205,
+   738,
+   640
+  ],
+  "use": "Board 04: trip totals + All Settled status"
+ },
+ {
+  "id": "trip-expense-entries",
+  "src": "S03",
+  "box": [
+   0,
+   515,
+   738,
+   1290
+  ],
+  "use": "Board 04: hotel / transportation / lunch entries, split with 4 people"
+ },
+ {
+  "id": "photos-grid",
+  "src": "S01",
+  "box": [
+   20,
+   325,
+   718,
+   1030
+  ],
+  "use": "Board 01/05: Mine gallery grid (gallery styling only, not proof of sharing)"
+ },
+ {
+  "id": "chat-list",
+  "src": "S05",
+  "box": [
+   0,
+   150,
+   738,
+   1300
+  ],
+  "redact": [
+   [
+    190,
+    270,
+    640,
+    314
+   ],
+   [
+    190,
+    842,
+    640,
+    890
+   ]
+  ],
+  "use": "Board 01/06/07: Chat list, All / Trips / Groups (phone number and link previews blurred)"
+ },
+ {
+  "id": "chat-trip-planning",
+  "src": "S06",
+  "box": [
+   0,
+   250,
+   738,
+   700
+  ],
+  "use": "Board 06: Trip Planning conversation (header handle and keyboard removed)"
+ }
+]

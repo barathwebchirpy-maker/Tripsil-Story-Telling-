@@ -314,7 +314,7 @@ export default function Car() {
   const steerers = useRef<(Group | null)[]>([]);
   const blob = useBlobTexture();
   /** Distance rolled (m), integrated from the car's actual displacement; brake-light level 0..1. */
-  const motion = useMemo(() => ({ prev: new Vector3(), has: false, distance: 0, brake: 0 }), []);
+  const motion = useMemo(() => ({ prev: new Vector3(), has: false, distance: 0, brake: 0, epoch: 0 }), []);
   /** Production GLB wheel rigs (steer + spin pivots at the hubs), set once the model is prepared. */
   const spec = useMemo(vehicleSpec, []);
   const vehicle = useRef<PreparedVehicle | null>(null);
@@ -350,6 +350,14 @@ export default function Car() {
 
     // M08: wheel angle = distance actually travelled / tyre radius (no sliding, frame-rate independent).
     // Signed along the car's heading; a jump (progress-bar seek, replay) is a cut, not a drive.
+    // Replay (Stage 6): a new journey epoch starts with fresh wheel state at the start position.
+    const epoch = journey.getSnapshot().epoch;
+    if (epoch !== motion.epoch) {
+      motion.epoch = epoch;
+      motion.has = false;
+      motion.distance = 0;
+      motion.brake = 0;
+    }
     if (motion.has) {
       const step = tmp.ahead.subVectors(g.position, motion.prev);
       const d = step.length();

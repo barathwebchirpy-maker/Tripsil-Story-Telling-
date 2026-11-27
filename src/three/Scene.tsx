@@ -227,16 +227,13 @@ export default function Scene() {
   // Render loop is held from the very first frame until shaders are compiled (see ShaderWarmup);
   // React state so a later Canvas re-render can never re-freeze it.
   const [frameloop, setFrameloop] = useState<"never" | "always">("never");
-  // A fully expanded website chapter covers the whole scene: stop rendering it (no GPU work behind
-  // opaque HTML). Rendering restarts the moment the chapter starts collapsing back into the board.
-  const covered = useJourney((st) => st.portalPhase === "open");
   const onWarm = useCallback(() => setFrameloop("always"), []);
   const factorRef = useRef(1);
   return (
     <Canvas
       shadows={{ type: PCFShadowMap }}
       dpr={targetDpr(quality, 1)}
-      frameloop={covered ? "never" : frameloop}
+      frameloop={frameloop}
       camera={{ fov: 40, near: 0.3, far: 3000, position: [6, 2, 8] }}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
       // With a GLB vehicle the Car marks the journey ready once the model is prepared (see Car.tsx).

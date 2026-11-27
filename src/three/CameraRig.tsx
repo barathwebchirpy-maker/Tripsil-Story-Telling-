@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { MathUtils, PerspectiveCamera, Vector3 } from "three";
-import { LANE_OFFSET } from "@/journey/config";
+import { FEATURES, LANE_OFFSET } from "@/journey/config";
+import { CARD_W, PANEL_Y } from "./FeatureBoards";
 import { journey } from "@/journey/controller";
 import { BOARD_PLACEMENTS, UP, journeyU, sampleFrame } from "./path";
 import { CAPTURE_HERO, HERO_ORBIT_START } from "@/journey/capture";
@@ -52,6 +53,9 @@ export default function CameraRig() {
       followLook: new Vector3(),
       focus: new Vector3(),
       focusLook: new Vector3(),
+      endCam: new Vector3(),
+      endLook: new Vector3(),
+      right: new Vector3(),
       desired: new Vector3(),
       desiredLook: new Vector3(),
       offset: new Vector3(),
@@ -95,7 +99,31 @@ export default function CameraRig() {
     // Board focus: swing round to face the selected board.
     const focused = s.focusedBoard ? BOARD_PLACEMENTS[s.focusedBoard] : null;
     const fb = ease(MathUtils.clamp(journey.focusBlend, 0, 1));
-    if (focused && fb > 0.0001) {
+    const stopFeature = s.focusedBoard ? FEATURES.find((f) => f.id === s.focusedBoard && f.stop) : undefined;
+    if (focused && stopFeature && fb > 0.0001) {
+      // Feature-stop composition: looking along the board's facing direction (it is angled towards the
+      // approaching car), from where it covers ~50 % of the width (legible product UI), shifted so it
+      // sits on its own side and the opposite side is free for the HTML typography. Portrait: board in
+      // the upper part, copy below. Same board, same scene — only the framing changes.
+      const fovT = Math.tan(MathUtils.degToRad(camera.fov / 2));
+      const aspect = size.width / size.height;
+      const dist = portrait ? CARD_W / (0.86 * 2 * fovT * aspect) : CARD_W / (0.5 * 2 * fovT * aspect);
+      const visW = 2 * dist * fovT * aspect;
+      const visH = 2 * dist * fovT;
+      v.right.crossVectors(focused.normal, UP).negate().normalize(); // screen-right when facing the board
+      const sideSign = stopFeature.side === "left" ? -1 : 1;
+      v.focus.copy(focused.position).addScaledVector(focused.normal, dist).addScaledVector(UP, PANEL_Y - 0.3);
+      v.focusLook.copy(focused.position).addScaledVector(UP, portrait ? PANEL_Y : PANEL_Y - visH * 0.06);
+      if (portrait) {
+        v.focus.addScaledVector(UP, -visH * 0.13);
+        v.focusLook.addScaledVector(UP, -visH * 0.13);
+      } else {
+        v.focus.addScaledVector(v.right, -sideSign * visW * 0.2);
+        v.focusLook.addScaledVector(v.right, -sideSign * visW * 0.2);
+      }
+      v.desired.lerp(v.focus, fb);
+      v.desiredLook.lerp(v.focusLook, fb);
+    } else if (focused && fb > 0.0001) {
       v.focus
         .copy(focused.position)
         .addScaledVector(focused.normal, portrait ? 15 : 9.6)
@@ -103,6 +131,22 @@ export default function CameraRig() {
       v.focusLook.copy(focused.position).addScaledVector(UP, 4.1);
       v.desired.lerp(v.focus, fb);
       v.desiredLook.lerp(v.focusLook, fb);
+    }
+
+    // Stage 6 closing pull-back: from the rear chase to a high, wide three-quarter shot of the car at rest
+    // on the golden-hour road, looking down the road so the sky above carries the closing message.
+    // A very slow lateral drift keeps the final frame alive. endingBlend eases in over the finale drive.
+    const eb = ease(MathUtils.clamp(journey.endingBlend, 0, 1));
+    if (eb > 0.0001) {
+      const drift = reduced ? 0 : Math.sin(t * 0.06) * 1.2;
+      v.endCam
+        .copy(v.car)
+        .addScaledVector(v.tan, portrait ? -30 : -26)
+        .addScaledVector(UP, portrait ? 11.5 : 9.5)
+        .addScaledVector(v.side, (portrait ? 0.8 : 2.6) + drift);
+      v.endLook.copy(v.car).addScaledVector(v.tan, portrait ? 18 : 30).addScaledVector(UP, portrait ? 6.2 : 4.4);
+      v.desired.lerp(v.endCam, eb);
+      v.desiredLook.lerp(v.endLook, eb);
     }
 
     if (PHOTO) {
