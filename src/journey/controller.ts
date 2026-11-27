@@ -31,7 +31,14 @@ import {
  */
 
 export interface JourneySnapshot {
+  /** The live car is prepared, compiled and visible (Explore can be enabled). */
   ready: boolean;
+  /** First meaningful hero visual is on screen (matching preview still or live scene) — hero timeline t=0. */
+  heroVisible: boolean;
+  /** The hero reveal reached the conversation beat (chat notifications may start). */
+  heroIntroDone: boolean;
+  /** The live WebGL scene has compiled its shaders and is rendering. */
+  live: boolean;
   started: boolean;
   /** Cruise enabled (play) vs. paused. */
   playing: boolean;
@@ -49,6 +56,9 @@ export interface JourneySnapshot {
 
 const INITIAL: JourneySnapshot = {
   ready: false,
+  heroVisible: false,
+  heroIntroDone: false,
+  live: false,
   started: false,
   playing: false,
   progress: 0,
@@ -111,7 +121,19 @@ class JourneyController {
   }
 
   markReady() {
-    this.set({ ready: true });
+    this.set({ ready: true, heroVisible: true });
+  }
+
+  markHeroVisible() {
+    this.set({ heroVisible: true });
+  }
+
+  markHeroIntroDone() {
+    this.set({ heroIntroDone: true });
+  }
+
+  markLive() {
+    this.set({ live: true });
   }
 
   setReducedMotion(value: boolean) {

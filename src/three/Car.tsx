@@ -1,14 +1,16 @@
 "use client";
 
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import {
   BoxGeometry,
   CanvasTexture,
   CylinderGeometry,
   ExtrudeGeometry,
   Group,
+  HalfFloatType,
   MathUtils,
+  WebGLRenderTarget,
   Shape,
   TorusGeometry,
   Vector3,
@@ -18,6 +20,7 @@ import { ASSETS, DEV_TEST_CAR, type CarAsset } from "@/assets";
 import { useAssetGLTF } from "./GltfModel";
 import { prepareVehicle, type PreparedVehicle } from "./vehicle";
 import { MOBILE } from "./device";
+import { uploadTextures, warmPrograms } from "./warm";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LANE_OFFSET } from "@/journey/config";
 import { journey } from "@/journey/controller";
@@ -252,6 +255,10 @@ export function vehicleSpec(): CarAsset | null {
 
 function VehicleModel({ spec, onReady }: { spec: CarAsset; onReady: (v: PreparedVehicle) => void }) {
   const { scene } = useAssetGLTF(MOBILE && spec.liteUrl ? spec.liteUrl : spec.url);
+  const gl = useThree((s) => s.gl);
+  const camera = useThree((s) => s.camera);
+  const world = useThree((s) => s.scene);
+  const hold = useRef<Group>(null);
   const vehicle = useMemo(() => {
     performance.mark("vehicle-gltf-resolved");
     const t0 = performance.now();
@@ -259,8 +266,36 @@ function VehicleModel({ spec, onReady }: { spec: CarAsset; onReady: (v: Prepared
     (window as unknown as { __vehiclePrepMs?: number }).__vehiclePrepMs = Math.round(performance.now() - t0);
     return v;
   }, [scene, spec]);
-  useLayoutEffect(() => onReady(vehicle), [vehicle, onReady]);
-  return <primitive object={vehicle.root} />;
+  // Compile the car's shaders off the main thread while it is held invisible, then reveal it in one frame.
+  useLayoutEffect(() => {
+    let alive = true;
+    const t0 = performance.now();
+    // Compile the variants actually used (scene renders into the post-processing buffer).
+    const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
+    const previous = gl.getRenderTarget();
+    gl.setRenderTarget(target);
+    const compiling = gl.compileAsync(vehicle.root, camera, world);
+    gl.setRenderTarget(previous);
+    target.dispose();
+    compiling
+      .then(() => warmPrograms(gl, () => alive))
+      .then(() => uploadTextures(gl, vehicle.root, () => alive))
+      .catch(() => {})
+      .finally(() => {
+        if (!alive) return;
+        performance.measure("vehicle-compile", { start: t0, end: performance.now() });
+        if (hold.current) hold.current.visible = true;
+        onReady(vehicle);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [vehicle, onReady, gl, camera, world]);
+  return (
+    <group ref={hold} visible={false}>
+      <primitive object={vehicle.root} />
+    </group>
+  );
 }
 
 /* ---------- Hero car ---------- */

@@ -15,7 +15,8 @@ body {
 }
 
 html {
-  background: #dfe7ee;
+  /* Matches the hero scene (sky → road), so no light frame ever shows before the first paint. */
+  background: #3d3e3b;
   color: var(--color-navy);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -39,6 +40,25 @@ body {
 }
 .intro-rise {
   animation: intro-rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* M-A hero: backdrop behind the canvas/preview, masks for the cinematic title reveal. */
+.hero-backdrop {
+  /* Sampled from the hero still (sky/hills → road), so pre-paint frames already match the scene. */
+  background: linear-gradient(to bottom, #6f7a83 0%, #4b4b3e 30%, #46473f 48%, #36363a 62%, #323235 100%);
+}
+.hero-mask {
+  overflow: hidden;
+  /* Room for the text shadow; layout unchanged (negative margins). */
+  padding: 0.3em 1.4em;
+  margin: -0.3em -1.4em;
+}
+/* Server-rendered hidden state (GSAP takes over after hydration) — no flash of final text. */
+.hero-reveal {
+  opacity: 0;
+}
+.logo-pending {
+  opacity: 0;
 }
 
 /* R3 Stage A: subtle dark scrim behind the white title — strongest at top centre,

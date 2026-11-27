@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import { Group, MathUtils } from "three";
 import { BOARD_LEAD, BOARD_TRAIL, FEATURES, type Feature } from "@/journey/config";
@@ -74,6 +74,11 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
         : null,
     [faceTexture],
   );
+  // Upload the prepared face to the GPU right away (one small task), long before the board rises.
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    if (faceTexture) gl.initTexture(faceTexture);
+  }, [gl, faceTexture]);
   useEffect(
     () => () => {
       faceTexture?.dispose();

@@ -26,7 +26,7 @@ const NOTES: Note[] = [
   { from: "nila", text: "Let’s plan it on Tripsil!", side: "right", top: 62, topMobile: 69 },
 ];
 
-const FIRST_DELAY = 800;
+const FIRST_DELAY = 0; // the hero timeline already waits until its conversation beat (2.4 s)
 const INTERVAL = 1700;
 const END_PAUSE = 3600;
 const RESTART_GAP = 1400;
@@ -74,10 +74,10 @@ function useIsMobile() {
 
 export default function ChatNotifications() {
   const started = useJourney((s) => s.started);
-  const ready = useJourney((s) => s.ready);
+  const heroIntroDone = useJourney((s) => s.heroIntroDone);
   const reduced = useJourney((s) => s.reducedMotion);
   const mobile = useIsMobile();
-  const { count, clearing } = useSequence(ready && !started, reduced);
+  const { count, clearing } = useSequence(heroIntroDone && !started, reduced);
   // Older notifications fade as newer replies arrive.
   const maxVisible = mobile ? 2 : 3;
 

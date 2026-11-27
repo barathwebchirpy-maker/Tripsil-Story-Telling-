@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { CHAPTERS, FEATURES } from "@/journey/config";
 import { journey } from "@/journey/controller";
 import { useJourney, useReducedMotionSync } from "@/journey/useJourney";
@@ -10,6 +10,8 @@ import IntroOverlay from "./ui/IntroOverlay";
 import ChatNotifications from "./ui/ChatNotifications";
 import JourneyControls from "./ui/JourneyControls";
 import EndCard from "./ui/EndCard";
+import HeroPreview from "./HeroPreview";
+import { CAPTURE_HERO } from "@/journey/capture";
 
 const Scene = dynamic(() => import("@/three/Scene"), { ssr: false });
 
@@ -27,6 +29,9 @@ export default function Experience() {
   const started = useJourney((s) => s.started);
   const chapterIndex = useJourney((s) => s.chapterIndex);
   useReducedMotionSync();
+  // Preview-capture mode renders only the 3D scene (switched on after hydration to keep SSR markup identical).
+  const [capture, setCapture] = useState(false);
+  useEffect(() => setCapture(CAPTURE_HERO), []);
 
   // Opt-in diagnostics: /?debug exposes the controller as window.__journey.
   useEffect(() => {
@@ -87,14 +92,20 @@ export default function Experience() {
 
   return (
     <>
-      <div className="fixed inset-0 bg-[#dfe7ee]">
+      {/* Page/canvas backdrop matches the hero scene, so nothing light ever flashes before the first frame. */}
+      <div className="hero-backdrop fixed inset-0">
         <Scene />
       </div>
-      <Header />
-      <ChatNotifications />
-      <IntroOverlay />
-      <JourneyControls />
-      <EndCard />
+      {!capture && (
+        <>
+          <HeroPreview />
+          <Header />
+          <ChatNotifications />
+          <IntroOverlay />
+          <JourneyControls />
+          <EndCard />
+        </>
+      )}
 
       <p className="sr-only" aria-live="polite">
         {started ? `Chapter ${CHAPTERS[chapterIndex].index}: ${CHAPTERS[chapterIndex].label}` : ""}

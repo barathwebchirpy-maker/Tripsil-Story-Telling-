@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { MathUtils, PerspectiveCamera, Vector3 } from "three";
 import { LANE_OFFSET } from "@/journey/config";
 import { journey } from "@/journey/controller";
 import { BOARD_PLACEMENTS, UP, journeyU, sampleFrame } from "./path";
+import { CAPTURE_HERO, HERO_ORBIT_START } from "@/journey/capture";
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 
@@ -37,6 +38,8 @@ export default function CameraRig() {
     camera.updateProjectionMatrix();
   }, [camera, portrait]);
 
+  /** Clock time at which the live hero became ready: the orbit starts there, so frame 1 matches the preview still. */
+  const heroT0 = useRef<number | null>(null);
   const v = useMemo(
     () => ({
       pos: new Vector3(),
@@ -68,8 +71,10 @@ export default function CameraRig() {
     sampleFrame(journeyU(p), v.pos, v.tan, v.side);
     v.car.copy(v.pos).addScaledVector(v.side, LANE_OFFSET);
 
-    // Hero: the original Phase 1 slow orbit around the car (restored values).
-    const angle = reduced ? 2.35 : 2.1 + t * 0.09;
+    // Hero: the original Phase 1 slow orbit around the car (same speed), starting when the live car is ready.
+    if (heroT0.current === null && s.ready && !CAPTURE_HERO) heroT0.current = t;
+    const orbitT = heroT0.current === null ? 0 : t - heroT0.current;
+    const angle = reduced ? HERO_ORBIT_START : HERO_ORBIT_START + orbitT * 0.09;
     const radius = portrait ? 10.5 : 7.8;
     v.intro.set(Math.sin(angle) * radius, portrait ? 2.6 : 1.7, Math.cos(angle) * radius).add(v.car);
     v.introLook.copy(v.car).addScaledVector(UP, 0.75);
