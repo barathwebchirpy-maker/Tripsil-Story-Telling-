@@ -1,0 +1,333 @@
+"use client";
+
+import { Suspense, useCallback, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import {
+  BoxGeometry,
+  CanvasTexture,
+  CylinderGeometry,
+  ExtrudeGeometry,
+  Group,
+  MathUtils,
+  Shape,
+  TorusGeometry,
+  Vector3,
+  type Material,
+  type Object3D,
+} from "three";
+import { ASSETS } from "@/assets";
+import GltfModel from "./GltfModel";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { LANE_OFFSET } from "@/journey/config";
+import { journey } from "@/journey/controller";
+import { TRAVEL_LENGTH, journeyU, sampleFrame, slopeTangent } from "./path";
+import {
+  carPaint,
+  chromeMaterial,
+  darkRimMaterial,
+  glassMaterial,
+  headlightMaterial,
+  rimMaterial,
+  rubberMaterial,
+  taillightMaterial,
+  trimMaterial,
+} from "./materials";
+
+export const WHEEL_RADIUS = 0.385;
+const WHEEL_Z = { front: 1.42, rear: -1.45 };
+const TRACK = 0.86;
+
+/* ---------- Geometry (built once, shared with parked cars) ---------- */
+
+/** Lower body side profile (z forward, y up): long hood, fastback tail. */
+function profileBody() {
+  const s = new Shape();
+  s.moveTo(-2.26, 0.36);
+  s.lineTo(2.1, 0.36);
+  s.quadraticCurveTo(2.3, 0.38, 2.32, 0.56);
+  s.lineTo(2.28, 0.76);
+  s.quadraticCurveTo(2.22, 0.87, 2.0, 0.9);
+  s.lineTo(1.0, 1.0);
+  s.lineTo(-1.9, 1.03);
+  s.quadraticCurveTo(-2.22, 1.0, -2.26, 0.8);
+  s.lineTo(-2.26, 0.36);
+  return s;
+}
+
+/** Glasshouse: steep windscreen, long roof, fastback rear glass. */
+function profileCabin() {
+  const s = new Shape();
+  s.moveTo(1.06, 0.98);
+  s.lineTo(0.36, 1.4);
+  s.quadraticCurveTo(0.18, 1.5, -0.1, 1.5);
+  s.lineTo(-1.2, 1.47);
+  s.quadraticCurveTo(-1.72, 1.43, -2.02, 1.06);
+  s.lineTo(-1.96, 0.98);
+  s.lineTo(1.06, 0.98);
+  return s;
+}
+
+function extrudeAcross(shape: Shape, width: number, bevel: number, bevelSize: number) {
+  const depth = width - bevel * 2;
+  const g = new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize, bevelSegments: 6, curveSegments: 28 });
+  g.translate(0, 0, -depth / 2);
+  g.rotateY(-Math.PI / 2);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Narrow the shape towards the top (tumblehome) so it doesn't read as a box. */
+function taper(g: ExtrudeGeometry, fromY: number, amount: number) {
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i);
+    if (y > fromY) p.setX(i, p.getX(i) * (1 - (y - fromY) * amount));
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+let cache: ReturnType<typeof build> | null = null;
+function build() {
+  const spokes = mergeGeometries(
+    Array.from({ length: 5 }, (_, i) => new BoxGeometry(0.04, 0.23, 0.07).translate(0, 0.14, 0).rotateX((i / 5) * Math.PI * 2)),
+  )!;
+  return {
+    body: taper(extrudeAcross(profileBody(), 1.94, 0.12, 0.1), 0.62, 0.12),
+    cabin: taper(extrudeAcross(profileCabin(), 1.66, 0.14, 0.12), 0.98, 0.42),
+    arch: new TorusGeometry(0.47, 0.05, 8, 28, Math.PI).rotateY(Math.PI / 2),
+    tire: new TorusGeometry(0.29, 0.095, 16, 40).rotateY(Math.PI / 2).scale(1.35, 1, 1),
+    rim: new CylinderGeometry(0.27, 0.27, 0.05, 36).rotateZ(Math.PI / 2),
+    spokes,
+    hub: new CylinderGeometry(0.06, 0.06, 0.07, 18).rotateZ(Math.PI / 2),
+    brake: new CylinderGeometry(0.2, 0.2, 0.03, 28).rotateZ(Math.PI / 2),
+  };
+}
+export const carGeometries = () => (cache ??= build());
+
+/** Soft radial blob texture for grounded contact shadow (generated, no image files). */
+function useBlobTexture() {
+  return useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const ctx = c.getContext("2d")!;
+    const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 64);
+    g.addColorStop(0, "rgba(0,0,0,0.6)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    return new CanvasTexture(c);
+  }, []);
+}
+
+/* ---------- Pieces ---------- */
+
+function Wheel({ side, spinRef }: { side: 1 | -1; spinRef?: (g: Group | null) => void }) {
+  const geo = carGeometries();
+  return (
+    <>
+      <mesh geometry={geo.brake} position-x={side * -0.02} material={darkRimMaterial} />
+      <group ref={spinRef}>
+        <mesh geometry={geo.tire} material={rubberMaterial} castShadow />
+        <mesh geometry={geo.rim} position-x={side * 0.04} material={darkRimMaterial} />
+        <mesh geometry={geo.spokes} position-x={side * 0.075} material={rimMaterial} />
+        <mesh geometry={geo.hub} position-x={side * 0.09} material={chromeMaterial} />
+      </group>
+    </>
+  );
+}
+
+/** Body shell shared by the hero car and parked cars. */
+export function CarShell({ paint, details = true }: { paint: Material; details?: boolean }) {
+  const geo = carGeometries();
+  return (
+    <>
+      <mesh geometry={geo.body} material={paint} castShadow receiveShadow />
+      <mesh geometry={geo.cabin} material={glassMaterial} castShadow />
+      {[TRACK + 0.12, -(TRACK + 0.12)].flatMap((x) =>
+        [WHEEL_Z.front, WHEEL_Z.rear].map((z) => <mesh key={`${x}${z}`} geometry={geo.arch} position={[x, WHEEL_RADIUS, z]} material={trimMaterial} />),
+      )}
+      {details && (
+        <>
+          {/* Satin belt line, door seams, flush handles */}
+          {[0.825, -0.825].map((x) => (
+            <mesh key={`belt${x}`} position={[x, 1.0, -0.47]} material={chromeMaterial}>
+              <boxGeometry args={[0.02, 0.025, 2.9]} />
+            </mesh>
+          ))}
+          {[0.976, -0.976].flatMap((x) =>
+            [0.35, -0.95].map((z) => (
+              <mesh key={`seam${x}${z}`} position={[x, 0.68, z]} material={trimMaterial}>
+                <boxGeometry args={[0.01, 0.56, 0.012]} />
+              </mesh>
+            )),
+          )}
+          {[0.985, -0.985].flatMap((x) =>
+            [0.1, -1.15].map((z) => (
+              <mesh key={`handle${x}${z}`} position={[x, 0.88, z]} material={chromeMaterial}>
+                <boxGeometry args={[0.015, 0.03, 0.18]} />
+              </mesh>
+            )),
+          )}
+          {/* Front: full-width light signature, lamp units, lower intake */}
+          <mesh position={[0, 0.81, 2.36]} material={headlightMaterial}>
+            <boxGeometry args={[1.55, 0.022, 0.05]} />
+          </mesh>
+          {[0.6, -0.6].map((x) => (
+            <mesh key={`lamp${x}`} position={[x, 0.73, 2.36]} material={trimMaterial}>
+              <boxGeometry args={[0.42, 0.09, 0.05]} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.5, 2.38]} material={trimMaterial}>
+            <boxGeometry args={[1.2, 0.17, 0.05]} />
+          </mesh>
+          {/* Rear: light bar + diffuser */}
+          <mesh position={[0, 0.92, -2.35]} material={taillightMaterial}>
+            <boxGeometry args={[1.7, 0.045, 0.05]} />
+          </mesh>
+          <mesh position={[0, 0.45, -2.35]} material={trimMaterial}>
+            <boxGeometry args={[1.5, 0.14, 0.05]} />
+          </mesh>
+          {/* Mirrors */}
+          {[0.99, -0.99].map((x) => (
+            <mesh key={`mirror${x}`} position={[x, 1.08, 0.8]} material={paint} castShadow>
+              <boxGeometry args={[0.17, 0.1, 0.24]} />
+            </mesh>
+          ))}
+        </>
+      )}
+    </>
+  );
+}
+
+/** Static wheels for parked cars. */
+export function StaticWheels() {
+  return (
+    <>
+      {[TRACK, -TRACK].flatMap((x) =>
+        [WHEEL_Z.front, WHEEL_Z.rear].map((z) => (
+          <group key={`${x}${z}`} position={[x, WHEEL_RADIUS, z]}>
+            <Wheel side={x > 0 ? 1 : -1} />
+          </group>
+        )),
+      )}
+    </>
+  );
+}
+
+/* ---------- Hero car ---------- */
+
+/** The brand-blue travel car. Local +Z is forward. */
+export default function Car() {
+  const root = useRef<Group>(null);
+  const body = useRef<Group>(null);
+  const spinners = useRef<(Group | null)[]>([]);
+  const steerers = useRef<(Group | null)[]>([]);
+  const blob = useBlobTexture();
+  const spin = useRef(0);
+  /** Wheel nodes of the production GLB (FL, FR, RL, RR), when ASSETS.car is configured. */
+  const gltfWheels = useRef<(Object3D | null)[] | null>(null);
+  const onGltfReady = useCallback((model: Object3D) => {
+    const w = ASSETS.car!.wheels;
+    gltfWheels.current = [w.frontLeft, w.frontRight, w.rearLeft, w.rearRight].map((n) => {
+      const node = model.getObjectByName(n) ?? null;
+      if (node) node.rotation.order = "YXZ"; // steer (Y) then spin (X)
+      return node;
+    });
+  }, []);
+  const paintOverride = useMemo(() => (ASSETS.car ? { names: ASSETS.car.paintMeshes, material: carPaint } : undefined), []);
+  const tmp = useMemo(
+    () => ({ pos: new Vector3(), tan: new Vector3(), side: new Vector3(), ahead: new Vector3(), aheadTan: new Vector3(), aheadSide: new Vector3(), look: new Vector3() }),
+    [],
+  );
+
+  useFrame((state, delta) => {
+    const g = root.current;
+    if (!g) return;
+    const dt = Math.min(delta, 0.05);
+    const reduced = journey.getSnapshot().reducedMotion;
+    const u = journeyU(journey.progress);
+    sampleFrame(u, tmp.pos, tmp.tan, tmp.side);
+    g.position.copy(tmp.pos).addScaledVector(tmp.side, LANE_OFFSET);
+    // Follow the road's slope so the car pitches naturally over rises and dips.
+    slopeTangent(u, tmp.look);
+    tmp.look.add(g.position);
+    g.lookAt(tmp.look);
+
+    // Wheel spin matches ground speed exactly (no sliding).
+    const speed = journey.velocity * TRAVEL_LENGTH; // m/s
+    spin.current += (speed * dt) / WHEEL_RADIUS;
+    for (const s of spinners.current) if (s) s.rotation.x = spin.current;
+
+    // Steering: front wheels follow the curvature just ahead.
+    sampleFrame(Math.min(1, u + 0.008), tmp.ahead, tmp.aheadTan, tmp.aheadSide);
+    const turn = -tmp.side.dot(tmp.aheadTan); // >0 = turning left
+    const steer = MathUtils.clamp(turn * 4, -0.32, 0.32);
+    for (const s of steerers.current) if (s) s.rotation.y = MathUtils.damp(s.rotation.y, steer, 6, dt);
+
+    // Production GLB wheels (same motion, the model's own wheel radius).
+    const gw = gltfWheels.current;
+    if (gw && ASSETS.car) {
+      const spinGl = spin.current * (WHEEL_RADIUS / ASSETS.car.wheelRadius);
+      gw.forEach((w, i) => {
+        if (!w) return;
+        w.rotation.x = spinGl;
+        if (i < 2) w.rotation.y = MathUtils.damp(w.rotation.y, steer, 6, dt);
+      });
+    }
+
+    // Body motion: roll into curves, pitch under acceleration, faint road texture.
+    const b = body.current;
+    if (b) {
+      if (reduced) {
+        b.rotation.set(0, 0, 0);
+        b.position.y = 0;
+      } else {
+        const sf = MathUtils.clamp(Math.abs(speed) / 12, 0, 1);
+        const accel = journey.acceleration * TRAVEL_LENGTH; // m/s²
+        b.rotation.z = MathUtils.damp(b.rotation.z, turn * 0.9 * sf, 3, dt);
+        b.rotation.x = MathUtils.damp(b.rotation.x, MathUtils.clamp(-accel * 0.006, -0.025, 0.025), 4, dt);
+        const t = state.clock.elapsedTime;
+        b.position.y = (Math.sin(t * 29) * 0.0025 + Math.sin(t * 13.7) * 0.003) * sf;
+      }
+    }
+  });
+
+  const wheels: [number, number, boolean][] = [
+    [TRACK, WHEEL_Z.front, true],
+    [-TRACK, WHEEL_Z.front, true],
+    [TRACK, WHEEL_Z.rear, false],
+    [-TRACK, WHEEL_Z.rear, false],
+  ];
+
+  return (
+    <group ref={root}>
+      <mesh rotation-x={-Math.PI / 2} position-y={0.05} renderOrder={1}>
+        <planeGeometry args={[3.1, 5.9]} />
+        <meshBasicMaterial map={blob} transparent depthWrite={false} />
+      </mesh>
+
+      {ASSETS.car ? (
+        // Production model: body motion on the whole model; wheels driven by name.
+        <group ref={body}>
+          <Suspense fallback={<CarShell paint={carPaint} />}>
+            <GltfModel url={ASSETS.car.url} scale={ASSETS.car.scale} overrides={paintOverride} onReady={onGltfReady} />
+          </Suspense>
+        </group>
+      ) : (
+        <>
+          <group ref={body}>
+            <CarShell paint={carPaint} />
+          </group>
+          {wheels.map(([x, z, front], i) => (
+            <group key={i} position={[x, WHEEL_RADIUS, z]}>
+              <group ref={(el) => void (steerers.current[i] = front ? el : null)}>
+                <Wheel side={x > 0 ? 1 : -1} spinRef={(el) => void (spinners.current[i] = el)} />
+              </group>
+            </group>
+          ))}
+        </>
+      )}
+    </group>
+  );
+}

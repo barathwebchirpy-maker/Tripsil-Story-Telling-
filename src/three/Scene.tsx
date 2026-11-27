@@ -1,0 +1,81 @@
+"use client";
+
+import { useState } from "react";
+import { Canvas } from "@react-three/fiber";
+import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
+import { PCFShadowMap } from "three";
+import { journey } from "@/journey/controller";
+import { ASSETS } from "@/assets";
+import JourneyDriver from "./JourneyDriver";
+import Atmosphere from "./Atmosphere";
+import Road from "./Road";
+import Landscape from "./Landscape";
+import CafeScenery from "./CafeScenery";
+import FeatureBoards from "./FeatureBoards";
+import Car from "./Car";
+import CameraRig from "./CameraRig";
+import { QualityContext, initialQuality, lowerQuality, type Quality } from "./quality";
+
+/** Cinematic grade: ambient occlusion for grounding, gentle bloom on lights, ACES tone mapping, soft vignette. */
+function Effects({ quality }: { quality: Quality }) {
+  if (quality === "low") {
+    return (
+      <EffectComposer multisampling={0} enableNormalPass={false}>
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        <Vignette offset={0.32} darkness={0.42} />
+      </EffectComposer>
+    );
+  }
+  return (
+    <EffectComposer multisampling={quality === "high" ? 4 : 0} enableNormalPass={false}>
+      {quality === "high" ? <N8AO aoRadius={2.2} intensity={2.2} distanceFalloff={1} halfRes quality="medium" /> : <></>}
+      <Bloom luminanceThreshold={1.05} luminanceSmoothing={0.2} intensity={0.35} mipmapBlur />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <Vignette offset={0.32} darkness={0.42} />
+    </EffectComposer>
+  );
+}
+
+/** The full-screen real-time journey. Client-only (loaded with ssr: false). */
+export default function Scene() {
+  const [quality, setQuality] = useState<Quality>(initialQuality);
+  return (
+    <Canvas
+      shadows={{ type: PCFShadowMap }}
+      dpr={quality === "high" ? [1, 1.75] : quality === "medium" ? [1, 1.25] : 1}
+      camera={{ fov: 40, near: 0.3, far: 3000, position: [6, 2, 8] }}
+      gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
+      onCreated={() => journey.markReady()}
+      style={{ touchAction: "none" }}
+    >
+      <PerformanceMonitor flipflops={3} onDecline={() => setQuality(lowerQuality)} onFallback={() => setQuality("low")} />
+      <QualityContext.Provider value={quality}>
+        {/* Driver first: every other frame callback reads the values it updates. */}
+        <JourneyDriver />
+        <Atmosphere />
+        <Road />
+        <Landscape />
+        <CafeScenery />
+        <FeatureBoards />
+        <Car />
+        <CameraRig />
+        {ASSETS.hdri ? (
+          // Production HDRI lighting + reflections.
+          <Environment files={ASSETS.hdri.day} environmentIntensity={0.85} />
+        ) : (
+          // Placeholder: local studio-style reflections built from Lightformers (no downloads).
+          <Environment resolution={256} frames={1} environmentIntensity={0.7}>
+            <Lightformer form="rect" intensity={2.4} position={[0, 8, 0]} rotation-x={Math.PI / 2} scale={[14, 8, 1]} />
+            <Lightformer form="rect" intensity={1.1} position={[-7, 2, 0]} rotation-y={Math.PI / 2} scale={[12, 1.4, 1]} />
+            <Lightformer form="rect" intensity={1.1} position={[7, 2, 0]} rotation-y={-Math.PI / 2} scale={[12, 1.4, 1]} />
+            <Lightformer form="rect" color="#cdd8e4" intensity={0.6} position={[0, 1, -9]} scale={[16, 3, 1]} />
+            <Lightformer form="ring" color="#ffe2cf" intensity={2} position={[6, 5, 8]} scale={2.5} />
+          </Environment>
+        )}
+        <Effects quality={quality} />
+      </QualityContext.Provider>
+    </Canvas>
+  );
+}
