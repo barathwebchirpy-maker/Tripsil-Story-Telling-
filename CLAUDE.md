@@ -16,7 +16,7 @@ We borrow interaction model and quality bar, never anyone's assets, layout, copy
 
 One continuous journey, **not** a stack of landing-page sections. Refine the existing prototype; don't replace the concept.
 
-1. **Hero — the approved Phase 1 car reveal (do not redesign).** Centred blue car with the camera slowly orbiting it; eyebrow "Tripsil 2.0", headline "Beyond the **Trip**" above the car, "Plan, split and travel together.", **Explore the Trip** button below. Source: `components/ui/IntroOverlay.tsx` + the hero orbit in `CameraRig.tsx` (restored verbatim from Phase 1).
+1. **Hero — the approved Phase 1 car reveal (do not redesign).** Centred blue car with the camera slowly orbiting it; headline "Beyond the **Trip**" above the car (white, Jakarta 500/700), one subline "Plan trips. Split everyday expenses. Share photos. Stay connected." (R3 Stage A — the "Tripsil 2.0" eyebrow was removed), **Explore the Trip** button below. Readability comes from an independent radial top scrim (`.hero-scrim` in `globals.css`), not a text card; measured contrast ≥ 4.9:1 (title) / ≥ 5.6:1 (subline) in desktop + mobile captures. Source: `components/ui/IntroOverlay.tsx` + the hero orbit in `CameraRig.tsx` (restored verbatim from Phase 1).
    - **Supplementary chat notifications** (`components/ui/ChatNotifications.tsx`): small bubbles in the negative space beside the car, strictly LEFT → RIGHT → LEFT → RIGHT — Arun "Bro, can we plan a trip?", Priya "This weekend?", Kavin "I'm in!", Nila "Let's plan it on Tripsil!". ~0.8 s first delay, ~1.7 s apart, max 3 visible (2 on mobile), older ones fade, loops after a pause, fade out on Explore. Never over the headline, car or CTA. HTML/CSS only, independent of the 3D scene.
 2. **Entry** — Phase 1 transition: camera blends from the orbit to the chase camera over 3.2 s (power2.inOut) while cruising eases in.
 3. **The drive** — the car always cruises slowly; scrolling accelerates it, then it eases back to cruise. Chapter navigation and a progress bar allow jumps.
@@ -49,9 +49,9 @@ Copy rules: short, factual, no superlatives the site does not use, no invented s
 - **Type:** Plus Jakarta Sans (`next/font/google`, CSS var `--font-jakarta`, weights 300–800 incl. italic).
 - **Logo:** official asset at `public/assets/logo/tripsil-logo.png` (cropped from the supplied `Tripsil Logo/Tripsil Logo.png`), wired via `ASSETS.logo`; `Logo.tsx` falls back to a text placeholder only if the slot is null. Do not draw or redesign the logo.
 - **App UI:** never invent Tripsil app screens. Boards show real screenshots from `ASSETS.appScreens`; until supplied, a neutral skeleton placeholder.
-- **Art direction — premium stylized realism:** cinematic, calm, natural. Muted desaturated greens and dry golds, ACES tone mapping, atmospheric haze (exp² fog matched to the sky horizon), soft shadows + ambient occlusion. No toy colours, no exaggerated game visuals, no excessive gradients, minimal on-screen text.
+- **Art direction — premium realism (R3):** cinematic, calm, natural. CC0 HDRI image-based lighting; the directional sun, sky-shader sun and shadows follow the HDRI's measured sun direction (`ASSETS.hdri.sunDirection`; café keeps the same azimuth, lower). ACES tone mapping, light exp² haze, soft shadows + AO. No toy colours, no baked tyre stripes / skid marks on the road (marks may only ever come from actual braking/slip, behind the tyres).
 - **Real-world scale (metres):** car 4.6, two-lane road 8, trees 7–12, street lights 8, boards ≈ 8 wide.
-- UI chrome is quiet: frosted white surfaces, navy type, blue only for the primary action and progress.
+- UI chrome is quiet: frosted white surfaces, navy type, blue only for the primary action and progress. The logo sits on a small frosted pill (Header) so it reads over sky and foliage — artwork unchanged.
 - The car is the only strongly saturated object (brand blue, clear-coat metallic paint).
 
 ## 4. Technical stack
@@ -65,7 +65,7 @@ npm run build      # production build
 npm start          # serve production build
 ```
 
-URL flags: `?quality=low|medium|high` forces a render tier; `?debug` exposes the controller as `window.__journey`.
+URL flags: `?quality=low|medium|high` sets the initial render tier (PerformanceMonitor may still step down); `?debug` exposes `window.__journey`, `window.__perf` (draw calls/triangles per frame), `window.__three`, `window.__vehicle`. Debug-only: `&cam=wheel|front34|rear` fixed QA framings; `&car=test` loads the dev-only pipeline test GLB (see `public/assets/README.md`).
 
 ## 5. Architecture
 
@@ -79,7 +79,7 @@ src/
   three/
     path.ts               road curve, journeyU(), sampleFrame(), roadDistance(), ribbons/walls, board placements
     terrain.ts, noise.ts  height field (flat road corridor -> meadows -> distant ridges), value noise
-    materials.ts          shared materials + procedural asphalt texture (env-blended colours updated per frame)
+    materials.ts          shared materials; PBR road/shoulder/terrain from ASSETS with anti-tiling (macro variation per vertex, dual colour sample)
     quality.ts            render quality tiers (PerformanceMonitor steps down automatically)
     Scene.tsx             <Canvas>, environment reflections, post-processing
     JourneyDriver.tsx     calls journey.tick(dt) first every frame
@@ -87,18 +87,22 @@ src/
     Landscape.tsx         terrain mesh, trees (near detail + far LOD), shrubs, rocks, street lights
     Road.tsx              asphalt, shoulders, markings, guardrail
     CafeScenery.tsx       café pavilion, terrace, car park
-    Car.tsx               hero car (procedural, or GLB via ASSETS.car) + shared CarShell (parked cars)
+    Car.tsx               hero car (procedural placeholder, or GLB via ASSETS.car through vehicle.ts) + shared CarShell (parked cars)
+    vehicle.ts            GLB vehicle pipeline: axis/scale normalisation, grounding, hub-centred steer/spin pivots, paint/glass overrides
+    BenchmarkVegetation.tsx  Stage B benchmark stretch (progress 0–BENCHMARK_END): CC0 photo-atlas trees/grass/shrubs + wind
+    wind.ts               shared world-space wind field injected into foliage/grass shaders (roots/trunks static)
     CameraRig.tsx         hero orbit (Phase 1) -> straight rear chase -> board focus
     vegetation.ts         card-based trees (trunk/branches + alpha leaf/needle cards), shrubs, grass
     textures.ts           procedural asphalt/ground PBR maps, foliage alpha textures, signage
-    GltfModel.tsx         shared GLB loader used by asset slots
+    GltfModel.tsx         shared GLB loader (self-hosted Draco/Basis decoders under /public/decoders, Meshopt bundled)
     FeatureBoards.tsx     3D board structures + DOM card presence (reveal/close)
   components/
     Experience.tsx        client root: wheel/touch/key input -> controller, overlays, a11y text
     Logo.tsx, people.tsx  temporary wordmark; the four friends
     ui/                   IntroOverlay (hero), ChatNotifications, Header, JourneyControls, EndCard
     boards/               BoardCard (layout), AppPreview (real screenshot slot / neutral placeholder)
-  assets.ts               PRODUCTION ASSET MANIFEST (null = procedural placeholder); spec in public/assets/README.md
+  assets.ts               PRODUCTION ASSET MANIFEST (null = procedural placeholder); spec in public/assets/README.md, licences in public/assets/LICENSES.md
+tools/build_foliage_atlases.py  rebuilds the vegetation card atlases from CC0 Poly Haven scans
 ```
 
 ### Motion model (controller.ts)
@@ -135,7 +139,7 @@ speed        eases toward targetSpeed (ACCELERATION); progress += speed * dt
 
 ## 6. Accessibility, responsiveness & performance
 
-- `prefers-reduced-motion`: chat notifications fade without movement, hero orbit is static, camera cuts instead of sweeping, cruise at 60% speed, no sway/body motion/board rise, instant chapter jumps; CSS animations disabled.
+- `prefers-reduced-motion`: chat notifications show as a static conversation (final state, no looping), hero orbit is static, camera cuts instead of sweeping, cruise at 60% speed, no sway/body motion/board rise, instant chapter jumps; CSS animations disabled.
 - Space toggles cruise; arrows/PageUp/PageDown accelerate/reverse; Esc closes a board; progress bar is a keyboard slider; chapter changes announced via aria-live; feature list available as screen-reader text.
 - Portrait/mobile: wider FOV, higher/further camera, chat bubbles move to the bands above/below the car (max 2 visible), compact controls.
 - Quality tiers: high (AO, bloom, MSAA, shadows, DPR ≤ 1.75) → medium (no AO, DPR ≤ 1.25; default under 768 px) → low (no shadows, DPR 1). drei `PerformanceMonitor` steps down on sustained low FPS. Distant trees use low-poly LODs and cast no shadows.
@@ -145,13 +149,15 @@ speed        eases toward targetSpeed (ACCELERATION); progress += speed * dt
 - **Phase 1 (done):** procedural 3D journey foundation.
 - **Phase 1.5 (done — refined prototype):** group-chat hero (later reverted to the Phase 1 hero), cruise + scroll-boost motion, denser boards, stylized-realism art pass, refined car and boards, temporary wordmark, quality tiers.
 - **Master refinement (done):** original hero restored + alternating chat notifications, straight rear chase camera, road elevation, procedural PBR road/ground maps, card-based vegetation + grass, display-style boards, café detail, production asset pipeline (`src/assets.ts`).
-- **Next:** supply licensed production assets (car GLB, HDRIs, PBR sets, vegetation, café, official logo, real app screenshots) — see `public/assets/README.md`.
+- **R3 Stage A (done):** hero typography/scrim, eyebrow removed, R01 road stripes removed, static reduced-motion chat.
+- **R3 Stage B (done, awaiting visual approval):** CC0 HDRI/asphalt/shoulder/terrain, anti-tiling, vehicle GLB pipeline (tested on a dev-only CC-BY model), self-hosted decoders, benchmark stretch with photo-atlas vegetation + wind, logo backing. **Production car still missing** — the procedural placeholder is not production realism.
+- **Next (Stage C, after approval):** roll the benchmark vegetation/wind across the route, café environment, tree LODs/impostors, KTX2 texture compression; licensed car once chosen.
 - **Phase 3:** real 3D assets (GLTF car, environments), more environments, audio.
 - **Phase 4:** download CTA/end sequence, SEO/static fallback, device testing & performance budget, analytics.
 
 ## 8. Conventions
 
-- Until assets are approved: procedural geometry and placeholders; no paid assets or unverified downloads, no external images/videos/HDRIs (reflections use drei `<Environment>` with local `<Lightformer>`s; textures are generated on canvas).
+- Assets: only verified CC0 or approved commercial licences, self-hosted under `public/assets` and recorded in `public/assets/LICENSES.md`. No runtime requests to third-party hosts (decoders are self-hosted). Procedural fallbacks stay for every null slot.
 - Production realism depends on licensed assets in `src/assets.ts`; procedural placeholders keep the site working without them. Never claim production realism while slots are empty.
 - All 3D code is client-only (`Scene` via `next/dynamic`, `ssr: false`).
 - No per-frame allocations in `useFrame`.

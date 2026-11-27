@@ -9,6 +9,14 @@ import { BOARD_PLACEMENTS, UP, journeyU, sampleFrame } from "./path";
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 
+/** Diagnostics only (/?debug&cam=wheel|front34|rear): fixed close-up framings for vehicle QA captures. */
+const PHOTO = (() => {
+  if (typeof window === "undefined") return null;
+  const q = new URLSearchParams(window.location.search);
+  const cam = q.get("cam");
+  return q.has("debug") && (cam === "wheel" || cam === "front34" || cam === "rear") ? cam : null;
+})();
+
 function dampVec(current: Vector3, target: Vector3, lambda: number, dt: number) {
   current.x = MathUtils.damp(current.x, target.x, lambda, dt);
   current.y = MathUtils.damp(current.y, target.y, lambda, dt);
@@ -90,6 +98,19 @@ export default function CameraRig() {
       v.focusLook.copy(focused.position).addScaledVector(UP, 4.1);
       v.desired.lerp(v.focus, fb);
       v.desiredLook.lerp(v.focusLook, fb);
+    }
+
+    if (PHOTO) {
+      // [forward, right, up] offsets in the car frame for camera and look-at point.
+      const shots = {
+        wheel: [[2.7, -3.1, 0.7], [1.4, -0.9, 0.38]],
+        front34: [[5.8, -3.8, 1.45], [0, 0, 0.65]],
+        rear: [[-6.8, -1.4, 1.55], [0, 0, 0.6]],
+      } as const;
+      const [c, l] = shots[PHOTO];
+      v.desired.copy(v.car).addScaledVector(v.tan, c[0]).addScaledVector(v.side, c[1]).addScaledVector(UP, c[2]);
+      v.desiredLook.copy(v.car).addScaledVector(v.tan, l[0]).addScaledVector(v.side, l[1]).addScaledVector(UP, l[2]);
+      journey.cut = true;
     }
 
     // Damp framing relative to the car: the car's own eased motion provides travel smoothness.

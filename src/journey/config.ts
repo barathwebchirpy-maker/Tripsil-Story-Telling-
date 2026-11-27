@@ -104,15 +104,16 @@ export const ENVIRONMENTS: Record<EnvironmentId, EnvironmentPalette> = {
     skyTop: "#4f86c8",
     horizon: "#d6e2ee",
     fog: "#d0dce8",
-    ground: "#7d8754",
-    sun: "#fff3e2",
-    sunIntensity: 3.4,
-    sunOffset: [42, 62, 24],
+    ground: "#8b9858",
+    sun: "#fff1df",
+    sunIntensity: 3.5,
+    // Matches the measured sun in the Rural Asphalt Road HDRI (45.5° elevation) — one coherent light.
+    sunOffset: [48.2, 60.6, 35.0],
     hemiSky: "#dce8f4",
     hemiGround: "#6b6650",
-    hemiIntensity: 0.75,
+    hemiIntensity: 0.22,
     foliage: "#56603f",
-    fogDensity: 0.0028,
+    fogDensity: 0.0016,
   },
   cafe: {
     skyTop: "#6f83b2",
@@ -120,15 +121,23 @@ export const ENVIRONMENTS: Record<EnvironmentId, EnvironmentPalette> = {
     fog: "#e8cfbf",
     ground: "#998f6c",
     sun: "#ffbe86",
-    sunIntensity: 3.0,
-    sunOffset: [-52, 20, 8],
+    sunIntensity: 2.8,
+    // Same azimuth as the highway sun, lower for golden hour (no 180° flip during the blend).
+    sunOffset: [60.8, 27.4, 44.2],
     hemiSky: "#f5ded2",
     hemiGround: "#72604b",
-    hemiIntensity: 0.65,
+    hemiIntensity: 0.2,
     foliage: "#66653f",
-    fogDensity: 0.0038,
+    fogDensity: 0.0032,
   },
 };
+
+/**
+ * R3 Stage B visual benchmark: the opening highway stretch (hero spot → first board → ~0.17)
+ * renders the CC0 photographic vegetation + wind. The rest of the route keeps the previous
+ * vegetation until the benchmark is approved (Stage C).
+ */
+export const BENCHMARK_END = 0.17;
 
 /** Progress range over which highway blends into café. */
 export const ENV_BLEND: [number, number] = [0.34, 0.47];

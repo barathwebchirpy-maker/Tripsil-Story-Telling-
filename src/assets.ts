@@ -3,45 +3,74 @@ import type { WidgetKind } from "@/journey/config";
 /**
  * Production asset manifest.
  *
- * Every slot is `null` until a licensed asset is added under /public/assets and
- * its path is filled in here. While a slot is null the experience uses its
- * procedural placeholder, so the site always works. See public/assets/README.md
- * for specifications (formats, budgets, naming).
+ * A slot is `null` until a licensed asset is added under /public/assets and its
+ * path is filled in here. While a slot is null the experience uses its procedural
+ * placeholder, so the site always works. Specs: public/assets/README.md.
+ * Source + licence of every shipped file: public/assets/LICENSES.md.
  *
- * Nothing here is downloaded automatically.
+ * Nothing here is downloaded at runtime from third-party hosts (decoders are
+ * self-hosted under /public/decoders).
  *
  * Loader status:
- *   wired       logo, car (GLB + paint + wheel nodes), hdri, asphalt, terrain, cafe, appScreens
- *   spec only   trees, displayBoard — slots defined; loaders to be added when assets exist
+ *   wired       logo, car (GLB pipeline: axis/scale normalisation, hub pivots, paint/glass overrides),
+ *               hdri, asphalt, shoulder, terrain, vegetation atlases (benchmark stretch), cafe, appScreens
+ *   spec only   trees (GLB), displayBoard — slots defined; loaders to be added when assets exist
  */
 
+export type Axis = "+x" | "-x" | "+y" | "-y" | "+z" | "-z";
+
 export interface CarAsset {
-  /** GLB/glTF (Draco or Meshopt compressed), real-world metres, +Z forward, wheels at y = radius. */
+  /** GLB/glTF (Draco, Meshopt or KTX2 supported). */
   url: string;
-  /** Mesh names whose material should be replaced by the brand-blue paint. */
-  paintMeshes: string[];
-  /** Wheel node names (spun around local X by the journey). Front wheels also steer. */
+  /**
+   * Up / forward axes of the LOADED glTF scene (after its own node transforms). Defaults +Y / +Z.
+   * The pipeline rotates the model to three.js +Y up, +Z forward.
+   */
+  upAxis?: Axis;
+  forwardAxis?: Axis;
+  /** Target overall length in metres (model is uniformly scaled to it). Omit to keep the model's own units. */
+  length?: number;
+  /** Wheel group/node names. Front wheels also steer. Pivots are rebuilt at each hub centre automatically. */
   wheels: { frontLeft: string; frontRight: string; rearLeft: string; rearRight: string };
-  wheelRadius: number;
-  scale?: number;
+  /** Mesh-name pattern (case-insensitive) for wheel parts that steer but must not spin, e.g. calipers. */
+  wheelStaticPattern?: string;
+  /** Material names (or mesh names) whose material becomes the brand-blue clear-coat paint. */
+  paintMaterials?: string[];
+  paintMeshes?: string[];
+  /** Material names replaced by the shared automotive glass (avoids costly transmission passes). */
+  glassMaterials?: string[];
+  /** Optional override; otherwise measured from the tyre bounds. */
+  wheelRadius?: number;
 }
 
 export interface PbrSet {
   color: string;
   normal: string;
-  roughness: string;
+  /** ARM (AO, roughness, metalness in R, G, B) or a plain roughness map (read from G). Optional. */
+  roughness?: string;
   /** Size in metres one texture tile covers. */
   tileMeters: number;
+}
+
+export interface VegetationAtlases {
+  /** Broadleaf branch spray card (RGBA, branch base at the bottom). */
+  leafSpray: string;
+  /** Rooted grass clump card (RGBA, roots at the bottom). */
+  grassClump: string;
+  shrubSpray: string;
+  bark: { color: string; normal: string };
 }
 
 export const ASSETS: {
   /** Official Tripsil logo (SVG preferred). */
   logo: { src: string; alt: string; aspect: number } | null;
   car: CarAsset | null;
-  /** Equirectangular HDR environments for reflections/IBL (one per lighting mood). */
-  hdri: { day: string; goldenHour: string } | null;
+  /** Equirectangular HDR environment for image-based lighting and reflections. */
+  hdri: { day: string; /** Sun direction measured in the HDRI (three.js world axes). */ sunDirection: [number, number, number] } | null;
   asphalt: PbrSet | null;
+  shoulder: PbrSet | null;
   terrain: PbrSet | null;
+  vegetation: VegetationAtlases | null;
   /** Vegetation GLBs (instanced). */
   trees: { broadleaf: string; conifer: string; cypress: string; umbrellaPine: string } | null;
   /** Café/pavilion GLB placed at the café plot (local +Z facing the road). */
@@ -52,12 +81,55 @@ export const ASSETS: {
   appScreens: Partial<Record<WidgetKind, string>>;
 } = {
   logo: { src: "/assets/logo/tripsil-logo.png", alt: "Tripsil", aspect: 453 / 192 },
+  // No licensed production vehicle yet — the procedural placeholder renders. See LICENSES.md / Stage B report.
   car: null,
-  hdri: null,
-  asphalt: null,
-  terrain: null,
+  // CC0, Poly Haven "Rural Asphalt Road" (1k). Sun direction measured from the brightest texel.
+  hdri: { day: "/assets/env/hdri/rural_asphalt_road_1k.hdr", sunDirection: [0.567, 0.714, 0.412] },
+  // CC0, Poly Haven "Asphalt 04" (4.04 m tile).
+  asphalt: {
+    color: "/assets/env/road/asphalt_04_color.webp",
+    normal: "/assets/env/road/asphalt_04_normal.webp",
+    roughness: "/assets/env/road/asphalt_04_arm.webp",
+    tileMeters: 4.04,
+  },
+  // CC0, Poly Haven "Tarred Gravel" (2.2 m tile) — gravel shoulders.
+  shoulder: {
+    color: "/assets/env/road/tarred_gravel_color.webp",
+    normal: "/assets/env/road/tarred_gravel_normal.webp",
+    roughness: "/assets/env/road/tarred_gravel_arm.webp",
+    tileMeters: 2.2,
+  },
+  // CC0, Poly Haven "Grass Ground" (2.51 m tile).
+  terrain: {
+    color: "/assets/env/terrain/grass_ground_color.webp",
+    normal: "/assets/env/terrain/grass_ground_normal.webp",
+    tileMeters: 2.51,
+  },
+  // Card atlases stamped from CC0 Poly Haven scans (island_tree_02, grass_medium_02, shrub_03) + bark_brown_02.
+  vegetation: {
+    leafSpray: "/assets/env/vegetation/leaf_spray.webp",
+    grassClump: "/assets/env/vegetation/grass_clump.webp",
+    shrubSpray: "/assets/env/vegetation/shrub_spray.webp",
+    bark: { color: "/assets/env/vegetation/bark_brown_02_color.webp", normal: "/assets/env/vegetation/bark_brown_02_normal.webp" },
+  },
   trees: null,
   cafe: null,
   displayBoard: null,
   appScreens: {},
+};
+
+/**
+ * Pipeline test vehicle — DEV ONLY, never shipped (file is git-ignored).
+ * Khronos glTF Sample Assets "CarConcept" (CC-BY 4.0, Eric Chadwick / DGG, based on a CC0 model by Unity Fan;
+ * contains Khronos logos). Enabled with /?debug&car=test to validate loading, axis normalisation, hub pivots
+ * and material overrides on a real GLB. Download: see public/assets/README.md.
+ */
+export const DEV_TEST_CAR: CarAsset = {
+  url: "/assets/dev/CarConcept.glb",
+  // Its root node already converts Z-up → Y-up, so the loaded scene is standard +Y up / +Z forward.
+  length: 4.6,
+  wheels: { frontLeft: "WheelFrontL", frontRight: "WheelFrontR", rearLeft: "WheelRearL", rearRight: "WheelRearR" },
+  wheelStaticPattern: "brakepad|caliper",
+  paintMaterials: ["Paint 1 Carmine", "Paint 2 Carmine"],
+  glassMaterials: ["Glass"],
 };

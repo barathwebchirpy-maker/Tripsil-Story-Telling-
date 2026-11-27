@@ -48,7 +48,7 @@ export default function JourneyControls() {
       }`}
     >
       <p
-        className={`text-[12px] font-medium tracking-[0.02em] text-navy/70 transition-opacity duration-700 ${hasScrolled || !started ? "opacity-0" : "opacity-100"}`}
+        className={`rounded-full border border-white/60 bg-white/70 px-3.5 py-1.5 text-[12px] font-medium tracking-[0.02em] text-navy/80 shadow-sm backdrop-blur-md transition-opacity duration-700 ${hasScrolled || !started ? "opacity-0" : "opacity-100"}`}
         aria-hidden
       >
         Scroll to speed up · Tap a board to open it

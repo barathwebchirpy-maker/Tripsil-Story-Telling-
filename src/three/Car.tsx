@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useMemo, useRef } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
   BoxGeometry,
@@ -13,10 +13,10 @@ import {
   TorusGeometry,
   Vector3,
   type Material,
-  type Object3D,
 } from "three";
-import { ASSETS } from "@/assets";
-import GltfModel from "./GltfModel";
+import { ASSETS, DEV_TEST_CAR, type CarAsset } from "@/assets";
+import { useAssetGLTF } from "./GltfModel";
+import { prepareVehicle, type PreparedVehicle } from "./vehicle";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LANE_OFFSET } from "@/journey/config";
 import { journey } from "@/journey/controller";
@@ -215,6 +215,23 @@ export function StaticWheels() {
   );
 }
 
+/* ---------- Production vehicle (GLB pipeline) ---------- */
+
+/** Which GLB to drive: the licensed production car, or the dev-only pipeline test car (/?debug&car=test). */
+function vehicleSpec(): CarAsset | null {
+  if (ASSETS.car) return ASSETS.car;
+  if (typeof window === "undefined") return null;
+  const q = new URLSearchParams(window.location.search);
+  return q.has("debug") && q.get("car") === "test" ? DEV_TEST_CAR : null;
+}
+
+function VehicleModel({ spec, onReady }: { spec: CarAsset; onReady: (v: PreparedVehicle) => void }) {
+  const { scene } = useAssetGLTF(spec.url);
+  const vehicle = useMemo(() => prepareVehicle(scene, spec, { paint: carPaint, glass: glassMaterial }), [scene, spec]);
+  useLayoutEffect(() => onReady(vehicle), [vehicle, onReady]);
+  return <primitive object={vehicle.root} />;
+}
+
 /* ---------- Hero car ---------- */
 
 /** The brand-blue travel car. Local +Z is forward. */
@@ -225,17 +242,13 @@ export default function Car() {
   const steerers = useRef<(Group | null)[]>([]);
   const blob = useBlobTexture();
   const spin = useRef(0);
-  /** Wheel nodes of the production GLB (FL, FR, RL, RR), when ASSETS.car is configured. */
-  const gltfWheels = useRef<(Object3D | null)[] | null>(null);
-  const onGltfReady = useCallback((model: Object3D) => {
-    const w = ASSETS.car!.wheels;
-    gltfWheels.current = [w.frontLeft, w.frontRight, w.rearLeft, w.rearRight].map((n) => {
-      const node = model.getObjectByName(n) ?? null;
-      if (node) node.rotation.order = "YXZ"; // steer (Y) then spin (X)
-      return node;
-    });
+  /** Production GLB wheel rigs (steer + spin pivots at the hubs), set once the model is prepared. */
+  const spec = useMemo(vehicleSpec, []);
+  const vehicle = useRef<PreparedVehicle | null>(null);
+  const onVehicleReady = useMemo(() => (v: PreparedVehicle) => {
+    vehicle.current = v;
+    (window as unknown as { __vehicle?: PreparedVehicle }).__vehicle = v; // diagnostics (perf report)
   }, []);
-  const paintOverride = useMemo(() => (ASSETS.car ? { names: ASSETS.car.paintMeshes, material: carPaint } : undefined), []);
   const tmp = useMemo(
     () => ({ pos: new Vector3(), tan: new Vector3(), side: new Vector3(), ahead: new Vector3(), aheadTan: new Vector3(), aheadSide: new Vector3(), look: new Vector3() }),
     [],
@@ -265,15 +278,14 @@ export default function Car() {
     const steer = MathUtils.clamp(turn * 4, -0.32, 0.32);
     for (const s of steerers.current) if (s) s.rotation.y = MathUtils.damp(s.rotation.y, steer, 6, dt);
 
-    // Production GLB wheels (same motion, the model's own wheel radius).
-    const gw = gltfWheels.current;
-    if (gw && ASSETS.car) {
-      const spinGl = spin.current * (WHEEL_RADIUS / ASSETS.car.wheelRadius);
-      gw.forEach((w, i) => {
-        if (!w) return;
-        w.rotation.x = spinGl;
-        if (i < 2) w.rotation.y = MathUtils.damp(w.rotation.y, steer, 6, dt);
-      });
+    // Production GLB wheels: same ground speed, the model's own measured tyre radius (no sliding).
+    const v = vehicle.current;
+    if (v) {
+      const angle = spin.current * (WHEEL_RADIUS / v.wheelRadius);
+      for (const w of v.wheels) {
+        w.spin.rotation.x = angle;
+        if (w.front) w.steer.rotation.y = MathUtils.damp(w.steer.rotation.y, steer, 6, dt);
+      }
     }
 
     // Body motion: roll into curves, pitch under acceleration, faint road texture.
@@ -307,11 +319,11 @@ export default function Car() {
         <meshBasicMaterial map={blob} transparent depthWrite={false} />
       </mesh>
 
-      {ASSETS.car ? (
-        // Production model: body motion on the whole model; wheels driven by name.
+      {spec ? (
+        // Production model: body motion on the whole model; wheels driven through the hub-pivot rigs.
         <group ref={body}>
           <Suspense fallback={<CarShell paint={carPaint} />}>
-            <GltfModel url={ASSETS.car.url} scale={ASSETS.car.scale} overrides={paintOverride} onReady={onGltfReady} />
+            <VehicleModel spec={spec} onReady={onVehicleReady} />
           </Suspense>
         </group>
       ) : (

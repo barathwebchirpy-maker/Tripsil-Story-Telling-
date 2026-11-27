@@ -7,7 +7,7 @@ import { CAFE_LATERAL, CAFE_T, ENV_BLEND } from "@/journey/config";
 import Instanced, { type InstanceTransform } from "./Instanced";
 import { noise3, fbm2 } from "./noise";
 import { heightAt, groundTone } from "./terrain";
-import { BOARD_PLACEMENTS, ROAD_LENGTH, facingRoad, journeyU, mulberry32, placeAt, roadDistance } from "./path";
+import { ROAD_LENGTH, facingRoad, inBenchmark, journeyU, mulberry32, nearBoard, placeAt, roadDistance } from "./path";
 import {
   barkMaterial,
   grassDepthMaterial,
@@ -95,13 +95,6 @@ function buildTerrain() {
 const CAFE = placeAt(journeyU(CAFE_T), CAFE_LATERAL);
 const CAFE_REGION_U = journeyU((ENV_BLEND[0] + ENV_BLEND[1]) / 2);
 
-function nearBoard(x: number, z: number, r = 9) {
-  for (const b of Object.values(BOARD_PLACEMENTS)) {
-    if ((b.position.x - x) ** 2 + (b.position.z - z) ** 2 < r * r) return true;
-  }
-  return false;
-}
-
 function tint(rnd: () => number, base = 1, spread = 0.34) {
   const v = base - spread / 2 + rnd() * spread;
   const warm = (rnd() - 0.5) * 0.1;
@@ -125,6 +118,7 @@ function scatter() {
     if (u < 0) p.z += -u * 600;
     const d = roadDistance(p.x, p.z);
     if (d < 12.5) continue;
+    if (inBenchmark(u) && d < 75) continue; // replaced by <BenchmarkVegetation />
     if (Math.hypot(p.x - CAFE.x, p.z - CAFE.z) < 34) continue;
     if (nearBoard(p.x, p.z)) continue;
 
@@ -152,6 +146,7 @@ function scatter() {
     const lateral = (rnd() < 0.5 ? -1 : 1) * (8.5 + rnd() * 50);
     const p = placeAt(u, lateral);
     if (roadDistance(p.x, p.z) < 8.2 || nearBoard(p.x, p.z, 6) || Math.hypot(p.x - CAFE.x, p.z - CAFE.z) < 30) continue;
+    if (inBenchmark(u)) continue;
     const s = 0.6 + rnd() * 0.9;
     const item: InstanceTransform = {
       position: [p.x, heightAt(p.x, p.z) - 0.1, p.z],
@@ -169,6 +164,7 @@ function scatter() {
     const lateral = (rnd() < 0.5 ? -1 : 1) * (6.4 + Math.pow(rnd(), 1.8) * 34);
     const p = placeAt(u, lateral);
     if (roadDistance(p.x, p.z) < 6.2 || nearBoard(p.x, p.z, 3) || Math.hypot(p.x - CAFE.x, p.z - CAFE.z) < 24) continue;
+    if (inBenchmark(u)) continue;
     if (fbm2(p.x * 0.05, p.z * 0.05, 2) < 0.38) continue; // bare patches
     const s = 0.7 + rnd() * 0.8;
     grass.push({

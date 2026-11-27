@@ -1,5 +1,5 @@
 import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, MathUtils, Vector3 } from "three";
-import { BOARD_OFFSET, ENV_BLEND, FEATURES } from "@/journey/config";
+import { BENCHMARK_END, BOARD_OFFSET, ENV_BLEND, FEATURES } from "@/journey/config";
 
 export const UP = new Vector3(0, 1, 0);
 
@@ -219,3 +219,15 @@ export function mulberry32(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** True when (x, z) is within r metres of a feature board (keeps boards clear of vegetation). */
+export function nearBoard(x: number, z: number, r = 9) {
+  for (const b of Object.values(BOARD_PLACEMENTS)) {
+    if ((b.position.x - x) ** 2 + (b.position.z - z) ** 2 < r * r) return true;
+  }
+  return false;
+}
+
+/** Curve range of the Stage B visual benchmark stretch (includes the road before the start). */
+export const BENCHMARK_U: [number, number] = [-0.05, journeyU(BENCHMARK_END)];
+export const inBenchmark = (u: number) => u >= BENCHMARK_U[0] && u <= BENCHMARK_U[1];

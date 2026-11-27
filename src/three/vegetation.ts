@@ -27,7 +27,9 @@ function limb(a: Vector3, b: Vector3, r0: number, r1: number, sides = 6) {
   _q.setFromUnitVectors(UP, dir.normalize());
   _m.compose(a.clone().lerp(b, 0.5), _q, new Vector3(1, 1, 1));
   g.applyMatrix4(_m);
-  g.deleteAttribute("uv");
+  // UVs kept for photographic bark (u around the limb, v along it; ~1 m per repeat).
+  const uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * len);
   return g;
 }
 
@@ -190,5 +192,48 @@ export function grassClump() {
   for (let i = 0; i < 3; i++) {
     list.push(card(new Vector3(0, 0.34, 0), new Euler(0, (i / 3) * Math.PI, 0), 1.25, 0.72, n));
   }
+  return merge(list);
+}
+
+/* ---------- Benchmark (photographic atlases) ---------- */
+
+/**
+ * Broadleaf for the CC0 leaf-spray atlas: more, smaller cards than the procedural version so
+ * individual scanned leaves read at chase distance; crown shape varies per seed.
+ */
+export function photoBroadleaf(seed: number): TreeGeometry {
+  const rnd = mulberry32(seed);
+  const wood: BufferGeometry[] = [];
+  const foliage: BufferGeometry[] = [];
+  const lean = new Vector3((rnd() - 0.5) * 0.6, 0, (rnd() - 0.5) * 0.6);
+  const trunkH = 2.8 + rnd() * 1.2;
+  const top = new Vector3(0, trunkH, 0).add(lean);
+  wood.push(limb(new Vector3(0, -0.2, 0), top, 0.32, 0.2, 9));
+  const center = new Vector3(lean.x, trunkH + 2.1 + rnd() * 0.6, lean.z);
+  const R = new Vector3(2.6 + rnd() * 0.9, 2.1 + rnd() * 0.6, 2.6 + rnd() * 0.9);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + rnd() * 0.5;
+    const start = new Vector3(0, trunkH * (0.65 + rnd() * 0.35), 0).add(lean.clone().multiplyScalar(0.8));
+    const dir = new Vector3(Math.cos(a) * 0.8, 0.45 + rnd() * 0.5, Math.sin(a) * 0.8).normalize();
+    const end = start.clone().addScaledVector(dir, 1.9 + rnd() * 1.3);
+    wood.push(limb(start, end, 0.12, 0.035, 6));
+  }
+  for (let i = 0; i < 118; i++) {
+    const d = randomDir(rnd, 0.25);
+    const shell = 0.5 + 0.5 * Math.sqrt(rnd());
+    const p = center.clone().add(new Vector3(d.x * R.x, d.y * R.y, d.z * R.z).multiplyScalar(shell));
+    const n = d.clone().add(new Vector3(0, 0.35, 0)).normalize();
+    const rot = rnd() < 0.7 ? facing(d, rnd() * Math.PI * 2) : new Euler(rnd() * Math.PI, rnd() * Math.PI, rnd() * Math.PI);
+    const s = 1.35 + rnd() * 0.75;
+    foliage.push(card(p, rot, s, s, n));
+  }
+  return { wood: merge(wood), foliage: merge(foliage) };
+}
+
+/** Grass clump for the 2:1 CC0 grass atlas: three crossed cards, roots at y = 0. */
+export function photoGrassClump() {
+  const list: BufferGeometry[] = [];
+  const n = new Vector3(0, 1, 0);
+  for (let i = 0; i < 3; i++) list.push(card(new Vector3(0, 0.32, 0), new Euler(0, (i / 3) * Math.PI, 0), 1.3, 0.65, n));
   return merge(list);
 }

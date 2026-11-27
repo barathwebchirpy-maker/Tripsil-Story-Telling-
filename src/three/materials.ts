@@ -24,25 +24,93 @@ import { asphaltSet, foliageTexture, groundSet } from "./textures";
 
 /* ---------- Textures: production PBR sets from ASSETS when provided, else procedural ---------- */
 
-function loadPbr(set: PbrSet, repeatX: number, repeatY: number) {
+function loadPbr(set: PbrSet, repeat: number, anisotropy = 8) {
   const loader = new TextureLoader();
   const load = (url: string, color: boolean) => {
     const t = loader.load(url);
     if (color) t.colorSpace = SRGBColorSpace;
     t.wrapS = t.wrapT = RepeatWrapping;
-    t.repeat.set(repeatX, repeatY);
-    t.anisotropy = 8;
+    t.repeat.set(repeat, repeat);
+    t.anisotropy = anisotropy;
     return t;
   };
-  return { map: load(set.color, true), normalMap: load(set.normal, false), roughnessMap: load(set.roughness, false) };
+  const arm = set.roughness ? load(set.roughness, false) : undefined;
+  return { map: load(set.color, true), normalMap: load(set.normal, false), roughnessMap: arm, aoMap: arm };
 }
 
-const asphalt = ASSETS.asphalt ? loadPbr(ASSETS.asphalt, 1, 8 / ASSETS.asphalt.tileMeters) : asphaltSet();
-const ground = ASSETS.terrain ? loadPbr(ASSETS.terrain, 1, 1) : groundSet();
-/** Terrain spans 2600 m; tile the detail texture every ~9 m. */
+/** Road ribbons map v = distance / ribbon width, u = 0..1 across: one repeat = width / tile metres on both axes. */
+const ROAD_W = 8;
+const SHOULDER_W = 8 + 3.6;
+const asphalt = ASSETS.asphalt ? loadPbr(ASSETS.asphalt, ROAD_W / ASSETS.asphalt.tileMeters, 16) : asphaltSet();
+const shoulder = ASSETS.shoulder ? loadPbr(ASSETS.shoulder, SHOULDER_W / ASSETS.shoulder.tileMeters, 16) : null;
+const ground = ASSETS.terrain ? loadPbr(ASSETS.terrain, 1) : groundSet();
+/** Terrain spans 2600 m; repeat the detail texture at its real-world tile size. */
 export const TERRAIN_REPEAT = ASSETS.terrain ? 2600 / ASSETS.terrain.tileMeters : 290;
 ground.map.repeat.set(TERRAIN_REPEAT, TERRAIN_REPEAT);
 ground.normalMap.repeat.set(TERRAIN_REPEAT, TERRAIN_REPEAT);
+
+/**
+ * Anti-tiling for photographic tiles (R02). A low-frequency macro term varies brightness and
+ * roughness over tens of metres (free: evaluated per vertex). With `dual`, a second rotated +
+ * rescaled colour sample is blended in by world-space noise so the tile never repeats visibly.
+ * Measured on Intel UHD (low tier): normal-map dual sampling and branching cost ~2–4 ms, so
+ * normals are sampled once and the large terrain uses the macro term only.
+ */
+function antiTile(material: MeshStandardMaterial, opts: { blendScale: number; macro: number; macroRough: number; dual: boolean; key: string }) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uAtBlendScale = { value: opts.blendScale };
+    shader.uniforms.uAtMacro = { value: opts.macro };
+    shader.uniforms.uAtMacroRough = { value: opts.macroRough };
+    // Blend weight and macro variation change over metres, so they are evaluated per VERTEX and
+    // interpolated (road ribbons: 0.5 m segments; terrain: 14 m grid) — near-zero per-pixel cost.
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        /* glsl */ `#include <common>
+        uniform float uAtBlendScale;
+        varying float vAtW;
+        varying float vAtM;
+        float atHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float atNoise(vec2 p) {
+          vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(atHash(i), atHash(i + vec2(1.0, 0.0)), f.x), mix(atHash(i + vec2(0.0, 1.0)), atHash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }`,
+      )
+      .replace(
+        "#include <begin_vertex>",
+        /* glsl */ `#include <begin_vertex>
+        vec2 atXZ = (modelMatrix * vec4(position, 1.0)).xz;
+        vAtW = smoothstep(0.3, 0.7, atNoise(atXZ * uAtBlendScale));
+        vAtM = atNoise(atXZ * 0.018) * 0.6 + atNoise(atXZ * 0.09 + 7.3) * 0.4;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        /* glsl */ `#include <common>
+        uniform float uAtMacro;
+        uniform float uAtMacroRough;
+        varying float vAtW;
+        varying float vAtM;
+        vec2 atUvB(vec2 uv) { return mat2(0.8, -0.6, 0.6, 0.8) * uv * 0.61 + vec2(0.37, 0.11); }
+        // Branch-free (texture fetches inside divergent branches were measurably slower).
+        vec4 atSample(sampler2D t, vec2 uv) { return mix(texture2D(t, uv), texture2D(t, atUvB(uv)), vAtW); }`,
+      )
+      .replace(
+        "#include <map_fragment>",
+        /* glsl */ `#ifdef USE_MAP
+          vec4 sampledDiffuseColor = ${opts.dual ? "atSample(map, vMapUv)" : "texture2D(map, vMapUv)"};
+          sampledDiffuseColor.rgb *= mix(1.0 - uAtMacro, 1.0 + uAtMacro, vAtM);
+          diffuseColor *= sampledDiffuseColor;
+        #endif`,
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        /* glsl */ `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor + (vAtM - 0.5) * uAtMacroRough, 0.04, 1.0);`,
+      );
+  };
+  material.customProgramCacheKey = () => opts.key;
+}
 
 export const leafTexture = foliageTexture("leaves");
 export const needleTexture = foliageTexture("needles");
@@ -58,30 +126,38 @@ export const terrainMaterial = new MeshStandardMaterial({
   roughness: 1,
   vertexColors: true,
 });
+if (ASSETS.terrain) antiTile(terrainMaterial, { blendScale: 0.09, macro: 0.16, macroRough: 0, dual: false, key: "terrain-at" });
 
 export const asphaltMaterial = new MeshStandardMaterial({
-  color: "#4a4d53",
+  // Asphalt 04 is a light, weathered surface; the tint brings it to a mid-dark highway grey.
+  color: ASSETS.asphalt ? "#55585e" : "#4a4d53",
   map: asphalt.map,
   roughnessMap: asphalt.roughnessMap,
   normalMap: asphalt.normalMap,
-  normalScale: new Vector2(0.55, 0.55),
-  roughness: 0.95,
+  normalScale: new Vector2(0.9, 0.9),
+  roughness: ASSETS.asphalt ? 1 : 0.95,
   polygonOffset: true,
   polygonOffsetFactor: -2,
   polygonOffsetUnits: -2,
 });
+if (ASSETS.asphalt) antiTile(asphaltMaterial, { blendScale: 0.11, macro: 0.09, macroRough: 0.14, dual: true, key: "asphalt-at" });
+
 export const shoulderMaterial = new MeshStandardMaterial({
-  color: "#86827a",
-  map: asphalt.map,
-  normalMap: asphalt.normalMap,
+  color: shoulder ? "#c4c1b9" : "#86827a",
+  map: shoulder?.map ?? asphalt.map,
+  normalMap: shoulder?.normalMap ?? asphalt.normalMap,
+  roughnessMap: shoulder?.roughnessMap,
   roughness: 1,
   polygonOffset: true,
   polygonOffsetFactor: -1,
   polygonOffsetUnits: -1,
 });
+if (shoulder) antiTile(shoulderMaterial, { blendScale: 0.17, macro: 0.12, macroRough: 0.1, dual: true, key: "shoulder-at" });
+
+/** Road paint: slightly warm white, semi-matte, picking up the asphalt grain through its normal map. */
 export const lineMaterial = new MeshStandardMaterial({
-  color: "#e4e2db",
-  roughness: 0.55,
+  color: "#dedbd2",
+  roughness: 0.62,
   polygonOffset: true,
   polygonOffsetFactor: -4,
   polygonOffsetUnits: -4,
@@ -91,8 +167,8 @@ export const guardrailMaterial = new MeshStandardMaterial({ color: "#aeb3b9", me
 /* ---------- Vegetation & rock (instance colours add per-plant variation) ---------- */
 
 /** Alpha-cut foliage card material + matching depth material so shadows follow the leaf shapes. */
-function cardMaterial(map: Texture, color: string) {
-  const material = new MeshStandardMaterial({ color, map, alphaTest: 0.38, side: DoubleSide, roughness: 0.85 });
+export function cardMaterial(map: Texture, color: string, alphaTest = 0.38) {
+  const material = new MeshStandardMaterial({ color, map, alphaTest, side: DoubleSide, roughness: 0.85 });
   // Cards carry authored crown/ground normals; don't flip them on back faces
   // (three.js does for DoubleSide), otherwise half the cards render unlit black.
   material.onBeforeCompile = (shader) => {
@@ -102,7 +178,7 @@ function cardMaterial(map: Texture, color: string) {
     );
   };
   material.customProgramCacheKey = () => "foliage-card";
-  const depth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, map, alphaTest: 0.38 });
+  const depth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, map, alphaTest });
   return { material, depth };
 }
 const leaf = cardMaterial(leafTexture, "#ffffff");
@@ -131,13 +207,16 @@ export const carPaint = new MeshPhysicalMaterial({
   clearcoatRoughness: 0.04,
   envMapIntensity: 1.25,
 });
+/** Automotive glass: dark tinted, no metalness, sharp reflections from the HDRI (no costly transmission pass). */
 export const glassMaterial = new MeshPhysicalMaterial({
-  color: "#0a111c",
-  metalness: 0.25,
-  roughness: 0.04,
+  color: "#0e141b",
+  metalness: 0,
+  roughness: 0.03,
+  ior: 1.52,
+  specularIntensity: 1,
   clearcoat: 1,
-  clearcoatRoughness: 0,
-  envMapIntensity: 1.6,
+  clearcoatRoughness: 0.02,
+  envMapIntensity: 1.5,
 });
 export const rubberMaterial = new MeshStandardMaterial({ color: "#151619", roughness: 0.88 });
 export const rimMaterial = new MeshStandardMaterial({ color: "#b9bec6", metalness: 0.92, roughness: 0.22 });

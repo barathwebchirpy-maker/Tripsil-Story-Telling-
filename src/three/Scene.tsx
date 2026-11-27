@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
@@ -17,6 +17,28 @@ import FeatureBoards from "./FeatureBoards";
 import Car from "./Car";
 import CameraRig from "./CameraRig";
 import { QualityContext, initialQuality, lowerQuality, type Quality } from "./quality";
+import BenchmarkVegetation from "./BenchmarkVegetation";
+
+/**
+ * Diagnostics (/?debug only): per-frame renderer totals across all passes, exposed as window.__perf.
+ * Runs before the composer renders (priority -1), reads the previous frame's totals, then resets.
+ */
+function DebugStats() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  useFrame(() => {
+    const w = window as unknown as { __perf?: unknown; __three?: unknown };
+    if (gl.info.autoReset) {
+      gl.info.autoReset = false;
+      w.__three = { gl, scene, camera };
+    }
+    w.__perf = { ...gl.info.render, geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, programs: gl.info.programs?.length ?? 0 };
+    gl.info.reset();
+  }, -1);
+  return null;
+}
+const DEBUG = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("debug");
 
 /** Cinematic grade: ambient occlusion for grounding, gentle bloom on lights, ACES tone mapping, soft vignette. */
 function Effects({ quality }: { quality: Quality }) {
@@ -58,12 +80,14 @@ export default function Scene() {
         <Road />
         <Landscape />
         <CafeScenery />
+        <BenchmarkVegetation />
         <FeatureBoards />
         <Car />
         <CameraRig />
+        {DEBUG && <DebugStats />}
         {ASSETS.hdri ? (
-          // Production HDRI lighting + reflections.
-          <Environment files={ASSETS.hdri.day} environmentIntensity={0.85} />
+          // CC0 HDRI image-based lighting + reflections (not shown as background: the sky shader matches it).
+          <Environment files={ASSETS.hdri.day} environmentIntensity={0.7} />
         ) : (
           // Placeholder: local studio-style reflections built from Lightformers (no downloads).
           <Environment resolution={256} frames={1} environmentIntensity={0.7}>

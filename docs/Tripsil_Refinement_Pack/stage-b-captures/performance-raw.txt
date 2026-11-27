@@ -1,0 +1,32 @@
+base desk low #1         ready 1982 | hero 90.5 p95 14.2 | journey 66.3 p95 21 | calls None None | tris None None | MB 0.68 lastAsset 67 | texMB None
+new  desk low #1         ready 1007 | hero 56.9 p95 21.1 | journey 52.5 p95 21.4 | calls 70 247 | tris 246659 498031 | MB 5.43 lastAsset 1009 | texMB 68.1
+base desk medium #1      ready 2169 | hero 46.9 p95 27.8 | journey 39.8 p95 28.2 | calls None None | tris None None | MB 0.68 lastAsset 56 | texMB None
+new  desk medium #1      ready 1059 | hero 36.8 p95 34.7 | journey 48.1 p95 21.3 | calls 70 247 | tris 246659 498031 | MB 5.43 lastAsset 1059 | texMB 68.1
+base desk high #1        ready 2853 | hero 32.5 p95 76.5 | journey 34.1 p95 34.9 | calls None None | tris None None | MB 0.68 lastAsset 52 | texMB None
+new  desk high #1        ready 1039 | hero 20.2 p95 97.3 | journey 44.7 p95 28.1 | calls 70 248 | tris 246659 498043 | MB 5.43 lastAsset 1038 | texMB 68.1
+base mobile cpu4x #1     ready 4359 | hero 69.7 p95 20.9 | journey 42.2 p95 34.9 | calls None None | tris None None | MB 0.68 lastAsset 76 | texMB None
+new  mobile cpu4x #1     ready 2354 | hero 55.6 p95 27.8 | journey 38.9 p95 35.3 | calls 109 293 | tris 425481 717465 | MB 5.43 lastAsset 2329 | texMB 68.1
+base desk low #2         ready 1938 | hero 93.6 p95 14.1 | journey 66 p95 21 | calls None None | tris None None | MB 0.68 lastAsset 44 | texMB None
+new  desk low #2         ready 996 | hero 55.8 p95 21.1 | journey 52.5 p95 21.2 | calls 70 247 | tris 246659 498031 | MB 5.43 lastAsset 997 | texMB 68.1
+base desk medium #2      ready 2214 | hero 48.9 p95 27.7 | journey 40.5 p95 28.1 | calls None None | tris None None | MB 0.68 lastAsset 58 | texMB None
+new  desk medium #2      ready 1011 | hero 43.4 p95 28.1 | journey 52.7 p95 21.2 | calls 70 247 | tris 246659 498031 | MB 5.43 lastAsset 1008 | texMB 68.1
+base desk high #2        ready 2685 | hero 37.1 p95 69.2 | journey 38.4 p95 34.8 | calls None None | tris None None | MB 0.68 lastAsset 58 | texMB None
+new  desk high #2        ready 1094 | hero 19.3 p95 90 | journey 45.4 p95 28 | calls 70 247 | tris 246659 498031 | MB 5.43 lastAsset 1094 | texMB 68.1
+base mobile cpu4x #2     ready 4375 | hero 69.1 p95 20.9 | journey 42.6 p95 34.7 | calls None None | tris None None | MB 0.68 lastAsset 70 | texMB None
+new  mobile cpu4x #2     ready 2410 | hero 54.8 p95 27.8 | journey 38.9 p95 41.2 | calls 109 293 | tris 425481 717465 | MB 5.43 lastAsset 2384 | texMB 68.1
+base desk low #3         ready 1930 | hero 91.7 p95 14.2 | journey 66.5 p95 21 | calls None None | tris None None | MB 0.68 lastAsset 50 | texMB None
+new  desk low #3         ready 1097 | hero 55.8 p95 21.2 | journey 52.6 p95 21.4 | calls 70 247 | tris 246659 498031 | MB 5.43 lastAsset 1100 | texMB 68.1
+base desk medium #3      ready 2133 | hero 49 p95 27.6 | journey 40.6 p95 28 | calls None None | tris None None | MB 0.68 lastAsset 58 | texMB None
+new  desk medium #3      ready 1064 | hero 42.1 p95 28.2 | journey 52.7 p95 21.2 | calls 70 247 | tris 246659 498031 | MB 5.43 lastAsset 1066 | texMB 68.1
+base desk high #3        ready 2619 | hero 36.9 p95 69.5 | journey 36.5 p95 34.9 | calls None None | tris None None | MB 0.68 lastAsset 43 | texMB None
+new  desk high #3        ready 1040 | hero 20.5 p95 89.6 | journey 46.2 p95 28 | calls 70 248 | tris 246659 498043 | MB 5.43 lastAsset 1045 | texMB 68.1
+base mobile cpu4x #3     ready 4432 | hero 69.7 p95 20.9 | journey 43.3 p95 34.7 | calls None None | tris None None | MB 0.68 lastAsset 72 | texMB None
+new  mobile cpu4x #3     ready 2413 | hero 55.7 p95 27.8 | journey 39.1 p95 41.9 | calls 109 293 | tris 425481 717465 | MB 5.43 lastAsset 2386 | texMB 68.1
+new desk low #1          hero 56.7 p95 21.1 | journey 52.7 p95 21.2 | calls 70 247 | tris 246659 498031
+new desk medium #1       hero 43 p95 34.5 | journey 50.3 p95 21.3 | calls 70 247 | tris 246659 498031
+new desk high #1         hero 20.8 p95 90.6 | journey 46.9 p95 27.9 | calls 70 248 | tris 246659 498043
+new mobile cpu4x #1      hero 55 p95 27.7 | journey 38.8 p95 34.9 | calls 109 293 | tris 422361 714345
+new desk low #2          hero 56.3 p95 21.1 | journey 52.6 p95 21.3 | calls 70 247 | tris 246659 498031
+new desk medium #2       hero 44 p95 28.2 | journey 52.3 p95 21.2 | calls 70 247 | tris 246659 498031
+new desk high #2         hero 20.5 p95 90.3 | journey 46 p95 28 | calls 70 248 | tris 246659 498043
+new mobile cpu4x #2      hero 54.8 p95 27.8 | journey 39.8 p95 41.6 | calls 109 293 | tris 422361 714345
