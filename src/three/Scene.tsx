@@ -17,6 +17,7 @@ import CafeScenery from "./CafeScenery";
 import FeatureBoards from "./FeatureBoards";
 import Car, { vehicleSpec } from "./Car";
 import CameraRig from "./CameraRig";
+import FocusBlur from "./FocusBlur";
 import { QualityContext, initialQuality, lowerQuality, type Quality } from "./quality";
 import BenchmarkVegetation from "./BenchmarkVegetation";
 import { warmPrograms, yieldToBrowser } from "./warm";
@@ -277,6 +278,7 @@ export default function Scene() {
         <FeatureBoards />
         <Car />
         <CameraRig />
+        <FocusBlur />
         {DEBUG && <DebugStats />}
         {ASSETS.hdri ? (
           // CC0 HDRI image-based lighting + reflections (not shown as background: the sky shader matches it).

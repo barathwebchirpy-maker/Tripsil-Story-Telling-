@@ -8,6 +8,7 @@ import { useJourney, useReducedMotionSync } from "@/journey/useJourney";
 import Header from "./ui/Header";
 import IntroOverlay from "./ui/IntroOverlay";
 import ChatNotifications from "./ui/ChatNotifications";
+import FeatureShowcase from "./ui/FeatureShowcase";
 import JourneyControls from "./ui/JourneyControls";
 import EndCard from "./ui/EndCard";
 import HeroPreview from "./HeroPreview";
@@ -102,6 +103,7 @@ export default function Experience() {
           <Header />
           <ChatNotifications />
           <IntroOverlay />
+          <FeatureShowcase />
           <JourneyControls />
           <EndCard />
         </>

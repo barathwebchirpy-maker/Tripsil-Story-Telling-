@@ -23,6 +23,7 @@ One continuous journey, **not** a stack of landing-page sections. Refine the exi
 3. **The drive** — the car always cruises slowly; scrolling accelerates it, then it eases back to cruise. Chapter navigation and a progress bar allow jumps.
 4. **Changing places** — environments blend as the car moves (Phase 1: open highway → golden-hour roadside café).
 5. **Feature boards** — roadside boards (~45 m apart, alternating sides) rise as the car approaches; opening one brings the car to a soft stop and the camera swings to it; closing resumes the drive.
+   - **Cinematic showcase (M-C benchmark, `SHOWCASE_BOARDS` in `config.ts`, currently only `split`):** on open the camera frames the board on its own side of the viewport (portrait: upper half); the board's copy column leaves the display and the app screen centres (`.board-card[data-showcase]`), a sharp DOM bezel covers the 3D frame; `FocusBlur.tsx` softens/dims the WebGL canvas element only (CSS filter — no extra render pass; phones: dim only); `ui/FeatureShowcase.tsx` reveals label → headline → body → "Continue the journey" on the opposite side over a directional gradient (masked, hero motion language) and reverses on close (board click, close control, Esc, scroll). Other boards keep the classic presentation until the benchmark is approved (Stage M-D).
 6. **Feature order:** trip planning → group chat → travel expenses → expense splitting → photo sharing → settlements → everyday expense splitting after the trip.
 
 ### Feature source of truth (do not invent features)

@@ -153,6 +153,61 @@ body {
 .board-card[data-focused="true"] {
   box-shadow: inset 0 0 0 4px var(--color-blue);
 }
+/* M-C showcase copy: restrained directional gradient (readability), never a modal box. */
+.showcase-shade--left {
+  background: linear-gradient(90deg, rgba(8, 16, 30, 0.6) 0%, rgba(8, 16, 30, 0.36) 30%, rgba(8, 16, 30, 0) 56%);
+}
+.showcase-shade--right {
+  background: linear-gradient(270deg, rgba(8, 16, 30, 0.6) 0%, rgba(8, 16, 30, 0.36) 30%, rgba(8, 16, 30, 0) 56%);
+}
+@media (max-width: 639px) {
+  .showcase-shade--left,
+  .showcase-shade--right {
+    background: linear-gradient(0deg, rgba(8, 16, 30, 0.72) 0%, rgba(8, 16, 30, 0.42) 34%, rgba(8, 16, 30, 0) 58%);
+  }
+}
+.showcase-copy h2,
+.showcase-copy p {
+  text-shadow: 0 1px 18px rgba(4, 10, 22, 0.35);
+}
+
+/* M-C showcase board: copy leaves the display (it moves to the page overlay), app screen centres. */
+.board-shell {
+  position: relative;
+  isolation: isolate;
+}
+.board-bezel {
+  position: absolute;
+  inset: -15px;
+  z-index: -1;
+  border-radius: 24px;
+  background: #23272c;
+  box-shadow:
+    inset 0 0 0 4px #a9b0b8,
+    inset 0 0 0 5px #6d747c;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.board-shell[data-showcase="true"][data-focused="true"] .board-bezel {
+  opacity: 1;
+}
+.board-card .board-copy {
+  transition:
+    opacity 0.45s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.board-card[data-showcase="true"][data-focused="true"] {
+  box-shadow: inset 0 0 0 1px rgba(27, 51, 94, 0.06);
+}
+.board-card[data-showcase="true"][data-focused="true"] .board-copy {
+  opacity: 0;
+  transform: translateX(-40px);
+  pointer-events: none;
+}
+.board-card[data-showcase="true"][data-focused="true"] .board-preview {
+  transform: translateX(-331px);
+}
 .board-card .board-preview {
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
 }

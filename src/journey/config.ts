@@ -50,6 +50,12 @@ export const LANE_OFFSET = -1.9;
 export const BOARD_OFFSET = 10.2;
 /** Board is "on stage" between t - BOARD_LEAD and t + BOARD_TRAIL. */
 export const BOARD_LEAD = 0.085;
+/**
+ * M-C cinematic board showcase (benchmark): boards listed here open with the new presentation —
+ * board on its own side of the viewport, feature copy on the opposite side, soft background blur,
+ * masked text reveal. Roll out to every board only after the benchmark is approved (Stage M-D).
+ */
+export const SHOWCASE_BOARDS: ReadonlySet<string> = new Set(["split"]);
 export const BOARD_TRAIL = 0.028;
 
 export type EnvironmentId = "highway" | "cafe";

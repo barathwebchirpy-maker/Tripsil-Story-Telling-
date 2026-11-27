@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import { Group, MathUtils } from "three";
-import { BOARD_LEAD, BOARD_TRAIL, FEATURES, type Feature } from "@/journey/config";
+import { BOARD_LEAD, BOARD_TRAIL, FEATURES, SHOWCASE_BOARDS, type Feature } from "@/journey/config";
 import { createBoardFace } from "./boardFace";
 import { journey } from "@/journey/controller";
 import { useJourney } from "@/journey/useJourney";
@@ -158,13 +158,16 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
         </mesh>
         {mounted && (
           <Html transform distanceFactor={DISTANCE_FACTOR} position={[0, PANEL_Y, 0.002]} zIndexRange={[20, 0]}>
-            <div ref={face}>
+            <div ref={face} className="board-shell" data-showcase={SHOWCASE_BOARDS.has(feature.id)} data-focused={focused}>
+              {/* Sharp bezel drawn over the (softly blurred) 3D frame while the showcase is open. */}
+              <span aria-hidden className="board-bezel" />
               <BoardCard
                 feature={feature}
                 index={index}
                 total={FEATURES.length}
                 shown={shown}
                 focused={focused}
+                showcase={SHOWCASE_BOARDS.has(feature.id)}
                 onToggle={() => journey.focusBoard(feature.id)}
               />
             </div>
