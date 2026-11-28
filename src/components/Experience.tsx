@@ -8,10 +8,10 @@ import { useJourney, useReducedMotionSync } from "@/journey/useJourney";
 import Header from "./ui/Header";
 import IntroOverlay from "./ui/IntroOverlay";
 import ChatNotifications from "./ui/ChatNotifications";
-import JourneyPause from "./ui/JourneyPause";
 import FeatureStop from "./ui/FeatureStop";
 import JourneyEnding, { FOCUS_DOWNLOAD_EVENT } from "./ui/JourneyEnding";
 import JourneyVeil, { runVeil } from "./ui/JourneyVeil";
+import RenderNotice from "./ui/RenderNotice";
 import { initAnalytics } from "@/lib/analytics";
 import StandardHome from "./StandardHome";
 import { DOWNLOAD_EVENT } from "./ui/Header";
@@ -80,16 +80,18 @@ export default function Experience() {
     if (standard) return; // the standard homepage scrolls natively
     let touchY: number | null = null;
     const isUi = (t: EventTarget | null) => t instanceof Element && !!t.closest("[data-ui]");
+    // The open mobile menu owns input: scrolling / swiping / keys over it never drive the journey.
+    const menuOpen = () => document.documentElement.dataset.menu === "open";
 
     const chapterOpen = () => false; // no full-screen content: the journey always owns scroll input
     const onWheel = (e: WheelEvent) => {
-      if (chapterOpen()) return;
+      if (chapterOpen() || menuOpen()) return;
       if (isUi(e.target) && !journey.getSnapshot().started) return;
       e.preventDefault();
       journey.impulse(wheelPixels(e));
     };
     const onTouchStart = (e: TouchEvent) => {
-      touchY = isUi(e.target) || chapterOpen() ? null : e.touches[0].clientY;
+      touchY = isUi(e.target) || chapterOpen() || menuOpen() ? null : e.touches[0].clientY;
     };
     const onTouchMove = (e: TouchEvent) => {
       if (touchY === null) return;
@@ -99,7 +101,7 @@ export default function Experience() {
     };
     const onTouchEnd = () => (touchY = null);
     const onKey = (e: KeyboardEvent) => {
-      if (!journey.getSnapshot().started || chapterOpen()) return;
+      if (!journey.getSnapshot().started || chapterOpen() || menuOpen()) return;
       const interactive = (e.target as Element).closest?.("button, a, input, [role='slider']");
       if (e.code === "Space" && !interactive) {
         e.preventDefault();
@@ -145,8 +147,8 @@ export default function Experience() {
           <IntroOverlay key={`intro-${epoch}`} />
           <FeatureStop key={`stop-${epoch}`} />
           <JourneyEnding key={`end-${epoch}`} />
-          <JourneyPause />
           <JourneyVeil />
+          <RenderNotice />
         </>
       )}
 
@@ -155,6 +157,7 @@ export default function Experience() {
       </p>
       {/* Text alternative for the journey's feature boards. */}
       <section className="sr-only" aria-label="Tripsil features on this journey">
+        <p>Scroll, swipe, or use the arrow keys to continue. Press Space to pause or resume motion.</p>
         <ul>
           {FEATURES.map((f) => (
             <li key={f.id}>

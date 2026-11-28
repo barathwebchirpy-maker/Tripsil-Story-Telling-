@@ -9,7 +9,7 @@ import { Eyebrow, H2, Icon, Lead, Section, StoreButtons } from "./ui";
 
 export function HowItWorks() {
   const steps = [
-    { n: "01", t: "Create", b: "Start a trip — solo or with others — or an expense group, an album or a chat. No trip needed for everyday use." },
+    { n: "01", t: "Create", b: "Start a trip — solo or with others — or create an expense group, shared album or conversation for everyday life." },
     { n: "02", t: "Invite", b: "Invite your travel companions, friends or roommates to join." },
     { n: "03", t: "Collaborate", b: "Plan the itinerary, split costs, share photos and talk it through — together, in one app." },
   ];
@@ -36,7 +36,7 @@ export function WhoItsFor() {
     { t: "Families", b: "Holidays planned together, costs kept clear." },
     { t: "Group travellers", b: "Single or multi-destination trips with everyone in the loop." },
     { t: "Events & celebrations", b: "Birthdays, bachelorettes and get-togethers." },
-    { t: "Roommates & everyday groups", b: "Rent, groceries and shared bills — no trip required." },
+    { t: "Roommates & everyday groups", b: "Rent, groceries and shared household bills, kept clear together." },
     { t: "Solo travelers & couples", b: "Your own itinerary, organized day by day." },
   ];
   return (

@@ -144,25 +144,25 @@ export default function JourneyEnding() {
             "radial-gradient(70% 55% at 50% 36%, rgba(5,14,32,0.62) 0%, rgba(5,14,32,0.28) 55%, rgba(5,14,32,0) 100%), linear-gradient(180deg, rgba(5,14,32,0.35) 0%, rgba(5,14,32,0) 30%, rgba(5,14,32,0) 72%, rgba(5,14,32,0.45) 100%)",
         }}
       />
-      <div className="relative flex h-full flex-col items-center justify-between overflow-y-auto px-5 pb-5 pt-[88px] text-center sm:px-8 sm:pt-[104px] lg:pt-[112px]">
+      <div className="relative flex h-full flex-col items-center justify-between overflow-y-auto px-5 pb-5 pt-[88px] text-center sm:px-8 sm:pt-[104px] lg:pt-[112px] [@media(max-height:700px)]:pt-[76px] [@media(max-height:520px)]:pt-[64px]">
         <div className="flex w-full max-w-[1200px] flex-col items-center">
           <p className="end-item text-[12px] font-bold uppercase tracking-[0.28em] text-[#8CCBFF] opacity-0 sm:text-[14px]">Beyond the Trip</p>
-          <h2 className="end-item mt-4 text-balance text-[clamp(36px,5.2vw,78px)] font-bold leading-[1.03] tracking-[-0.035em] text-white opacity-0 [text-shadow:0_2px_16px_rgba(4,10,22,0.3)] sm:mt-5">
+          <h2 className="end-item mt-4 [@media(max-height:700px)]:mt-2 text-balance text-[clamp(36px,5.2vw,78px)] [@media(max-height:700px)]:text-[clamp(28px,4.6vw,48px)] [@media(max-height:520px)]:text-[clamp(22px,5.5vh,32px)] font-bold leading-[1.03] tracking-[-0.035em] text-white opacity-0 [text-shadow:0_2px_16px_rgba(4,10,22,0.3)] sm:mt-5">
             Better plans. Shared moments.
             <br className="hidden sm:block" /> <span className="text-[#8CCBFF]">Together.</span>
           </h2>
-          <p className="end-item mx-auto mt-4 max-w-[36ch] text-balance text-[16px] font-medium leading-relaxed text-[#E4EDF7] opacity-0 [text-shadow:0_1px_14px_rgba(4,10,22,0.5)] sm:mt-6 sm:text-[20px]">
+          <p className="end-item mx-auto mt-4 max-w-[36ch] text-balance text-[16px] font-medium leading-relaxed text-[#E4EDF7] opacity-0 [text-shadow:0_1px_14px_rgba(4,10,22,0.5)] sm:mt-6 sm:text-[20px] [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:text-[15px] [@media(max-height:520px)]:text-[13.5px]">
             Everything you need for your next trip and every day after.
           </p>
 
-          <div className="end-item mt-7 flex w-full flex-col items-center gap-3 opacity-0 sm:mt-9 sm:w-auto sm:flex-row sm:gap-4">
+          <div className="end-item mt-7 flex w-full flex-col items-center gap-3 opacity-0 sm:mt-9 sm:w-auto sm:flex-row sm:gap-4 [@media(max-height:700px)]:mt-4 [@media(max-height:700px)]:gap-2.5 [@media(max-height:520px)]:mt-3 [@media(max-height:520px)]:w-auto [@media(max-height:520px)]:flex-row">
             <a
               ref={primary}
               href={storeHref ?? "#download-stores"}
               target={storeHref ? "_blank" : undefined}
               rel={storeHref ? "noopener noreferrer" : undefined}
               onClick={onDownload}
-              className="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-blue px-9 text-[16px] font-semibold text-white shadow-[0_14px_34px_-12px_rgba(2,115,252,0.85)] transition-[background-color,transform] duration-300 hover:bg-[#0062dc] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 active:scale-[0.98] sm:w-auto"
+              className="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-blue [@media(max-height:700px)]:h-12 [@media(max-height:520px)]:w-auto px-9 text-[16px] font-semibold text-white shadow-[0_14px_34px_-12px_rgba(2,115,252,0.85)] transition-[background-color,transform] duration-300 hover:bg-[#0062dc] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 active:scale-[0.98] sm:w-auto"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" />
@@ -172,7 +172,7 @@ export default function JourneyEnding() {
             <button
               type="button"
               onClick={onReplay}
-              className="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full border border-white/45 bg-white/[0.08] px-8 text-[16px] font-semibold text-white transition-colors duration-300 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 sm:w-auto"
+              className="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full border [@media(max-height:700px)]:h-12 [@media(max-height:520px)]:w-auto border-white/45 bg-white/[0.08] px-8 text-[16px] font-semibold text-white transition-colors duration-300 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 sm:w-auto"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" />
@@ -181,23 +181,23 @@ export default function JourneyEnding() {
             </button>
           </div>
 
-          <div id="download-stores" ref={stores} className="end-item mt-6 flex flex-col items-center opacity-0 sm:mt-7">
-            <p className="text-[13px] font-medium text-white/75">Free on iPhone and Android</p>
-            <StoreButtons light compact placement="journey_ending" className="mt-3 justify-center" />
+          <div id="download-stores" ref={stores} className="end-item mt-6 flex flex-col items-center opacity-0 sm:mt-7 [@media(max-height:700px)]:mt-3">
+            <p className="text-[13px] font-medium text-white/75 [@media(max-height:600px)]:hidden">Free on iPhone and Android</p>
+            <StoreButtons light compact placement="journey_ending" className="mt-3 justify-center [@media(max-height:600px)]:mt-0" />
           </div>
         </div>
 
-        <nav aria-label="More from Tripsil" className="end-item mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12.5px] font-medium text-white/75 opacity-0 [text-shadow:0_1px_10px_rgba(4,10,22,0.6)]">
-          <a href="/?view=standard" className="py-1.5 hover:text-white hover:underline">
+        <nav aria-label="More from Tripsil" className="end-item mt-8 [@media(max-height:700px)]:mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-0 sm:gap-x-5 [@media(max-height:520px)]:absolute [@media(max-height:520px)]:bottom-4 [@media(max-height:520px)]:right-4 [@media(max-height:520px)]:mt-0 [@media(max-height:520px)]:flex-col [@media(max-height:520px)]:items-end text-[12.5px] font-medium text-white/75 opacity-0 [text-shadow:0_1px_10px_rgba(4,10,22,0.6)]">
+          <a href="/?view=standard" className="py-1.5 hover:text-white hover:underline [@media(max-height:520px)]:py-0.5">
             Standard homepage
           </a>
-          <a href={V1.privacy} target="_blank" rel="noopener noreferrer" className="py-1.5 hover:text-white hover:underline">
+          <a href={V1.privacy} target="_blank" rel="noopener noreferrer" className="py-1.5 hover:text-white hover:underline [@media(max-height:520px)]:py-0.5">
             Privacy
           </a>
-          <a href={V1.terms} target="_blank" rel="noopener noreferrer" className="py-1.5 hover:text-white hover:underline">
+          <a href={V1.terms} target="_blank" rel="noopener noreferrer" className="py-1.5 hover:text-white hover:underline [@media(max-height:520px)]:py-0.5">
             Terms
           </a>
-          <a href="/credits" className="py-1.5 hover:text-white hover:underline">
+          <a href="/credits" className="py-1.5 hover:text-white hover:underline [@media(max-height:520px)]:py-0.5">
             Asset credits
           </a>
         </nav>

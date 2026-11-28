@@ -36,16 +36,43 @@ body {
 
 /* Feature stop: restrained directional gradient behind the side typography — never a modal box. */
 .feature-shade--left {
-  background: linear-gradient(90deg, rgba(10, 16, 28, 0.58) 0%, rgba(10, 16, 28, 0.34) 32%, rgba(10, 16, 28, 0) 58%);
+  background: linear-gradient(90deg, rgba(6, 18, 38, var(--shade-strong, 0.6)) 0%, rgba(6, 18, 38, var(--shade-mid, 0.36)) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%);
 }
 .feature-shade--right {
-  background: linear-gradient(270deg, rgba(10, 16, 28, 0.58) 0%, rgba(10, 16, 28, 0.34) 32%, rgba(10, 16, 28, 0) 58%);
+  background: linear-gradient(270deg, rgba(6, 18, 38, var(--shade-strong, 0.6)) 0%, rgba(6, 18, 38, var(--shade-mid, 0.36)) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%);
 }
-@media (max-width: 639px) {
-  .feature-shade--left,
-  .feature-shade--right {
-    background: linear-gradient(0deg, rgba(10, 16, 28, 0.7) 0%, rgba(10, 16, 28, 0.4) 34%, rgba(10, 16, 28, 0) 56%);
-  }
+/* Portrait feature stop: a continuous scene treatment keyed to the shared copy position. */
+.feature-shade--bottom {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 18, 38, 0) 0,
+    rgba(6, 18, 38, 0) calc(var(--copy-top, 320px) - 48px),
+    rgba(6, 18, 38, 0.1) calc(var(--copy-top, 320px) - 20px),
+    rgba(6, 18, 38, var(--shade-mid, 0.36)) calc(var(--copy-top, 320px) + var(--shade-mid-stop, 52px)),
+    rgba(6, 18, 38, var(--shade-bottom, 0.68)) calc(var(--copy-top, 320px) + var(--shade-bottom-stop, 210px)),
+    rgba(6, 18, 38, var(--shade-bottom, 0.68)) 100%
+  );
+}
+/* Phone portrait balance: distribute only the genuinely free space around the existing semantic copy
+   wrapper. The top share is capped at 92px for tall phones and collapses naturally on short screens or
+   longer copy; the base board-to-copy boundary remains owned by the shared viewport geometry. */
+.feature-copy-layout--balanced::before,
+.feature-copy-layout--balanced::after {
+  content: "";
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex-basis: 0;
+}
+.feature-copy-layout--balanced::before {
+  flex-grow: 3;
+  max-height: 92px;
+}
+.feature-copy-layout--balanced::after {
+  flex-grow: 7;
+}
+.feature-copy-layout--balanced > .feature-copy {
+  flex: 0 0 auto;
 }
 .feature-copy h2,
 .feature-copy p {

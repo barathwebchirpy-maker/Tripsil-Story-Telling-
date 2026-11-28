@@ -1,0 +1,192 @@
+{
+ "profile": "mobile",
+ "browser": "chrome",
+ "url": "http://127.0.0.1:3100/?debug",
+ "when": "2026-11-27T23:58:03.671Z",
+ "lab": {
+  "fcp": 960,
+  "lcp": {
+   "t": 7288,
+   "size": 13502,
+   "el": "A.pointer-events-auto.mt-4"
+  },
+  "lcpCandidates": [
+   {
+    "t": 2376,
+    "size": 9403,
+    "el": "H1.hero-reveal.text-[clamp(32px,10.2vw,44px)]"
+   },
+   {
+    "t": 7288,
+    "size": 13502,
+    "el": "A.pointer-events-auto.mt-4"
+   }
+  ],
+  "cls": 0,
+  "shifts": [],
+  "tbtLoad": 7610,
+  "longTasks": 61,
+  "longest": 1910,
+  "heroTextVisibleMs": 116,
+  "heroReadyMs": 14023,
+  "domContentLoaded": 447,
+  "load": 1577
+ },
+ "transfer": {
+  "totalKB": 5415,
+  "requests": 50,
+  "byType": {
+   "Document": {
+    "count": 1,
+    "kb": 8
+   },
+   "Font": {
+    "count": 1,
+    "kb": 27
+   },
+   "Image": {
+    "count": 20,
+    "kb": 2730
+   },
+   "Stylesheet": {
+    "count": 1,
+    "kb": 10
+   },
+   "Script": {
+    "count": 12,
+    "kb": 667
+   },
+   "3d-model": {
+    "count": 1,
+    "kb": 1594
+   },
+   "3d-texture": {
+    "count": 1,
+    "kb": 379
+   },
+   "Other": {
+    "count": 1,
+    "kb": 1
+   },
+   "Fetch": {
+    "count": 12,
+    "kb": 0
+   }
+  },
+  "top": [
+   {
+    "url": "/assets/car/benchmark-concept-lite.glb",
+    "kb": 1594,
+    "type": "Other",
+    "ms": 2714
+   },
+   {
+    "url": "/assets/env/terrain/grass_ground_normal.webp",
+    "kb": 501,
+    "type": "Image",
+    "ms": 2417
+   },
+   {
+    "url": "/assets/env/hdri/spaichingen_hill_1k_nosun-512-rle.hdr",
+    "kb": 379,
+    "type": "Other",
+    "ms": 1272
+   },
+   {
+    "url": "/_next/static/chunks/3twch5n5ovyof.js",
+    "kb": 373,
+    "type": "Script",
+    "ms": 768
+   },
+   {
+    "url": "/assets/env/road/asphalt_04_normal.webp",
+    "kb": 315,
+    "type": "Image",
+    "ms": 1613
+   },
+   {
+    "url": "/assets/env/road/tarred_gravel_normal.webp",
+    "kb": 290,
+    "type": "Image",
+    "ms": 1529
+   },
+   {
+    "url": "/assets/env/road/asphalt_04_color_1k.webp",
+    "kb": 275,
+    "type": "Image",
+    "ms": 1458
+   },
+   {
+    "url": "/assets/env/vegetation/grass_clump_b.webp",
+    "kb": 203,
+    "type": "Image",
+    "ms": 1284
+   },
+   {
+    "url": "/assets/env/vegetation/grass_clump.webp",
+    "kb": 195,
+    "type": "Image",
+    "ms": 1191
+   },
+   {
+    "url": "/assets/env/terrain/grass_ground_color.webp",
+    "kb": 187,
+    "type": "Image",
+    "ms": 1312
+   },
+   {
+    "url": "/_next/static/chunks/1pkhymjbcd462.js",
+    "kb": 130,
+    "type": "Script",
+    "ms": 1310
+   },
+   {
+    "url": "/assets/env/road/tarred_gravel_color.webp",
+    "kb": 123,
+    "type": "Image",
+    "ms": 741
+   },
+   {
+    "url": "/assets/env/vegetation/bark_brown_02_normal.webp",
+    "kb": 112,
+    "type": "Image",
+    "ms": 1140
+   },
+   {
+    "url": "/hero/preview-portrait.webp",
+    "kb": 104,
+    "type": "Image",
+    "ms": 538
+   }
+  ],
+  "models": [
+   {
+    "url": "/assets/car/benchmark-concept-lite.glb",
+    "kb": 1594,
+    "ms": 2714
+   }
+  ]
+ },
+ "frames": {
+  "idleHero": {
+   "n": 128,
+   "median": 28,
+   "p95": 83.6,
+   "over50": 22,
+   "fps": 25.5
+  },
+  "exploreAndDrive": {
+   "n": 211,
+   "median": 41.5,
+   "p95": 69.5,
+   "over50": 33,
+   "fps": 23.4
+  }
+ },
+ "memory": {
+  "jsHeapMB": 52.7,
+  "nodes": 1010,
+  "listeners": 530
+ },
+ "exceptions": []
+}

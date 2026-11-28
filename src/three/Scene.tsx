@@ -21,6 +21,8 @@ import FocusBlur from "./FocusBlur";
 import { QualityContext, initialQuality, lowerQuality, type Quality } from "./quality";
 import BenchmarkVegetation from "./BenchmarkVegetation";
 import { warmPrograms, yieldToBrowser } from "./warm";
+import { MOBILE } from "./device";
+import RenderGuard from "./RenderGuard";
 
 /**
  * Diagnostics (/?debug only): per-frame renderer totals across all passes, exposed as window.__perf.
@@ -279,10 +281,11 @@ export default function Scene() {
         <Car />
         <CameraRig />
         <FocusBlur />
+        <RenderGuard />
         {DEBUG && <DebugStats />}
         {ASSETS.hdri ? (
           // CC0 HDRI image-based lighting + reflections (not shown as background: the sky shader matches it).
-          <Environment files={ASSETS.hdri.day} environmentIntensity={0.8} />
+          <Environment files={MOBILE && ASSETS.hdri.dayLite ? ASSETS.hdri.dayLite : ASSETS.hdri.day} environmentIntensity={0.8} />
         ) : (
           // Placeholder: local studio-style reflections built from Lightformers (no downloads).
           <Environment resolution={256} frames={1} environmentIntensity={0.7}>

@@ -1,0 +1,421 @@
+[
+ {
+  "w": 320,
+  "h": 568,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [
+     "chat note overlaps headline",
+     "chat note overlaps headline",
+     "chat note overlaps subline"
+    ],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.2752754821777344
+   },
+   "board04": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.2748016052246094
+   },
+   "ending": {
+    "issues": [
+     "clipped: Download on theApp Store [83,547,237,603]",
+     "clipped: Get it onGoogle Play [78,613,242,669]",
+     "clipped: Standard homepage [39,703,162,733]",
+     "clipped: Privacy [182,703,226,733]",
+     "clipped: Terms [246,703,281,733]",
+     "clipped: Asset credits [121,741,199,772]"
+    ],
+    "boardScale": 0.2748016052246094
+   }
+  }
+ },
+ {
+  "w": 360,
+  "h": 780,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.309530029296875
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.3091802368164063
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.3091802368164063
+   }
+  }
+ },
+ {
+  "w": 375,
+  "h": 667,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [
+     "chat note overlaps subline"
+    ],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.32258627319335936
+   },
+   "board04": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.3220233459472656
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.3220233459472656
+   }
+  }
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.3353249816894531
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.33495761108398436
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.33495761108398436
+   }
+  }
+ },
+ {
+  "w": 414,
+  "h": 896,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.3559603271484375
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.3555544128417969
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.3555544128417969
+   }
+  }
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.3697161865234375
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.3693300476074219
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.3693300476074219
+   }
+  }
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.661608642578125
+   },
+   "board04": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.6599703979492187
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.6599703979492187
+   }
+  }
+ },
+ {
+  "w": 820,
+  "h": 1180,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.70605712890625
+   },
+   "board04": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.70467138671875
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.70467138671875
+   }
+  }
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "mobile": false,
+  "steps": {
+   "hero": {
+    "issues": [
+     "chat note overlaps subline"
+    ],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.5143751220703126
+   },
+   "board04": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.5140397338867188
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.5140397338867188
+   }
+  }
+ },
+ {
+  "w": 1280,
+  "h": 800,
+  "mobile": false,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.6430061645507813
+   },
+   "board04": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.642435791015625
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.642435791015625
+   }
+  }
+ },
+ {
+  "w": 1366,
+  "h": 768,
+  "mobile": false,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.6861478881835937
+   },
+   "board04": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.685488037109375
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.685488037109375
+   }
+  }
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "mobile": false,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.7233819580078125
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.7228582763671875
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.7228582763671875
+   }
+  }
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "mobile": false,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.9644248046875
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.963665771484375
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.963665771484375
+   }
+  }
+ },
+ {
+  "w": 844,
+  "h": 390,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [
+     "chat note overlaps subline",
+     "chat note overlaps subline"
+    ],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.4237182922363281
+   },
+   "board04": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.42295013427734374
+   },
+   "ending": {
+    "issues": [
+     "clipped: Download Tripsil [180,360,408,416]",
+     "clipped: Replay the Journey [424,360,664,416]",
+     "clipped: Download on theApp Store [246,476,411,532]",
+     "clipped: Get it onGoogle Play [423,476,598,532]",
+     "clipped: Standard homepage [252,564,375,595]",
+     "clipped: Privacy [395,564,439,595]",
+     "clipped: Terms [459,564,494,595]",
+     "clipped: Asset credits [514,564,592,595]"
+    ],
+    "boardScale": 0.42295013427734374
+   }
+  }
+ },
+ {
+  "w": 932,
+  "h": 430,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [
+     "chat note overlaps subline"
+    ],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.46789410400390624
+   },
+   "board04": {
+    "issues": [
+     "feature copy overlaps board"
+    ],
+    "boardScale": 0.4670414428710937
+   },
+   "ending": {
+    "issues": [
+     "clipped: Download on theApp Store [290,485,455,541]",
+     "clipped: Get it onGoogle Play [467,485,642,541]",
+     "clipped: Standard homepage [296,573,419,604]",
+     "clipped: Privacy [439,573,483,604]",
+     "clipped: Terms [503,573,538,604]",
+     "clipped: Asset credits [558,573,636,604]"
+    ],
+    "boardScale": 0.4670414428710937
+   }
+  }
+ }
+]

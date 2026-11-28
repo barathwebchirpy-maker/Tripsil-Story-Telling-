@@ -119,7 +119,7 @@ export const FEATURES: Feature[] = [
   { id: "split", t: 0.3, side: "right", eyebrow: "Split Expenses", title: "Split bills, not friendships.", body: "Track shared expenses, see who owes what and keep balances clear — on trips or in everyday life.", widget: "split", stop: true },
   { id: "photos", t: 0.545, side: "left", eyebrow: "Photo Sharing", title: "Your memories deserve more than a group chat.", body: "Bring everyone's photos into shared albums and choose exactly who gets to see them.", widget: "photos", stop: true },
   { id: "chat", t: 0.62, side: "right", eyebrow: "Direct & Group Chat", title: "Stay connected, wherever life takes you.", body: "Keep conversations close to the plans, expenses and memories they belong to.", widget: "chat", stop: true },
-  { id: "everyday", t: 0.72, side: "left", eyebrow: "Beyond the Trip", title: "Not just for trips. For life together.", body: "Split everyday bills, create shared albums and stay connected with your people — no trip required.", widget: "everyday", stop: true },
+  { id: "everyday", t: 0.72, side: "left", eyebrow: "EVERYDAY EXPENSES", title: "Make everyday expenses simpler.", body: "From coffee and dinner bills to rent and groceries, manage shared expenses effortlessly with Tripsil.", widget: "everyday", stop: true },
 ];
 
 export interface EnvironmentPalette {

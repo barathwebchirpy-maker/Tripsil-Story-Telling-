@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useJourney } from "@/journey/useJourney";
 import { Avatar, FRIENDS, type FriendId } from "../people";
+import { heroCarRect } from "@/journey/heroLayout";
 
 /**
  * Floating chat notifications around the hero car.
@@ -72,21 +73,74 @@ function useIsMobile() {
   return mobile;
 }
 
+/** Approximate rendered height of one mobile note plus breathing room (px). */
+const NOTE_SLOT = 52;
+
+/**
+ * Stage 8 — portrait / small screens: notes go only into measured free bands (between the subline and
+ * the car's top, and between the car's bottom and the CTA), never over the logo, headline, car or CTA.
+ * Returns the available slot tops (px); an empty list hides the notes on screens with no free space.
+ */
+function useFreeSlots(enabled: boolean) {
+  const [slots, setSlots] = useState<number[] | null>(null);
+  useEffect(() => {
+    if (!enabled) {
+      setSlots(null);
+      return;
+    }
+    const measure = () => {
+      const text = document.querySelector(".hero-text")?.getBoundingClientRect();
+      const cta = document.querySelector("[data-hero-cta]")?.getBoundingClientRect();
+      if (!text || !cta || !heroCarRect.valid) return;
+      const bands: [number, number][] = [
+        [text.bottom + 10, heroCarRect.t - 4],
+        [heroCarRect.b + 6, cta.top - 12],
+      ];
+      const next: number[] = [];
+      for (const [a, b] of bands) for (let y = a; y + NOTE_SLOT - 6 <= b; y += NOTE_SLOT) next.push(Math.round(y));
+      setSlots((prev) => (prev && prev.length === next.length && prev.every((v, i) => Math.abs(v - next[i]) < 3) ? prev : next));
+    };
+    measure();
+    const timer = window.setInterval(measure, 700);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("resize", measure);
+    };
+  }, [enabled]);
+  return slots;
+}
+
+function usePortraitOrSmall() {
+  const [v, setV] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1099px), (max-height: 599px), (max-aspect-ratio: 9/10)");
+    const update = () => setV(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return v;
+}
+
 export default function ChatNotifications() {
   const started = useJourney((s) => s.started);
   const heroIntroDone = useJourney((s) => s.heroIntroDone);
   const reduced = useJourney((s) => s.reducedMotion);
   const mobile = useIsMobile();
   const { count, clearing } = useSequence(heroIntroDone && !started, reduced);
+  const dynamic = usePortraitOrSmall();
+  const slots = useFreeSlots(dynamic && !started);
   // Older notifications fade as newer replies arrive.
-  const maxVisible = mobile ? 2 : 3;
+  const maxVisible = dynamic ? Math.min(2, slots?.length ?? 0) : mobile ? 2 : 3;
 
   return (
     <div aria-hidden className={`chat-layer pointer-events-none fixed inset-0 z-20 ${started ? "chat-layer-out" : ""}`}>
       {NOTES.map((n, i) => {
         const appeared = i < count;
         const stale = count - i > maxVisible;
-        const visible = appeared && !stale && !clearing;
+        const visible = appeared && !stale && !clearing && maxVisible > 0;
+        const slotTop = dynamic && slots && slots.length ? slots[i % slots.length] : null;
         const mine = n.side === "right";
         return (
           <div
@@ -95,7 +149,7 @@ export default function ChatNotifications() {
             data-state={visible ? "in" : appeared ? "out" : "pending"}
             className="chat-note absolute"
             style={{
-              top: `${mobile ? n.topMobile : n.top}%`,
+              top: slotTop !== null ? `${slotTop}px` : `${mobile ? n.topMobile : n.top}%`,
               [n.side]: "var(--chat-inset)",
             }}
           >

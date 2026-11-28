@@ -2,8 +2,7 @@
 
 import { useEffect } from "react";
 import Header, { DOWNLOAD_EVENT } from "./ui/Header";
-import TripPlanner from "./home/chapters/TripPlanner";
-import { BeyondTheTrip, ChatChapter, MeetTripsil, PhotoSharing, SplitExpenses } from "./home/chapters/Pillars";
+import FeatureSections from "./home/FeatureSections";
 import Finale from "./home/Finale";
 import { StoreButtons } from "./home/ui";
 
@@ -47,24 +46,8 @@ export default function StandardHome({ reason }: { reason: "chosen" | "no-webgl"
         </div>
       </section>
       <main>
-        <div id="meet">
-          <MeetTripsil />
-        </div>
-        <div id="planner">
-          <TripPlanner />
-        </div>
-        <div id="split">
-          <SplitExpenses />
-        </div>
-        <div id="photos">
-          <PhotoSharing />
-        </div>
-        <div id="chat">
-          <ChatChapter />
-        </div>
-        <div id="everyday">
-          <BeyondTheTrip />
-        </div>
+        {/* Stage 8: the seven approved feature boards (same copy and product modules as the journey). */}
+        <FeatureSections />
         <Finale />
       </main>
     </div>

@@ -6,6 +6,8 @@ import { MathUtils, PerspectiveCamera, Vector3 } from "three";
 import { FEATURES, LANE_OFFSET } from "@/journey/config";
 import { CARD_W, PANEL_Y } from "./FeatureBoards";
 import { journey } from "@/journey/controller";
+import { PORTRAIT_BOARD, portraitBoardCenterY } from "@/journey/viewport";
+import { heroCarRect } from "@/journey/heroLayout";
 import { BOARD_PLACEMENTS, UP, journeyU, sampleFrame } from "./path";
 import { CAPTURE_HERO, HERO_ORBIT_START } from "@/journey/capture";
 
@@ -32,6 +34,7 @@ function dampVec(current: Vector3, target: Vector3, lambda: number, dt: number) 
 export default function CameraRig() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const size = useThree((s) => s.size);
+  const hb = useMemo(() => ({ p: new Vector3(), frame: 0 }), []);
   const portrait = size.width / size.height < 0.9;
 
   useEffect(() => {
@@ -79,9 +82,12 @@ export default function CameraRig() {
     if (heroT0.current === null && s.ready && !CAPTURE_HERO) heroT0.current = t;
     const orbitT = heroT0.current === null ? 0 : t - heroT0.current;
     const angle = reduced ? HERO_ORBIT_START : HERO_ORBIT_START + orbitT * 0.09;
-    const radius = portrait ? 10.5 : 7.8;
-    v.intro.set(Math.sin(angle) * radius, portrait ? 2.6 : 1.7, Math.cos(angle) * radius).add(v.car);
-    v.introLook.copy(v.car).addScaledVector(UP, 0.75);
+    // Stage 8: short landscape screens (phones turned sideways) get a slightly wider hero orbit with the
+    // car lower in frame, so the headline and subline sit above it instead of on it.
+    const shortScreen = !portrait && size.height < 520;
+    const radius = portrait ? 10.5 : shortScreen ? 11.5 : 7.8;
+    v.intro.set(Math.sin(angle) * radius, portrait ? 2.6 : shortScreen ? 2.4 : 1.7, Math.cos(angle) * radius).add(v.car);
+    v.introLook.copy(v.car).addScaledVector(UP, shortScreen ? 2.9 : 0.75);
 
     // Journey: straight rear chase camera on the car's forward axis — no lateral offset,
     // no sway, no orbit. Slightly elevated; looks down the road so the car sits lower-centre.
@@ -107,7 +113,8 @@ export default function CameraRig() {
       // the upper part, copy below. Same board, same scene — only the framing changes.
       const fovT = Math.tan(MathUtils.degToRad(camera.fov / 2));
       const aspect = size.width / size.height;
-      const dist = portrait ? CARD_W / (0.86 * 2 * fovT * aspect) : CARD_W / (0.5 * 2 * fovT * aspect);
+      const coverage = portrait ? PORTRAIT_BOARD.coverage : 0.5;
+      const dist = CARD_W / (coverage * 2 * fovT * aspect);
       const visW = 2 * dist * fovT * aspect;
       const visH = 2 * dist * fovT;
       v.right.crossVectors(focused.normal, UP).negate().normalize(); // screen-right when facing the board
@@ -115,11 +122,21 @@ export default function CameraRig() {
       v.focus.copy(focused.position).addScaledVector(focused.normal, dist).addScaledVector(UP, PANEL_Y - 0.3);
       v.focusLook.copy(focused.position).addScaledVector(UP, portrait ? PANEL_Y : PANEL_Y - visH * 0.06);
       if (portrait) {
-        v.focus.addScaledVector(UP, -visH * 0.13);
-        v.focusLook.addScaledVector(UP, -visH * 0.13);
+        // Pin the board just below the header with the shared height-aware geometry, so the
+        // copy can flow directly underneath on every phone / tablet height (FeatureStop uses the same).
+        const yc = portraitBoardCenterY(size.width, size.height);
+        const lift = ((size.height / 2 - yc) / size.height) * visH;
+        v.focus.addScaledVector(UP, -lift);
+        v.focusLook.addScaledVector(UP, -lift);
       } else {
         v.focus.addScaledVector(v.right, -sideSign * visW * 0.2);
         v.focusLook.addScaledVector(v.right, -sideSign * visW * 0.2);
+        if (shortScreen) {
+          // Centre the board in the space below the header (64 px) rather than on the full height.
+          const drop = (32 / size.height) * visH;
+          v.focus.addScaledVector(UP, drop);
+          v.focusLook.addScaledVector(UP, drop);
+        }
       }
       v.desired.lerp(v.focus, fb);
       v.desiredLook.lerp(v.focusLook, fb);
@@ -180,6 +197,21 @@ export default function CameraRig() {
     camera.position.copy(v.car).add(v.offset);
     v.look.copy(v.car).add(v.lookOffset);
     camera.lookAt(v.look);
+
+    // Hero (Stage 8): project the car's box to screen space ~6× a second for the chat-note layout.
+    if (!s.started && (hb.frame++ % 10 === 0)) {
+      camera.updateMatrixWorld();
+      let l = Infinity, tp = Infinity, r = -Infinity, b = -Infinity;
+      for (const f of [-2.4, 2.4]) for (const sd of [-1.05, 1.05]) for (const u of [0, 1.4]) {
+        hb.p.copy(v.car).addScaledVector(v.tan, f).addScaledVector(v.side, sd).addScaledVector(UP, u).project(camera);
+        const x = (hb.p.x * 0.5 + 0.5) * size.width;
+        const y = (-hb.p.y * 0.5 + 0.5) * size.height;
+        l = Math.min(l, x); r = Math.max(r, x); tp = Math.min(tp, y); b = Math.max(b, y);
+      }
+      heroCarRect.l = l; heroCarRect.r = r; heroCarRect.t = tp; heroCarRect.b = b;
+      heroCarRect.valid = true;
+      heroCarRect.version++;
+    }
   });
 
   return null;

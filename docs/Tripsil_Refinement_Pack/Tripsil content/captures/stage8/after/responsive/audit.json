@@ -1,0 +1,25 @@
+[
+ {
+  "w": 844,
+  "h": 390,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.423296630859375
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.42324749755859375
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.42324749755859375
+   }
+  }
+ }
+]

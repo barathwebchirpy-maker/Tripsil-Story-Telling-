@@ -4,8 +4,10 @@ import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-  style: ["normal", "italic"],
+  // Stage 8: only the weights the site uses (400–800); no italic file (used only by the text-logo
+  // fallback, which never renders while the official logo asset is configured).
+  weight: ["400", "500", "600", "700", "800"],
+  style: ["normal"],
   variable: "--font-jakarta",
   display: "swap",
 });
@@ -31,7 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" as="image" href="/hero/preview-portrait.webp" media="(orientation: portrait)" fetchPriority="high" />
         <link rel="preload" as="fetch" href="/assets/car/benchmark-concept.glb" crossOrigin="anonymous" media="(pointer: fine)" />
         <link rel="preload" as="fetch" href="/assets/car/benchmark-concept-lite.glb" crossOrigin="anonymous" media="(pointer: coarse)" />
-        <link rel="preload" as="fetch" href="/assets/env/hdri/spaichingen_hill_1k_nosun.hdr" crossOrigin="anonymous" />
+        <link rel="preload" as="fetch" href="/assets/env/hdri/spaichingen_hill_1k_nosun-rle.hdr" crossOrigin="anonymous" media="(pointer: fine)" />
+        <link rel="preload" as="fetch" href="/assets/env/hdri/spaichingen_hill_1k_nosun-512-rle.hdr" crossOrigin="anonymous" media="(pointer: coarse)" />
       </head>
       <body>{children}</body>
     </html>

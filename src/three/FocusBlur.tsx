@@ -14,15 +14,17 @@ import { MOBILE } from "./device";
  * product screen (drei <Html> card + its bezel), the feature copy, navigation and close control.
  * Why not a depth-of-field pass: mounting one at open time recompiles the composer shaders (a visible
  * stall), and keeping it always on costs a full-resolution multi-pass every frame. The compositor blur
- * costs nothing while closed and needs no shader. Phones: dimming only (no blur), per the brief.
+ * costs nothing while closed and needs no shader. Mobile uses a lighter blur with stronger dimming,
+ * keeping the location recognizable without competing with the sharp product board and copy.
  */
 /** Diagnostics: /?debug&noblur disables the canvas filter (A/B performance checks). */
 const NOBLUR = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("noblur");
-const BLUR_PX = MOBILE || NOBLUR ? 0 : 2.4;
-const DIM = NOBLUR ? 0 : MOBILE ? 0.16 : 0.1;
-
 export default function FocusBlur() {
   const canvas = useThree((s) => s.gl.domElement);
+  const size = useThree((s) => s.size);
+  const mobileFraming = MOBILE || size.width / size.height < 0.9;
+  const blurPx = NOBLUR ? 0 : mobileFraming ? 1.6 : 2.4;
+  const dim = NOBLUR ? 0 : mobileFraming ? 0.22 : 0.1;
   const st = useRef({ amount: 0, written: -1 }).current;
   useFrame((_, delta) => {
     const s = journey.getSnapshot();
@@ -35,7 +37,10 @@ export default function FocusBlur() {
     const q = Math.round(st.amount * 100) / 100;
     if (q === st.written) return;
     st.written = q;
-    canvas.style.filter = q === 0 ? "" : `blur(${(BLUR_PX * q).toFixed(2)}px) brightness(${(1 - DIM * q).toFixed(3)})`;
+    canvas.style.filter =
+      q === 0
+        ? ""
+        : `blur(${(blurPx * q).toFixed(2)}px) brightness(${(1 - dim * q).toFixed(3)})${mobileFraming ? ` saturate(${(1 - 0.08 * q).toFixed(3)})` : ""}`;
   });
   return null;
 }

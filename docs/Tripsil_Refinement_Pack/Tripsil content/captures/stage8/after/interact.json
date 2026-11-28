@@ -1,0 +1,207 @@
+[
+ {
+  "name": "ready",
+  "ok": true
+ },
+ {
+  "name": "menu opens, focus moves into it, Home active",
+  "ok": true,
+  "detail": {
+   "open": true,
+   "expanded": "true",
+   "focusIn": true,
+   "vis": "visible",
+   "home": "Home"
+  }
+ },
+ {
+  "name": "Escape closes menu and returns focus to the toggle",
+  "ok": true,
+  "detail": {
+   "open": false,
+   "focus": "mobile-menu",
+   "vis": "hidden"
+  }
+ },
+ {
+  "name": "8 px touch drag does not start a drive to the next board",
+  "ok": true,
+  "detail": {
+   "started": true,
+   "f": null,
+   "ph": "idle",
+   "finale": false,
+   "p": 0.01938,
+   "mode": "READY_FOR_FIRST_SCROLL"
+  }
+ },
+ {
+  "name": "isolated 3 px wheel nudges do not start a drive",
+  "ok": true,
+  "detail": {
+   "started": true,
+   "f": null,
+   "ph": "idle",
+   "finale": false,
+   "p": 0.03826,
+   "mode": "DECELERATE_AND_STOP"
+  }
+ },
+ {
+  "name": "scrolling over the open menu does not drive the journey",
+  "ok": true,
+  "detail": {
+   "started": true,
+   "f": "meet",
+   "ph": "reveal",
+   "finale": false,
+   "p": 0.04497,
+   "mode": "REVEAL_SIDE_TEXT"
+  }
+ },
+ {
+  "name": "tap outside closes the menu without pressing what is underneath",
+  "ok": true,
+  "detail": {
+   "fTap": "meet",
+   "after": {
+    "started": true,
+    "f": "meet",
+    "ph": "pixel",
+    "finale": false,
+    "p": 0.045,
+    "mode": "PIXEL_ACTIVATION"
+   }
+  }
+ },
+ {
+  "name": "Board 01 presented",
+  "ok": true,
+  "detail": {
+   "started": true,
+   "f": "meet",
+   "ph": "hold",
+   "finale": false,
+   "p": 0.045,
+   "mode": "HOLD_COMPLETED_FRAME"
+  }
+ },
+ {
+  "name": "Board 01 portrait layout clean",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "Escape closes the menu only (board stays open)",
+  "ok": true,
+  "detail": {
+   "started": true,
+   "f": "meet",
+   "ph": "hold",
+   "finale": false,
+   "p": 0.045,
+   "mode": "HOLD_COMPLETED_FRAME"
+  }
+ },
+ {
+  "name": "rotate to landscape at Board 01: layout clean",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "rotate back to portrait at Board 01: layout clean",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "swipe → Board 02",
+  "ok": true
+ },
+ {
+  "name": "reverse swipe → Board 01",
+  "ok": true,
+  "detail": {
+   "started": true,
+   "f": "meet",
+   "ph": "hold",
+   "finale": false,
+   "p": 0.045,
+   "mode": "HOLD_COMPLETED_FRAME"
+  }
+ },
+ {
+  "name": "swipe at Board 07 → ending",
+  "ok": true
+ },
+ {
+  "name": "ending after rotation to landscape: layout clean",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "replay 1 (844x390) restores the hero",
+  "ok": true,
+  "detail": {
+   "h1": 1,
+   "cta": 1,
+   "p": 0
+  }
+ },
+ {
+  "name": "replay 2 (844x390) restores the hero",
+  "ok": true,
+  "detail": {
+   "h1": 1,
+   "cta": 1,
+   "p": 0
+  }
+ },
+ {
+  "name": "replay 3 (390x844) restores the hero",
+  "ok": true,
+  "detail": {
+   "h1": 1,
+   "cta": 1,
+   "p": 0
+  }
+ },
+ {
+  "name": "no listener / node / heap growth across replays (after GC)",
+  "ok": true,
+  "detail": {
+   "base": {
+    "heapMB": 20.9,
+    "nodes": 347,
+    "window": 21,
+    "document": 145
+   },
+   "mems": [
+    {
+     "heapMB": 21.1,
+     "nodes": 991,
+     "window": 22,
+     "document": 145
+    },
+    {
+     "heapMB": 21.3,
+     "nodes": 991,
+     "window": 22,
+     "document": 145
+    },
+    {
+     "heapMB": 21.2,
+     "nodes": 992,
+     "window": 22,
+     "document": 145
+    }
+   ]
+  }
+ },
+ {
+  "name": "no runtime errors",
+  "ok": true,
+  "detail": [
+   "warning THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ }
+]

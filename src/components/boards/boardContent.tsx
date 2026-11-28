@@ -611,7 +611,7 @@ function PhotosComposition() {
         <div className="mt-2.5 grid grid-cols-2 gap-3">
           {[
             { t: "Coast Road Trip", s: "Trip album · 4 people", p: [1, 3, 8] },
-            { t: "Nila's Birthday", s: "Standalone album · no trip", p: [6, 2, 7] },
+            { t: "Nila's Birthday", s: "Birthday album · 4 friends", p: [6, 2, 7] },
           ].map((a) => (
             <Card key={a.t} className="flex items-center gap-3 p-2.5">
               <span className="grid h-[72px] w-[100px] shrink-0 grid-cols-2 grid-rows-2 gap-[3px] overflow-hidden rounded-[10px]">
@@ -750,7 +750,7 @@ function EverydayComposition() {
       <Module style={box(656, 30, 296, 236)} className="p-4">
         <Head title="Nila's Birthday" />
         <p className="mt-0.5 text-[10.5px] font-medium" style={{ color: APP.muted }}>
-          Shared album · no trip
+          Birthday memories · shared album
         </p>
         <div className="mt-2.5 grid grid-cols-3 gap-1.5">
           {[6, 7, 2, 1, 8, 4].map((n) => (
@@ -768,7 +768,7 @@ function EverydayComposition() {
         </div>
       </Module>
 
-      <p className="absolute left-[656px] top-[494px] text-[34px] font-bold leading-none tracking-[-0.02em] text-white">No trip required.</p>
+      <p className="absolute left-[656px] top-[494px] text-[34px] font-bold leading-none tracking-[-0.02em] text-white">Everyday expenses, made easy.</p>
     </div>
   );
 }
@@ -925,9 +925,9 @@ export function PreviewTile({ widget }: { widget: WidgetKind }) {
             ))}
           </div>
           <p className="mt-auto text-[26px] font-bold leading-[1.1] tracking-[-0.02em]">
-            No trip
+            Everyday expenses,
             <br />
-            <span style={{ color: APP.blue }}>required.</span>
+            <span style={{ color: APP.blue }}>made easy.</span>
           </p>
         </div>
       );
@@ -952,4 +952,265 @@ function BigBubble({ from, text }: { from?: Friend; text: string }) {
       </div>
     </div>
   );
+}
+
+/* ======================= Compact compositions (Stage 8: phones, tablets, short landscape) ======================= */
+
+/**
+ * On portrait, tablet and short-landscape viewports the full 1000 × 600 composition would render the
+ * app text at 4–7 px. Instead each board shows one or two complete product modules (the same
+ * recreated Tripsil UI), scaled by `k` so text lands near its true size on screen. Module order =
+ * priority: the first is always shown, the second when the board is wide enough (tablets).
+ * Every module is a complete card that fits its 340 × 210 box — nothing is cropped.
+ */
+export const COMPACT_MODULE = { w: 340, h: 210, gap: 18 } as const;
+
+function CM({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <Module style={{ width: COMPACT_MODULE.w, height: COMPACT_MODULE.h }} className={`cm-item shrink-0 p-3.5 ${className}`}>
+      {children}
+    </Module>
+  );
+}
+
+function OwedCard() {
+  return (
+    <Card className="mt-2 flex items-center gap-3 px-3 py-2" style={{ background: APP.mint }}>
+      <Art k="wallet" className="w-[44px]" />
+      <span className="leading-tight">
+        <span className="block text-[9.5px] font-medium" style={{ color: APP.muted }}>
+          Overall Balance
+        </span>
+        <span className="block text-[11.5px] font-bold">You are owed</span>
+        <span className="block text-[17px] font-bold" style={{ color: APP.green }}>
+          $90.00
+        </span>
+      </span>
+    </Card>
+  );
+}
+
+function PersonRow({ n, right, check }: { n: Friend; right?: string; check?: boolean }) {
+  return (
+    <Card className="flex items-center gap-2.5 px-2.5 py-1">
+      <Avatar name={n} size={20} ring={false} />
+      <span className="flex-1 text-[11px] font-bold">{n}</span>
+      {right && <span className="text-[11px] font-bold">{right}</span>}
+      {check && (
+        <span className="grid h-[16px] w-[16px] place-items-center rounded-full" style={{ background: APP.blue }}>
+          <Icon n="check" size={10} color="#fff" sw={3} />
+        </span>
+      )}
+    </Card>
+  );
+}
+
+const ITEM_TYPES: [string, string, string][] = [
+  ["plane", "Flight", APP.blue],
+  ["bed", "Hotel", "#7B5CF0"],
+  ["car", "Transport", APP.green],
+  ["flag", "Activity", "#E8833A"],
+  ["users", "Meeting", "#D24B8C"],
+  ["note", "Custom", APP.navy],
+];
+
+const CAPABILITIES: [string, string, string][] = [
+  ["trips", "Trips", APP.blue],
+  ["money", "Expenses", APP.green],
+  ["photos", "Photos", "#7B5CF0"],
+  ["chat", "Chat", "#E8833A"],
+];
+
+function CompactModules({ widget }: { widget: WidgetKind }): ReactNode[] {
+  switch (widget) {
+    case "meet":
+      return [
+        <CM key="a">
+          <div className="relative flex">
+            <div className="relative z-10 w-[170px] pt-1">
+              <p className="text-[21px] font-bold leading-[1.08] tracking-[-0.02em]">
+                Your Trips
+                <br />
+                <span style={{ color: APP.blue }}>Live Here</span>
+              </p>
+              <p className="mt-1.5 text-[10px] font-medium leading-snug" style={{ color: APP.muted }}>
+                Plan together. Split expenses. Share photos. Keep the memories.
+              </p>
+            </div>
+            <Art k="suitcase" className="absolute -right-1 -top-2 w-[118px]" />
+          </div>
+          <div className="mt-3 grid grid-cols-4 gap-1.5">
+            {CAPABILITIES.map(([ic, t, c]) => (
+              <Card key={t} className="flex flex-col items-center gap-1 py-2">
+                <Icon n={ic} size={17} color={c} sw={2.1} />
+                <span className="text-[9.5px] font-bold">{t}</span>
+              </Card>
+            ))}
+          </div>
+        </CM>,
+        <CM key="b">
+          <Head title="Balances" right={<Icon n="money" size={16} color={APP.blue} sw={2.1} />} />
+          <OwedCard />
+          <div className="mt-1.5 space-y-1.5">
+            <BalanceRow name="Priya" owes="you" amount="$30.00" />
+          </div>
+        </CM>,
+      ];
+    case "planner":
+      return [
+        <CM key="a">
+          <Head title="Coast Road Trip" right={<AvatarStack names={["You", "Priya", "Kavin", "Nila"]} size={20} />} />
+          <div className="mt-2 flex items-center gap-1 text-[9.5px] font-bold">
+            {["Lisbon", "Porto", "Seville"].map((c, i) => (
+              <span key={c} className="flex items-center gap-1">
+                {i > 0 && <span style={{ color: APP.muted }}>→</span>}
+                <span className="flex items-center gap-1 rounded-full bg-white px-2 py-0.5">
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: APP.red }} />
+                  {c}
+                </span>
+              </span>
+            ))}
+          </div>
+          <div className="mt-2.5 space-y-1.5">
+            <ItinItem time="09:40" icon="plane" tint={APP.blue} title="Day 1 · Flight to Lisbon" sub="Arrives 11:55 · Terminal 1" />
+            <ItinItem time="14:00" icon="bed" tint="#7B5CF0" title="Hotel check-in" sub="Old Town guesthouse · 2 nights" />
+          </div>
+        </CM>,
+        <CM key="b">
+          <Head title="Add to itinerary" />
+          <div className="mt-2.5 grid grid-cols-3 gap-2">
+            {ITEM_TYPES.map(([ic, t, c]) => (
+              <Card key={t} className="flex flex-col items-center gap-1 py-2">
+                <span className="grid h-8 w-8 place-items-center rounded-[9px]" style={{ background: c + "1f", color: c }}>
+                  <Icon n={ic} size={16} sw={2} />
+                </span>
+                <span className="text-[10px] font-bold">{t}</span>
+              </Card>
+            ))}
+          </div>
+        </CM>,
+      ];
+    case "organize":
+      return [
+        <CM key="a">
+          <Head title="Tasks" right={<span className="text-[10px] font-bold" style={{ color: APP.muted }}>Coast Road Trip</span>} />
+          <div className="mt-2.5 space-y-1.5">
+            <Task t="Book the guesthouse" who="You" done />
+            <Task t="Print the train tickets" who="Kavin" />
+            <Task t="Share the packing list" who="Priya" />
+          </div>
+        </CM>,
+        <CM key="b">
+          <span className="flex w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[9.5px] font-bold text-white" style={{ background: APP.navy }}>
+            <Icon n="offline" size={11} color="#fff" sw={2.2} /> Offline · saved itinerary
+          </span>
+          <div className="mt-2 space-y-1.5">
+            <DateChip>Day 1 · Fri, Jun 12</DateChip>
+            <ItinItem time="09:40" icon="plane" tint={APP.blue} title="Flight to Lisbon" sub="Arrives 11:55" />
+            <ItinItem time="14:00" icon="bed" tint="#7B5CF0" title="Hotel check-in" sub="Old Town guesthouse" />
+          </div>
+        </CM>,
+      ];
+    case "split":
+      return [
+        <CM key="a">
+          <Head title="Expenses" right={<Icon n="money" size={16} color={APP.blue} sw={2.1} />} />
+          <OwedCard />
+          <div className="mt-1.5 space-y-1.5">
+            <BalanceRow name="Priya" owes="you" amount="$30.00" />
+          </div>
+        </CM>,
+        <CM key="b">
+          <Head title="Dinner · $120.00" />
+          <p className="text-[10px] font-medium" style={{ color: APP.muted }}>
+            Paid by Arun · split equally
+          </p>
+          <div className="mt-2 space-y-1">
+            {(["Arun", "Priya", "Kavin", "Nila"] as Friend[]).map((n) => (
+              <PersonRow key={n} n={n} right="$30.00" />
+            ))}
+          </div>
+        </CM>,
+      ];
+    case "photos":
+      return [
+        <CM key="a">
+          <Head title="Coast Road Trip" right={<Icon n="grid" size={15} color={APP.navy} sw={2} />} />
+          <p className="text-[10px] font-medium" style={{ color: APP.muted }}>
+            {MEMBERS}
+          </p>
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
+            {[1, 3, 8, 2, 6, 7].map((n) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={n} src={PHOTO(n)} alt="" loading="lazy" decoding="async" width={100} height={64} className="h-[64px] w-full rounded-[9px] object-cover" />
+            ))}
+          </div>
+        </CM>,
+        <CM key="b">
+          <Head title="Share album" />
+          <p className="text-[10px] font-medium" style={{ color: APP.muted }}>
+            Choose who can see it
+          </p>
+          <div className="mt-2 space-y-1">
+            {(["Priya", "Kavin", "Nila"] as Friend[]).map((n) => (
+              <PersonRow key={n} n={n} check />
+            ))}
+          </div>
+          <span className="mt-2 flex items-center justify-center rounded-[10px] py-1.5 text-[11px] font-bold text-white" style={{ background: APP.blue }}>
+            Share with 3 people
+          </span>
+        </CM>,
+      ];
+    case "chat":
+      return [
+        <CM key="a">
+          <Head title="Coast Road Trip" right={<Icon n="chat" size={15} color={APP.blue} sw={2.1} />} />
+          <div className="mt-2 space-y-1.5">
+            <Bubble text="What's the plan for tomorrow?" time="06:12 PM" />
+            <Bubble from="Priya" text="I've updated our itinerary." time="06:14 PM" />
+          </div>
+        </CM>,
+        <CM key="b">
+          <Head title="Chat" right={<span className="text-[10px] font-bold" style={{ color: APP.muted }}>All · Trips · Groups</span>} />
+          <div className="mt-2.5 space-y-1.5">
+            <ThumbRow img={PHOTO(3)} title="Coast Road Trip" right="06:41 PM" sub="Nila: All the photos are in our album!" />
+            <ThumbRow img={PHOTO(6)} title="Flat 4B" right="06/05" sub="Kavin: Added this month's rent." />
+          </div>
+        </CM>,
+      ];
+    case "everyday":
+      return [
+        <CM key="a">
+          <Head title="Flat 4B" right={<span className="text-[10px] font-bold" style={{ color: APP.muted }}>Household</span>} />
+          <div className="mt-2 space-y-1.5">
+            <ExpenseRow icon="home2" tint={APP.blue} title="Rent · July" paidBy="Paid by Priya" split="Split with 4 people" amount="$1,200.00" />
+            <ExpenseRow icon="coffee" tint="#B0703A" title="Coffee" paidBy="Paid by Nila" split="Split with 2 people" amount="$9.00" />
+          </div>
+        </CM>,
+        <CM key="b">
+          <Head title="Groups" />
+          <div className="mt-2 space-y-1.5">
+            <GroupRow icon="coffee" tint="#B0703A" title="Coffee Club" sub="Weekday coffees" status="Owes you $12.00" color={APP.green} />
+            <GroupRow icon="cake" tint="#D24B8C" title="Nila's Birthday" sub="Shared album · gift and dinner" status="Owes you $18.00" color={APP.green} />
+          </div>
+        </CM>,
+      ];
+  }
+}
+
+/** Compact board content: `count` modules side by side, scaled by `k`, centred on the 1000 × 600 board. */
+export function CompactComposition({ widget, k, count }: { widget: WidgetKind; k: number; count: number }) {
+  const mods = CompactModules({ widget }).slice(0, Math.max(1, count));
+  return (
+    <div className="absolute inset-0 grid place-items-center">
+      <div className="flex" style={{ gap: COMPACT_MODULE.gap, transform: `scale(${k})`, transformOrigin: "50% 50%" }}>
+        {mods}
+      </div>
+    </div>
+  );
+}
+
+/** Standalone responsive product visual (standard / native-scroll view): both modules, wrapping. */
+export function FeatureVisual({ widget }: { widget: WidgetKind }) {
+  return <div className="flex flex-wrap justify-center gap-4">{CompactModules({ widget })}</div>;
 }

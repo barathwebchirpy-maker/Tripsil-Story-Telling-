@@ -1,0 +1,67 @@
+{
+ "w": 820,
+ "h": 1180,
+ "boards": {
+  "meet": {
+   "ok": true,
+   "issues": []
+  },
+  "planner": {
+   "ok": true,
+   "issues": []
+  },
+  "organize": {
+   "ok": true,
+   "issues": []
+  },
+  "split": {
+   "ok": true,
+   "issues": []
+  },
+  "photos": {
+   "ok": true,
+   "issues": []
+  },
+  "chat": {
+   "ok": true,
+   "issues": []
+  },
+  "everyday": {
+   "ok": true,
+   "issues": []
+  }
+ },
+ "standard": {
+  "overflow": false,
+  "sections": [
+   "meet",
+   "planner",
+   "organize",
+   "split",
+   "photos",
+   "chat",
+   "everyday",
+   "how-it-works",
+   "who-its-for",
+   "faq",
+   "download"
+  ],
+  "h2": [
+   "Everything you do together, in one app.",
+   "Every destination. One itinerary.",
+   "Less to remember. More to experience.",
+   "Split bills, not friendships.",
+   "Your memories deserve more than a group chat.",
+   "Stay connected, wherever life takes you.",
+   "Not just for trips. For life together."
+  ],
+  "moduleOverflow": 0,
+  "imgsNoAlt": 0,
+  "storeLinks": [
+   "https://apps.apple.com/us/app/tripsil/id6760128801",
+   "https://play.google.com/store/apps/details?id=com.ballphin.tripsil",
+   "https://apps.apple.com/us/app/tripsil/id6760128801",
+   "https://play.google.com/store/apps/details?id=com.ballphin.tripsil"
+  ]
+ }
+}

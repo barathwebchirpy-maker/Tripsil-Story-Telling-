@@ -74,7 +74,7 @@ export const ASSETS: {
   logo: { src: string; alt: string; aspect: number } | null;
   car: CarAsset | null;
   /** Equirectangular HDR environment for image-based lighting and reflections. */
-  hdri: { day: string; /** Sun direction measured in the source HDRI (reference; the scene sun is art-directed in config.ts). */ sunDirection: [number, number, number] } | null;
+  hdri: { day: string; /** Phones: half-resolution derivative (tools/optimize-hdri.mjs). */ dayLite?: string; /** Sun direction measured in the source HDRI (reference; the scene sun is art-directed in config.ts). */ sunDirection: [number, number, number] } | null;
   asphalt: PbrSet | null;
   shoulder: PbrSet | null;
   terrain: PbrSet | null;
@@ -106,7 +106,9 @@ export const ASSETS: {
   // Sun direction = luminance-weighted centroid of the sun disc. (Previous midday HDRI: rural_asphalt_road_1k.hdr.)
   // The image-based fill uses a copy with the sun disc clamped to 6× median sky luminance: the shadow-casting
   // directional light supplies the sun, so shadows are not washed out by unshadowed sunlight from the IBL.
-  hdri: { day: "/assets/env/hdri/spaichingen_hill_1k_nosun.hdr", sunDirection: [0.788, 0.222, 0.574] },
+  // Stage 8: lossless run-length re-encode of the original (identical pixels, 2.0 → 1.5 MB); phones use
+  // the half-resolution derivative (0.38 MB). Originals kept; see tools/optimize-hdri.mjs.
+  hdri: { day: "/assets/env/hdri/spaichingen_hill_1k_nosun-rle.hdr", dayLite: "/assets/env/hdri/spaichingen_hill_1k_nosun-512-rle.hdr", sunDirection: [0.788, 0.222, 0.574] },
   // CC0, Poly Haven "Asphalt 04" (4.04 m tile).
   asphalt: {
     color: "/assets/env/road/asphalt_04_color.webp",

@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef } from "react";
 import gsap from "gsap";
 import type { Feature } from "@/journey/config";
 import { journey } from "@/journey/controller";
-import { Composition, PREVIEW_SRC } from "./boardContent";
+import { CompactComposition, Composition, PREVIEW_SRC } from "./boardContent";
+import { useViewportMode } from "@/journey/viewport";
 
 /** Pixel size of the card; FeatureBoards converts this to world units. */
 export const BOARD_PX = { width: 1000, height: 600 };
@@ -62,7 +63,10 @@ export default function BoardCard({ feature, shown, presenting, reduced, onActiv
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     return Array.from({ length: COLS * ROWS }, () => CELL_TONES[Math.floor(rnd() * CELL_TONES.length)]);
   }, []);
-  const animated = feature.widget === "meet";
+  // Stage 8: phones / tablets / short landscape show complete product modules at a readable scale.
+  const vp = useViewportMode();
+  const compact = vp.compact;
+  const animated = feature.widget === "meet" && !compact;
 
   useEffect(() => {
     const cellEls = grid.current ? Array.from(grid.current.children) : [];
@@ -71,6 +75,8 @@ export default function BoardCard({ feature, shown, presenting, reduced, onActiv
     tl.current?.kill();
 
     const settleComplete = () => {
+      const cms = q(".cm-item");
+      if (cms.length) gsap.set(cms, { opacity: 1, y: 0 });
       if (!animated) return; // only Board 01 has motion elements to settle
       gsap.set(q(".meet-card"), { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1 });
       gsap.set(q(".meet-home"), { opacity: 1, y: 0, scale: 1 });
@@ -118,6 +124,13 @@ export default function BoardCard({ feature, shown, presenting, reduced, onActiv
           .to(q(".meet-home"), { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power3.out" }, C + 2.2)
           .to(q(".meet-caption"), { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, C + 2.9)
           .call(() => journey.setFeaturePhase("hold"), [], C + 3.5);
+      } else if (compact) {
+        // Compact: the modules rise in one after another (same easing language), then hold.
+        const mods = q(".cm-item");
+        gsap.set(mods, { opacity: 0, y: 22 });
+        t.call(() => journey.setFeaturePhase("demo"), [], C - 0.25)
+          .to(mods, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.16 }, C - 0.25)
+          .call(() => journey.setFeaturePhase("hold"), [], C + 0.7);
       } else {
         t.call(() => journey.setFeaturePhase("hold"), [], C);
       }
@@ -133,7 +146,7 @@ export default function BoardCard({ feature, shown, presenting, reduced, onActiv
       .to(cellEls, { opacity: 0, duration: 0.1 }, 0)
       .to(blue.current, { opacity: 0, duration: reduced ? 0 : 0.4, ease: "power1.inOut" }, reduced ? 0 : 0.15);
     tl.current = t;
-  }, [presenting, reduced, animated]);
+  }, [presenting, reduced, animated, compact]);
 
   useEffect(() => () => void tl.current?.kill(), []);
 
@@ -165,7 +178,7 @@ export default function BoardCard({ feature, shown, presenting, reduced, onActiv
         />
       </div>
       <div ref={content} className="absolute inset-0 opacity-0">
-        <Composition widget={feature.widget} />
+        {compact ? <CompactComposition widget={feature.widget} k={vp.k} count={vp.modules} /> : <Composition widget={feature.widget} />}
       </div>
       <div
         ref={grid}

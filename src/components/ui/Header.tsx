@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import gsap from "gsap";
 import Logo from "../Logo";
 import { journey } from "@/journey/controller";
 import { useJourney } from "@/journey/useJourney";
 import { LOGO_REVEAL_EVENT } from "./IntroOverlay";
-import { NAV } from "../home/content";
+import { HEADER_NAV } from "../home/content";
+import { runVeil } from "./JourneyVeil";
 
 /** Header height (px): the portal content area starts below it. Keep in sync with `h-16 lg:h-[72px]`. */
 export const HEADER_H = { base: 64, lg: 72 } as const;
@@ -15,26 +15,28 @@ export const HEADER_H = { base: 64, lg: 72 } as const;
 /** Opens the homepage's own download section (finale portal in the cinematic view, anchor in the standard view). */
 export const DOWNLOAD_EVENT = "tripsil:download";
 
-function NavLinks({ onNavigate, vertical = false }: { onNavigate?: () => void; vertical?: boolean }) {
-  // Route-based active state: the whole cinematic journey and every expanded chapter are the Home page.
-  const pathname = usePathname();
+function NavLinks({ onNavigate, standard, vertical = false }: { onNavigate?: () => void; standard: boolean; vertical?: boolean }) {
+  const feature = useJourney((s) => s.feature);
   return (
     <ul className={vertical ? "flex flex-col gap-1" : "flex items-center gap-1"}>
-      {NAV.map((n) => {
-        const active = !n.external && pathname === n.href;
+      {HEADER_NAV.map((n) => {
+        const active = !standard && !!feature && (n.related as readonly string[]).includes(feature);
         return (
           <li key={n.label}>
             <a
-              href={n.href}
-              aria-current={active ? "page" : undefined}
-              onClick={onNavigate}
-              {...(n.external ? { target: "_blank", rel: "noopener noreferrer", title: `${n.label} — opens the current tripsil.com page in a new tab` } : {})}
+              href={`#${n.target}`}
+              aria-current={active ? "location" : undefined}
+              onClick={(event) => {
+                onNavigate?.();
+                if (standard) return;
+                event.preventDefault();
+                journey.navigateToFeature(n.target);
+              }}
               className={`nav-link relative inline-flex items-center rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue/25 ${
                 vertical ? "w-full px-4 py-3 text-[17px]" : "px-3.5 py-2 text-[14.5px]"
               } ${active ? "text-blue" : "text-navy/75 hover:text-navy"}`}
             >
               {n.label}
-              {n.external && <span className="sr-only"> (opens tripsil.com in a new tab)</span>}
               {active && !vertical && <span aria-hidden className="absolute inset-x-3.5 -bottom-0.5 h-[2px] rounded-full bg-blue" />}
             </a>
           </li>
@@ -45,8 +47,8 @@ function NavLinks({ onNavigate, vertical = false }: { onNavigate?: () => void; v
 }
 
 /**
- * Website header (H02): official logo left · navigation centred · Download right. Present in every
- * homepage state (hero, journey, chapters, finale). Home stays active throughout (aria-current).
+ * Website header: official logo left · Plan / Split / Connect centred · Download right. Present in
+ * every homepage state. Cinematic links target stable feature ids; standard-view links use anchors.
  *
  * Hero: the single logo element is FLIP-transformed into the centred hero slot above the headline
  * (no duplicate logo) and revealed on the hero timeline's logo beat. Explore the Trip: the same element
@@ -59,6 +61,8 @@ export default function Header({ standard = false }: { standard?: boolean }) {
   const flip = useRef<HTMLSpanElement>(null);
   const reveal = useRef<HTMLSpanElement>(null);
   const [menu, setMenu] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
 
   // Place the logo at the hero slot (and keep it there on resize while the hero is showing).
   useLayoutEffect(() => {
@@ -109,12 +113,57 @@ export default function Header({ standard = false }: { standard?: boolean }) {
     };
   }, [started, reduced, standard]);
 
-  // Mobile menu: Esc closes it.
+  // Mobile menu (Stage 8): focus moves into the panel on open and back to the toggle on close; Esc and a
+  // tap outside close it; while open it owns input (html[data-menu=open] — the journey ignores wheel,
+  // touch and keys), without locking page scroll.
   useEffect(() => {
-    if (!menu) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const root = document.documentElement;
+    if (!menu) {
+      delete root.dataset.menu;
+      return;
+    }
+    root.dataset.menu = "open";
+    // Move focus into the panel; retried briefly because a touch tap's compatibility mouse events can
+    // focus the toggle after this effect runs.
+    const first = panel.current?.querySelector<HTMLElement>("a, button");
+    let tries = 0;
+    const focusFirst = () => {
+      first?.focus({ preventScroll: true });
+      if (document.activeElement !== first && ++tries < 12) raf = requestAnimationFrame(focusFirst);
+    };
+    let raf = requestAnimationFrame(focusFirst);
+    const close = (refocus: boolean) => {
+      setMenu(false);
+      if (refocus) toggle.current?.focus({ preventScroll: true });
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopImmediatePropagation();
+        close(true);
+      }
+    };
+    // A tap outside closes the menu and is consumed, so it never advances the journey by accident.
+    const swallow = (ev: Event) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    };
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (panel.current?.contains(t) || toggle.current?.contains(t)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.addEventListener("click", swallow, { capture: true, once: true });
+      window.setTimeout(() => window.removeEventListener("click", swallow, true), 600);
+      close(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("pointerdown", onDown, true);
+    return () => {
+      cancelAnimationFrame(raf);
+      delete root.dataset.menu;
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("pointerdown", onDown, true);
+    };
   }, [menu]);
 
   const download = () => {
@@ -122,10 +171,18 @@ export default function Header({ standard = false }: { standard?: boolean }) {
     window.dispatchEvent(new Event(DOWNLOAD_EVENT));
   };
 
+  const returnHome = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (standard) return;
+    event.preventDefault();
+    setMenu(false);
+    if (!journey.getSnapshot().started) return;
+    void runVeil(() => journey.replay());
+  };
+
   return (
     <header data-ui className="site-header fixed inset-x-0 top-0 z-40">
       <div className="relative mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between px-5 lg:h-[72px] lg:px-10">
-        <a href="/" aria-label="Tripsil — Home" className="relative z-10 inline-flex shrink-0">
+        <a href="/" onClick={returnHome} aria-label="Tripsil — return to the hero" className="relative z-10 inline-flex shrink-0">
           {/* The one official logo (FLIP-moved into the hero slot while the hero is showing). */}
           <span ref={flip} className="inline-flex will-change-transform">
             <span
@@ -138,7 +195,7 @@ export default function Header({ standard = false }: { standard?: boolean }) {
         </a>
 
         <nav aria-label="Main" className="absolute inset-x-0 hidden justify-center lg:flex">
-          <NavLinks />
+          <NavLinks standard={standard} />
         </nav>
 
         <div className="relative z-10 flex items-center gap-2">
@@ -150,6 +207,7 @@ export default function Header({ standard = false }: { standard?: boolean }) {
             Download Tripsil App
           </button>
           <button
+            ref={toggle}
             type="button"
             aria-expanded={menu}
             aria-controls="mobile-menu"
@@ -164,20 +222,27 @@ export default function Header({ standard = false }: { standard?: boolean }) {
         </div>
       </div>
 
-      {menu && (
-        <div id="mobile-menu" className="border-t border-navy/10 bg-white px-4 pb-6 pt-3 shadow-[0_24px_40px_-24px_rgba(27,51,94,0.35)] lg:hidden">
-          <nav aria-label="Main">
-            <NavLinks vertical onNavigate={() => setMenu(false)} />
-          </nav>
-          <button
-            type="button"
-            onClick={download}
-            className="mt-4 h-12 w-full rounded-full bg-blue text-[16px] font-semibold text-white"
-          >
-            Download Tripsil App
-          </button>
-        </div>
-      )}
+      {/* Always mounted so it can animate; inert + invisible while closed. */}
+      <div
+        id="mobile-menu"
+        ref={panel}
+        inert={!menu}
+        aria-hidden={!menu}
+        className={`absolute inset-x-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-navy/10 bg-white px-4 pb-6 pt-3 shadow-[0_24px_40px_-24px_rgba(27,51,94,0.35)] transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none lg:hidden ${
+          menu ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-2 opacity-0"
+        }`}
+      >
+        <nav aria-label="Main (mobile)">
+          <NavLinks standard={standard} vertical onNavigate={() => setMenu(false)} />
+        </nav>
+        <button
+          type="button"
+          onClick={download}
+          className="mt-4 h-12 w-full rounded-full bg-blue text-[16px] font-semibold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue/30"
+        >
+          Download Tripsil App
+        </button>
+      </div>
     </header>
   );
 }

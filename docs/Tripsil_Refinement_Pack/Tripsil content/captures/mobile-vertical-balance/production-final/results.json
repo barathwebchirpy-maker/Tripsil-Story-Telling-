@@ -1,0 +1,1257 @@
+{
+  "checks": [
+    {
+      "name": "Desktop hero becomes ready",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Desktop navigation is exactly Plan, Split, Connect",
+      "pass": true,
+      "detail": [
+        "Plan",
+        "Split",
+        "Connect"
+      ]
+    },
+    {
+      "name": "Download CTA remains in header",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Floating pause/play control is absent",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Hero has no unrelated active nav item",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Hero to Plan click found",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Hero to Plan reaches planner",
+      "pass": true,
+      "detail": {
+        "feature": "planner",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.12,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Plan active on Board 02",
+      "pass": true,
+      "detail": "Plan"
+    },
+    {
+      "name": "Plan to Connect click found",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Plan to Connect reaches photos",
+      "pass": true,
+      "detail": {
+        "feature": "photos",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.515,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Connect active on Board 05",
+      "pass": true,
+      "detail": "Connect"
+    },
+    {
+      "name": "Connect back to Plan reaches planner",
+      "pass": true,
+      "detail": {
+        "feature": "planner",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.12,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Plan to Split reaches split",
+      "pass": true,
+      "detail": {
+        "feature": "split",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.27,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Split active on Board 04",
+      "pass": true,
+      "detail": "Split"
+    },
+    {
+      "name": "Split to Connect reaches photos",
+      "pass": true,
+      "detail": {
+        "feature": "photos",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.515,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Split active on Board 07",
+      "pass": true,
+      "detail": "Split"
+    },
+    {
+      "name": "Board 07 back to earlier Plan reaches planner",
+      "pass": true,
+      "detail": {
+        "feature": "planner",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.12,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Normal forward wheel reaches Board 03",
+      "pass": true,
+      "detail": {
+        "feature": "organize",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.195,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Plan active on Board 03",
+      "pass": true,
+      "detail": "Plan"
+    },
+    {
+      "name": "Normal reverse wheel returns to Board 02",
+      "pass": true,
+      "detail": {
+        "feature": "planner",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.12,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Rapid repeated navigation settles on the last target",
+      "pass": true,
+      "detail": {
+        "feature": "planner",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.12,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Board meet reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 7837
+      }
+    },
+    {
+      "name": "Board meet composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Meet Tripsil",
+        "title": "Everything you do together, in one app.",
+        "body": "Plan trips, split expenses, share memories and stay connected — on the road and in everyday life.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 107,
+        "copyGap": -362,
+        "canvasFilter": "blur(2.4px) brightness(0.9)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(270deg, rgba(6, 18, 38, 0.6) 0%, rgba(6, 18, 38, 0.36) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Board meet has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Board meet has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Board planner reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 4355
+      }
+    },
+    {
+      "name": "Board planner composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Trip Planner",
+        "title": "Every destination. One itinerary.",
+        "body": "From weekend getaways to multi-city adventures, plan every part of your journey — together or on your own.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 107,
+        "copyGap": -327,
+        "canvasFilter": "blur(2.4px) brightness(0.9)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(90deg, rgba(6, 18, 38, 0.61) 0%, rgba(6, 18, 38, 0.37) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Board planner has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Board planner has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Board organize reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 4331
+      }
+    },
+    {
+      "name": "Board organize composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Trip Organization",
+        "title": "Less to remember. More to experience.",
+        "body": "Organize tasks, notes and travel details in one place, with access to your saved itinerary even when you're offline.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 107,
+        "copyGap": -362,
+        "canvasFilter": "blur(2.4px) brightness(0.9)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(270deg, rgba(6, 18, 38, 0.6) 0%, rgba(6, 18, 38, 0.36) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Board organize has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Board organize has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Board split reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 4270
+      }
+    },
+    {
+      "name": "Board split composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Split Expenses",
+        "title": "Split bills, not friendships.",
+        "body": "Track shared expenses, see who owes what and keep balances clear — on trips or in everyday life.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 107,
+        "copyGap": -293,
+        "canvasFilter": "blur(2.4px) brightness(0.9)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(90deg, rgba(6, 18, 38, 0.62) 0%, rgba(6, 18, 38, 0.38) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Board split has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Board split has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Board photos reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 5887
+      }
+    },
+    {
+      "name": "Board photos composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Photo Sharing",
+        "title": "Your memories deserve more than a group chat.",
+        "body": "Bring everyone's photos into shared albums and choose exactly who gets to see them.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 107,
+        "copyGap": -380,
+        "canvasFilter": "blur(2.4px) brightness(0.9)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(270deg, rgba(6, 18, 38, 0.6) 0%, rgba(6, 18, 38, 0.36) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Board photos has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Board photos has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Board chat reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 4268
+      }
+    },
+    {
+      "name": "Board chat composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Direct & Group Chat",
+        "title": "Stay connected, wherever life takes you.",
+        "body": "Keep conversations close to the plans, expenses and memories they belong to.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 107,
+        "copyGap": -345,
+        "canvasFilter": "blur(2.4px) brightness(0.9)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(90deg, rgba(6, 18, 38, 0.63) 0%, rgba(6, 18, 38, 0.39) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Board chat has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Board chat has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Board everyday reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 4487
+      }
+    },
+    {
+      "name": "Board everyday composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "EVERYDAY EXPENSES",
+        "title": "Make everyday expenses simpler.",
+        "body": "From coffee and dinner bills to rent and groceries, manage shared expenses effortlessly with Tripsil.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 107,
+        "copyGap": -362,
+        "canvasFilter": "blur(2.4px) brightness(0.9)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(270deg, rgba(6, 18, 38, 0.64) 0%, rgba(6, 18, 38, 0.4) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Board everyday has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Board everyday has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Board 07 approved copy is exact",
+      "pass": true,
+      "detail": {
+        "ms": 4487,
+        "eyebrow": "EVERYDAY EXPENSES",
+        "title": "Make everyday expenses simpler.",
+        "body": "From coffee and dinner bills to rent and groceries, manage shared expenses effortlessly with Tripsil.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 107,
+        "copyGap": -362,
+        "canvasFilter": "blur(2.4px) brightness(0.9)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(270deg, rgba(6, 18, 38, 0.64) 0%, rgba(6, 18, 38, 0.4) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Board to Download click found",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Board to Download reaches finale",
+      "pass": true,
+      "detail": {
+        "feature": null,
+        "phase": "idle",
+        "finale": true,
+        "started": true,
+        "progress": 0.7673604338156123,
+        "mode": "ENDING"
+      }
+    },
+    {
+      "name": "Logo click found",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Logo returns to original hero without reload",
+      "pass": true,
+      "detail": {
+        "feature": null,
+        "phase": "idle",
+        "finale": false,
+        "started": false,
+        "progress": 0,
+        "mode": "HERO_REVEAL"
+      }
+    },
+    {
+      "name": "Hero to Split reaches Board 04",
+      "pass": true,
+      "detail": {
+        "feature": "split",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.27,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Board logo click found",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Active board returns to the original hero",
+      "pass": true,
+      "detail": {
+        "feature": null,
+        "phase": "idle",
+        "finale": false,
+        "started": false,
+        "progress": 0,
+        "mode": "HERO_REVEAL"
+      }
+    },
+    {
+      "name": "Hero to Connect reaches Board 05",
+      "pass": true,
+      "detail": {
+        "feature": "photos",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.515,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Complete sequential journey visits all seven boards",
+      "pass": true,
+      "detail": [
+        "meet",
+        "planner",
+        "organize",
+        "split",
+        "photos",
+        "chat",
+        "everyday"
+      ]
+    },
+    {
+      "name": "Final board continues to the cinematic ending",
+      "pass": true,
+      "detail": {
+        "feature": null,
+        "phase": "idle",
+        "finale": true,
+        "started": true,
+        "progress": 0.7673604338156123,
+        "mode": "ENDING"
+      }
+    },
+    {
+      "name": "Replay the Journey action is available",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Cinematic replay restores the original hero",
+      "pass": true,
+      "detail": {
+        "feature": null,
+        "phase": "idle",
+        "finale": false,
+        "started": false,
+        "progress": 0,
+        "mode": "HERO_REVEAL"
+      }
+    },
+    {
+      "name": "Mobile hero becomes ready",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Mobile menu exposes the same three destinations",
+      "pass": true,
+      "detail": {
+        "labels": [
+          "Plan",
+          "Split",
+          "Connect"
+        ],
+        "open": true,
+        "overflow": false
+      }
+    },
+    {
+      "name": "Mobile header has no horizontal overflow",
+      "pass": true,
+      "detail": {
+        "labels": [
+          "Plan",
+          "Split",
+          "Connect"
+        ],
+        "open": true,
+        "overflow": false
+      }
+    },
+    {
+      "name": "Mobile Plan closes menu and reaches Board 02",
+      "pass": true,
+      "detail": {
+        "feature": "planner",
+        "phase": "hold",
+        "finale": false,
+        "started": true,
+        "progress": 0.12,
+        "mode": "HOLD_COMPLETED_FRAME"
+      }
+    },
+    {
+      "name": "Mobile Board meet reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 4983
+      }
+    },
+    {
+      "name": "Mobile Board meet composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Meet Tripsil",
+        "title": "Everything you do together, in one app.",
+        "body": "Plan trips, split expenses, share memories and stay connected — on the road and in everyday life.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 109,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.36) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Mobile Board meet has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Mobile Board meet has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Mobile Board meet clears the header",
+      "pass": true,
+      "detail": 27
+    },
+    {
+      "name": "Mobile Board meet copy follows the board",
+      "pass": false,
+      "detail": 109
+    },
+    {
+      "name": "Mobile Board meet keeps the scene selectively softened",
+      "pass": true,
+      "detail": {
+        "canvas": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "board": "none"
+      }
+    },
+    {
+      "name": "Mobile Board planner reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 4982
+      }
+    },
+    {
+      "name": "Mobile Board planner composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Trip Planner",
+        "title": "Every destination. One itinerary.",
+        "body": "From weekend getaways to multi-city adventures, plan every part of your journey — together or on your own.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.37) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Mobile Board planner has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Mobile Board planner has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Mobile Board planner clears the header",
+      "pass": true,
+      "detail": 27
+    },
+    {
+      "name": "Mobile Board planner copy follows the board",
+      "pass": false,
+      "detail": 108
+    },
+    {
+      "name": "Mobile Board planner keeps the scene selectively softened",
+      "pass": true,
+      "detail": {
+        "canvas": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "board": "none"
+      }
+    },
+    {
+      "name": "Mobile Board organize reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 4967
+      }
+    },
+    {
+      "name": "Mobile Board organize composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Trip Organization",
+        "title": "Less to remember. More to experience.",
+        "body": "Organize tasks, notes and travel details in one place, with access to your saved itinerary even when you're offline.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.36) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Mobile Board organize has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Mobile Board organize has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Mobile Board organize clears the header",
+      "pass": true,
+      "detail": 27
+    },
+    {
+      "name": "Mobile Board organize copy follows the board",
+      "pass": false,
+      "detail": 108
+    },
+    {
+      "name": "Mobile Board organize keeps the scene selectively softened",
+      "pass": true,
+      "detail": {
+        "canvas": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "board": "none"
+      }
+    },
+    {
+      "name": "Mobile Board split reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 4953
+      }
+    },
+    {
+      "name": "Mobile Board split composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Split Expenses",
+        "title": "Split bills, not friendships.",
+        "body": "Track shared expenses, see who owes what and keep balances clear — on trips or in everyday life.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.38) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Mobile Board split has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Mobile Board split has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Mobile Board split clears the header",
+      "pass": true,
+      "detail": 27
+    },
+    {
+      "name": "Mobile Board split copy follows the board",
+      "pass": false,
+      "detail": 108
+    },
+    {
+      "name": "Mobile Board split keeps the scene selectively softened",
+      "pass": true,
+      "detail": {
+        "canvas": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "board": "none"
+      }
+    },
+    {
+      "name": "Mobile Board photos reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 7419
+      }
+    },
+    {
+      "name": "Mobile Board photos composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Photo Sharing",
+        "title": "Your memories deserve more than a group chat.",
+        "body": "Bring everyone's photos into shared albums and choose exactly who gets to see them.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.36) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Mobile Board photos has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Mobile Board photos has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Mobile Board photos clears the header",
+      "pass": true,
+      "detail": 27
+    },
+    {
+      "name": "Mobile Board photos copy follows the board",
+      "pass": false,
+      "detail": 108
+    },
+    {
+      "name": "Mobile Board photos keeps the scene selectively softened",
+      "pass": true,
+      "detail": {
+        "canvas": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "board": "none"
+      }
+    },
+    {
+      "name": "Mobile Board chat reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 4951
+      }
+    },
+    {
+      "name": "Mobile Board chat composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "Direct & Group Chat",
+        "title": "Stay connected, wherever life takes you.",
+        "body": "Keep conversations close to the plans, expenses and memories they belong to.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.39) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Mobile Board chat has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Mobile Board chat has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Mobile Board chat clears the header",
+      "pass": true,
+      "detail": 27
+    },
+    {
+      "name": "Mobile Board chat copy follows the board",
+      "pass": false,
+      "detail": 108
+    },
+    {
+      "name": "Mobile Board chat keeps the scene selectively softened",
+      "pass": true,
+      "detail": {
+        "canvas": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "board": "none"
+      }
+    },
+    {
+      "name": "Mobile Board everyday reaches hold",
+      "pass": true,
+      "detail": {
+        "ms": 5171
+      }
+    },
+    {
+      "name": "Mobile Board everyday composition fits",
+      "pass": true,
+      "detail": {
+        "eyebrow": "EVERYDAY EXPENSES",
+        "title": "Make everyday expenses simpler.",
+        "body": "From coffee and dinner bills to rent and groceries, manage shared expenses effortlessly with Tripsil.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.4) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Mobile Board everyday has selective shade",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Mobile Board everyday has no repeated journey control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Mobile Board everyday clears the header",
+      "pass": true,
+      "detail": 27
+    },
+    {
+      "name": "Mobile Board everyday copy follows the board",
+      "pass": false,
+      "detail": 108
+    },
+    {
+      "name": "Mobile Board everyday keeps the scene selectively softened",
+      "pass": true,
+      "detail": {
+        "canvas": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "board": "none"
+      }
+    },
+    {
+      "name": "Reduced-motion hero becomes ready",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Reduced-motion Connect navigation reaches Board 05",
+      "pass": true,
+      "detail": {
+        "ms": 125,
+        "state": {
+          "feature": "photos",
+          "phase": "hold",
+          "finale": false,
+          "started": true,
+          "progress": 0.515,
+          "mode": "HOLD_COMPLETED_FRAME"
+        }
+      }
+    },
+    {
+      "name": "No browser console errors or warnings",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "boards": {
+    "meet": {
+      "ms": 7837,
+      "eyebrow": "Meet Tripsil",
+      "title": "Everything you do together, in one app.",
+      "body": "Plan trips, split expenses, share memories and stay connected — on the road and in everyday life.",
+      "shadeOpacity": 1,
+      "copyInside": true,
+      "boardInside": true,
+      "repeatedControl": false,
+      "headerGap": 107,
+      "copyGap": -362,
+      "canvasFilter": "blur(2.4px) brightness(0.9)",
+      "boardFilter": "none",
+      "shade": "linear-gradient(270deg, rgba(6, 18, 38, 0.6) 0%, rgba(6, 18, 38, 0.36) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+      "overflow": false
+    },
+    "planner": {
+      "ms": 4355,
+      "eyebrow": "Trip Planner",
+      "title": "Every destination. One itinerary.",
+      "body": "From weekend getaways to multi-city adventures, plan every part of your journey — together or on your own.",
+      "shadeOpacity": 1,
+      "copyInside": true,
+      "boardInside": true,
+      "repeatedControl": false,
+      "headerGap": 107,
+      "copyGap": -327,
+      "canvasFilter": "blur(2.4px) brightness(0.9)",
+      "boardFilter": "none",
+      "shade": "linear-gradient(90deg, rgba(6, 18, 38, 0.61) 0%, rgba(6, 18, 38, 0.37) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+      "overflow": false
+    },
+    "organize": {
+      "ms": 4331,
+      "eyebrow": "Trip Organization",
+      "title": "Less to remember. More to experience.",
+      "body": "Organize tasks, notes and travel details in one place, with access to your saved itinerary even when you're offline.",
+      "shadeOpacity": 1,
+      "copyInside": true,
+      "boardInside": true,
+      "repeatedControl": false,
+      "headerGap": 107,
+      "copyGap": -362,
+      "canvasFilter": "blur(2.4px) brightness(0.9)",
+      "boardFilter": "none",
+      "shade": "linear-gradient(270deg, rgba(6, 18, 38, 0.6) 0%, rgba(6, 18, 38, 0.36) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+      "overflow": false
+    },
+    "split": {
+      "ms": 4270,
+      "eyebrow": "Split Expenses",
+      "title": "Split bills, not friendships.",
+      "body": "Track shared expenses, see who owes what and keep balances clear — on trips or in everyday life.",
+      "shadeOpacity": 1,
+      "copyInside": true,
+      "boardInside": true,
+      "repeatedControl": false,
+      "headerGap": 107,
+      "copyGap": -293,
+      "canvasFilter": "blur(2.4px) brightness(0.9)",
+      "boardFilter": "none",
+      "shade": "linear-gradient(90deg, rgba(6, 18, 38, 0.62) 0%, rgba(6, 18, 38, 0.38) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+      "overflow": false
+    },
+    "photos": {
+      "ms": 5887,
+      "eyebrow": "Photo Sharing",
+      "title": "Your memories deserve more than a group chat.",
+      "body": "Bring everyone's photos into shared albums and choose exactly who gets to see them.",
+      "shadeOpacity": 1,
+      "copyInside": true,
+      "boardInside": true,
+      "repeatedControl": false,
+      "headerGap": 107,
+      "copyGap": -380,
+      "canvasFilter": "blur(2.4px) brightness(0.9)",
+      "boardFilter": "none",
+      "shade": "linear-gradient(270deg, rgba(6, 18, 38, 0.6) 0%, rgba(6, 18, 38, 0.36) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+      "overflow": false
+    },
+    "chat": {
+      "ms": 4268,
+      "eyebrow": "Direct & Group Chat",
+      "title": "Stay connected, wherever life takes you.",
+      "body": "Keep conversations close to the plans, expenses and memories they belong to.",
+      "shadeOpacity": 1,
+      "copyInside": true,
+      "boardInside": true,
+      "repeatedControl": false,
+      "headerGap": 107,
+      "copyGap": -345,
+      "canvasFilter": "blur(2.4px) brightness(0.9)",
+      "boardFilter": "none",
+      "shade": "linear-gradient(90deg, rgba(6, 18, 38, 0.63) 0%, rgba(6, 18, 38, 0.39) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+      "overflow": false
+    },
+    "everyday": {
+      "ms": 4487,
+      "eyebrow": "EVERYDAY EXPENSES",
+      "title": "Make everyday expenses simpler.",
+      "body": "From coffee and dinner bills to rent and groceries, manage shared expenses effortlessly with Tripsil.",
+      "shadeOpacity": 1,
+      "copyInside": true,
+      "boardInside": true,
+      "repeatedControl": false,
+      "headerGap": 107,
+      "copyGap": -362,
+      "canvasFilter": "blur(2.4px) brightness(0.9)",
+      "boardFilter": "none",
+      "shade": "linear-gradient(270deg, rgba(6, 18, 38, 0.64) 0%, rgba(6, 18, 38, 0.4) 34%, rgba(6, 18, 38, 0.08) 53%, rgba(6, 18, 38, 0) 62%)",
+      "overflow": false
+    }
+  },
+  "mobile": {
+    "boards": {
+      "meet": {
+        "ms": 4983,
+        "eyebrow": "Meet Tripsil",
+        "title": "Everything you do together, in one app.",
+        "body": "Plan trips, split expenses, share memories and stay connected — on the road and in everyday life.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 109,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.36) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      },
+      "planner": {
+        "ms": 4982,
+        "eyebrow": "Trip Planner",
+        "title": "Every destination. One itinerary.",
+        "body": "From weekend getaways to multi-city adventures, plan every part of your journey — together or on your own.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.37) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      },
+      "organize": {
+        "ms": 4967,
+        "eyebrow": "Trip Organization",
+        "title": "Less to remember. More to experience.",
+        "body": "Organize tasks, notes and travel details in one place, with access to your saved itinerary even when you're offline.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.36) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      },
+      "split": {
+        "ms": 4953,
+        "eyebrow": "Split Expenses",
+        "title": "Split bills, not friendships.",
+        "body": "Track shared expenses, see who owes what and keep balances clear — on trips or in everyday life.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.38) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      },
+      "photos": {
+        "ms": 7419,
+        "eyebrow": "Photo Sharing",
+        "title": "Your memories deserve more than a group chat.",
+        "body": "Bring everyone's photos into shared albums and choose exactly who gets to see them.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.36) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      },
+      "chat": {
+        "ms": 4951,
+        "eyebrow": "Direct & Group Chat",
+        "title": "Stay connected, wherever life takes you.",
+        "body": "Keep conversations close to the plans, expenses and memories they belong to.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.39) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      },
+      "everyday": {
+        "ms": 5171,
+        "eyebrow": "EVERYDAY EXPENSES",
+        "title": "Make everyday expenses simpler.",
+        "body": "From coffee and dinner bills to rent and groceries, manage shared expenses effortlessly with Tripsil.",
+        "shadeOpacity": 1,
+        "copyInside": true,
+        "boardInside": true,
+        "repeatedControl": false,
+        "headerGap": 27,
+        "copyGap": 108,
+        "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+        "boardFilter": "none",
+        "shade": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.4) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+        "overflow": false
+      }
+    }
+  },
+  "reducedMotion": {
+    "ms": 125,
+    "state": {
+      "feature": "photos",
+      "phase": "hold",
+      "finale": false,
+      "started": true,
+      "progress": 0.515,
+      "mode": "HOLD_COMPLETED_FRAME"
+    }
+  },
+  "console": [
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "name": "Mobile hero ready",
+      "pass": true
+    },
+    {
+      "name": "Up-swipe advances to Board 01",
+      "pass": true
+    },
+    {
+      "name": "Fresh up-swipe advances exactly one board",
+      "pass": true
+    },
+    {
+      "name": "Down-swipe returns exactly one board",
+      "pass": true
+    },
+    {
+      "name": "Open mobile menu owns swipe input",
+      "pass": true,
+      "detail": {
+        "before": "{\"started\":false,\"progress\":0,\"menu\":\"open\"}",
+        "inside": "{\"started\":false,\"progress\":0,\"menu\":\"open\"}"
+      }
+    },
+    {
+      "name": "Outside touch closes the menu without driving the journey",
+      "pass": true,
+      "detail": {
+        "after": "{\"started\":false,\"progress\":0}"
+      }
+    }
+  ],
+  "passed": 6,
+  "failed": 0
+}

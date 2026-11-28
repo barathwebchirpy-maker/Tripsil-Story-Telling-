@@ -1,0 +1,140 @@
+[
+ {
+  "w": 360,
+  "h": 780,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.3373919982910156
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.3373789978027344
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.3373789978027344
+   }
+  }
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.36545547485351565
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.365435791015625
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.365435791015625
+   }
+  }
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "mobile": true,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.721495361328125
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.7215010986328125
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.7215010986328125
+   }
+  }
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "mobile": false,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.51433984375
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.5143228759765625
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.5143228759765625
+   }
+  }
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "mobile": false,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.7233819580078125
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.7228705444335938
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.7228705444335938
+   }
+  }
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "mobile": false,
+  "steps": {
+   "hero": {
+    "issues": [],
+    "boardScale": null
+   },
+   "board01": {
+    "issues": [],
+    "boardScale": 0.9644249877929687
+   },
+   "board04": {
+    "issues": [],
+    "boardScale": 0.9637530517578125
+   },
+   "ending": {
+    "issues": [],
+    "boardScale": 0.9637530517578125
+   }
+  }
+ }
+]

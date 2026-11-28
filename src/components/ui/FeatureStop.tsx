@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import gsap from "gsap";
 import { FEATURES, type Feature } from "@/journey/config";
 import { journey } from "@/journey/controller";
 import { useJourney } from "@/journey/useJourney";
+import { portraitCopyTop, useViewportMode } from "@/journey/viewport";
 
 /**
  * Feature-stop side typography (master brief §24–27).
@@ -18,8 +19,7 @@ import { useJourney } from "@/journey/useJourney";
  *   0.55–1.20  label
  *   0.60–1.30  headline
  *   1.00–1.60  supporting text
- *   1.70–2.10  "Continue the journey" control
- * Exit (scroll on / control / Esc): supporting text → headline → label retract, gradient clears
+ * Exit (scroll on / Esc): supporting text → headline → label retract, gradient clears
  * (~0.7 s), then the car resumes (journey.finishFeature()).
  */
 export default function FeatureStop() {
@@ -29,13 +29,15 @@ export default function FeatureStop() {
   const [feature, setFeature] = useState<Feature | null>(null);
   useEffect(() => {
     if (featureId) setFeature(FEATURES.find((f) => f.id === featureId) ?? null);
-  }, [featureId]);
+    // Presentation cleared without an exit choreography (header Download jump, Replay): drop the copy.
+    else if (phase === "idle") setFeature(null);
+  }, [featureId, phase]);
+  const vp = useViewportMode();
 
   const shade = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLParagraphElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const body = useRef<HTMLParagraphElement>(null);
-  const cont = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
   const exiting = phase === "exit";
   const active = !!featureId && !exiting;
@@ -47,19 +49,17 @@ export default function FeatureStop() {
     if (active) {
       if (reduced) {
         gsap.set(lines, { yPercent: 0, opacity: 1 });
-        gsap.set([shade.current, cont.current], { opacity: 1, y: 0 });
+        gsap.set(shade.current, { opacity: 1 });
         return;
       }
       gsap.set(lines, { yPercent: 110, opacity: 0 });
       gsap.set(shade.current, { opacity: 0 });
-      gsap.set(cont.current, { opacity: 0, y: 10 });
       tl.current = gsap
         .timeline()
         .to(shade.current, { opacity: 1, duration: 0.75, ease: "power2.out" }, 0.25)
         .to(label.current, { yPercent: 0, opacity: 1, duration: 0.65, ease: "power3.out" }, 0.55)
         .to(title.current, { yPercent: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.6)
-        .to(body.current, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 1.0)
-        .to(cont.current, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 1.7);
+        .to(body.current, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 1.0);
       return;
     }
     if (!exiting) return;
@@ -73,7 +73,6 @@ export default function FeatureStop() {
     }
     tl.current = gsap
       .timeline({ onComplete: done })
-      .to(cont.current, { opacity: 0, y: 8, duration: 0.2, ease: "power2.in" }, 0)
       .to(body.current, { yPercent: -60, opacity: 0, duration: 0.3, ease: "power2.in" }, 0)
       .to(title.current, { yPercent: -45, opacity: 0, duration: 0.36, ease: "power2.in" }, 0.08)
       .to(label.current, { yPercent: -60, opacity: 0, duration: 0.3, ease: "power2.in" }, 0.12)
@@ -85,42 +84,68 @@ export default function FeatureStop() {
   if (!feature) return null;
   // Display on the right of the road → it sits on the right of the viewport → copy on the left.
   const copyLeft = feature.side === "right";
+  // Stage 8 layouts: portrait = copy stacked directly under the board (CameraRig pins the board below
+  // the header); short landscape = side layout with compact type; otherwise the desktop side layout.
+  const portrait = vp.portrait;
+  const mobilePortrait = portrait && vp.w < 640;
+  const short = vp.short;
+  const shadeClass = portrait ? "feature-shade--bottom" : copyLeft ? "feature-shade--left" : "feature-shade--right";
+  const shades: Record<string, [number, number]> = {
+    meet: [0.6, 0.36],
+    planner: [0.61, 0.37],
+    organize: [0.6, 0.36],
+    split: [0.62, 0.38],
+    photos: [0.6, 0.36],
+    chat: [0.63, 0.39],
+    everyday: [0.64, 0.4],
+  };
+  const [strong, mid] = shades[feature.id] ?? [0.6, 0.36];
+  const copyTop = portrait ? portraitCopyTop(vp.w, vp.h) : 0;
+  const shadeStyle = {
+    "--shade-strong": strong,
+    "--shade-mid": mid,
+    "--shade-bottom": mobilePortrait ? 0.56 : portrait ? 0.5 : Math.min(0.72, strong + 0.08),
+    "--copy-top": `${copyTop}px`,
+    "--shade-mid-stop": `${mobilePortrait ? 36 : 52}px`,
+    "--shade-bottom-stop": `${mobilePortrait ? 174 : 210}px`,
+  } as CSSProperties;
   return (
     <div data-ui className="pointer-events-none fixed inset-0 z-30" role="region" aria-label={`${feature.eyebrow} feature`}>
-      <div ref={shade} aria-hidden className={`feature-shade absolute inset-0 opacity-0 ${copyLeft ? "feature-shade--left" : "feature-shade--right"}`} />
+      <div ref={shade} aria-hidden className={`feature-shade absolute inset-0 opacity-0 ${shadeClass}`} style={shadeStyle} />
       <div
-        className={`absolute inset-x-0 bottom-24 flex px-6 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-[6vw] ${
-          copyLeft ? "sm:justify-start" : "sm:justify-end"
-        }`}
+        className={
+          portrait
+            ? `absolute inset-x-0 bottom-0 flex flex-col items-center justify-start overflow-hidden px-5 pb-[max(24px,env(safe-area-inset-bottom))] sm:px-[7vw] ${mobilePortrait ? "feature-copy-layout--balanced" : ""}`
+            : `absolute inset-y-0 flex items-center ${short ? "px-[4vw] pt-14" : "px-[6vw] pt-10"} ${copyLeft ? "left-0 justify-start" : "right-0 justify-end"}`
+        }
+        // Landscape: the board spans 45–95 % of the width on its side, so the copy column ends at 43 %.
+        style={portrait ? { top: copyTop } : { width: "43vw" }}
       >
-        <div className="feature-copy w-full max-w-[34rem] text-left sm:w-[40vw]" aria-live="polite">
+        <div className={`feature-copy w-full text-left ${portrait ? "max-w-[40rem]" : "max-w-[34rem]"}`} aria-live="polite">
           <div className="overflow-hidden pb-1">
-            <p ref={label} className="text-[13px] font-bold uppercase tracking-[0.24em] text-[#8CCBFF] opacity-0 sm:text-[14px]">
+            <p ref={label} className={`font-bold uppercase tracking-[0.16em] text-[#A9D9FF] opacity-0 ${portrait || short ? "text-[12.5px] sm:text-[14px]" : "text-[15px] lg:text-[16px]"}`}>
               {feature.eyebrow}
             </p>
           </div>
           <div className="-mb-2 overflow-hidden pb-2">
-            <h2 ref={title} className="mt-3 text-balance text-[clamp(36px,4.8vw,72px)] font-bold leading-[1.02] tracking-[-0.035em] text-white opacity-0 sm:mt-4">
+            <h2
+              ref={title}
+              className={`text-balance font-bold leading-[1.04] tracking-[-0.03em] text-white opacity-0 ${
+                portrait ? "mt-2 text-[clamp(26px,7.4vw,38px)]" : short ? "mt-2 text-[clamp(22px,6.4vh,34px)]" : "mt-4 text-[clamp(32px,4.6vw,72px)]"
+              }`}
+            >
               {feature.title}
             </h2>
           </div>
           <div className="overflow-hidden pb-1">
-            <p ref={body} className="mt-3 max-w-[36ch] text-[16px] font-medium leading-relaxed text-[#E4EDF7] opacity-0 sm:mt-5 sm:text-[20px]">
+            <p
+              ref={body}
+              className={`max-w-[40ch] font-medium leading-relaxed text-[#E4EDF7] opacity-0 ${
+                portrait ? "mt-2.5 text-[clamp(14.5px,3.9vw,17px)] leading-[1.58]" : short ? "mt-2 text-[13.5px] leading-snug" : "mt-5 text-[17px] lg:text-[20px]"
+              }`}
+            >
               {feature.body}
             </p>
-          </div>
-          <div ref={cont} className="mt-7 flex items-center gap-4 opacity-0 sm:mt-9">
-            <button
-              type="button"
-              onClick={() => journey.exitFeature("forward")}
-              className="pointer-events-auto inline-flex h-11 items-center gap-2 rounded-full border border-white/35 px-5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
-            >
-              Continue the journey
-              <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round">
-                <path d="M12 5v14m-6-6 6 6 6-6" />
-              </svg>
-            </button>
-            <span className="hidden text-[13px] font-medium text-white/60 sm:inline">or keep scrolling</span>
           </div>
         </div>
       </div>

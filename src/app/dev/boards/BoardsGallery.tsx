@@ -1,7 +1,7 @@
 "use client";
 
 import { FEATURES } from "@/journey/config";
-import { Composition, PreviewTile } from "@/components/boards/boardContent";
+import { Composition, FeatureVisual, PreviewTile } from "@/components/boards/boardContent";
 
 export default function BoardsGallery() {
   return (
@@ -11,6 +11,13 @@ export default function BoardsGallery() {
         {FEATURES.map((f) => (
           <div key={f.id} id={`preview-${f.widget}`} className="w-[300px]">
             <PreviewTile widget={f.widget} />
+          </div>
+        ))}
+      </section>
+      <section className="mt-10 flex flex-wrap gap-6">
+        {FEATURES.map((f) => (
+          <div key={f.id} id={`board-compact-${f.widget}`} className="w-[740px] rounded-[18px] bg-blue p-5">
+            <FeatureVisual widget={f.widget} />
           </div>
         ))}
       </section>

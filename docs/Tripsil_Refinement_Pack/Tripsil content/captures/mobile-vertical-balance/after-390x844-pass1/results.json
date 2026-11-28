@@ -1,0 +1,286 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobile": true
+  },
+  "boards": {
+    "meet": {
+      "arrivalMs": 4838,
+      "board": {
+        "top": 91.34,
+        "right": 377.75,
+        "bottom": 308.94,
+        "left": 12.23,
+        "width": 365.52,
+        "height": 217.6
+      },
+      "text": {
+        "top": 417.45,
+        "right": 370,
+        "bottom": 596.31,
+        "left": 20,
+        "width": 350,
+        "height": 178.86
+      },
+      "header": {
+        "top": 0,
+        "right": 390,
+        "bottom": 64,
+        "left": 0,
+        "width": 390,
+        "height": 64
+      },
+      "boardHeaderGap": 27.34,
+      "boardTextGap": 108.51,
+      "bottomBreathingSpace": 247.69,
+      "copyTopVariable": "325.46px",
+      "shadeBottom": "0.56",
+      "shadeImage": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.36) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+      "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+      "boardFilter": "none",
+      "overflow": false,
+      "textInside": true,
+      "boardInside": true,
+      "title": "Everything you do together, in one app."
+    },
+    "planner": {
+      "arrivalMs": 4993,
+      "board": {
+        "top": 91.36,
+        "right": 377.76,
+        "bottom": 308.94,
+        "left": 12.25,
+        "width": 365.51,
+        "height": 217.58
+      },
+      "text": {
+        "top": 417.45,
+        "right": 370,
+        "bottom": 596.31,
+        "left": 20,
+        "width": 350,
+        "height": 178.86
+      },
+      "header": {
+        "top": 0,
+        "right": 390,
+        "bottom": 64,
+        "left": 0,
+        "width": 390,
+        "height": 64
+      },
+      "boardHeaderGap": 27.36,
+      "boardTextGap": 108.51,
+      "bottomBreathingSpace": 247.69,
+      "copyTopVariable": "325.46px",
+      "shadeBottom": "0.56",
+      "shadeImage": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.37) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+      "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+      "boardFilter": "none",
+      "overflow": false,
+      "textInside": true,
+      "boardInside": true,
+      "title": "Every destination. One itinerary."
+    },
+    "organize": {
+      "arrivalMs": 4948,
+      "board": {
+        "top": 91.34,
+        "right": 377.75,
+        "bottom": 308.94,
+        "left": 12.23,
+        "width": 365.52,
+        "height": 217.6
+      },
+      "text": {
+        "top": 417.45,
+        "right": 370,
+        "bottom": 596.31,
+        "left": 20,
+        "width": 350,
+        "height": 178.86
+      },
+      "header": {
+        "top": 0,
+        "right": 390,
+        "bottom": 64,
+        "left": 0,
+        "width": 390,
+        "height": 64
+      },
+      "boardHeaderGap": 27.34,
+      "boardTextGap": 108.51,
+      "bottomBreathingSpace": 247.69,
+      "copyTopVariable": "325.46px",
+      "shadeBottom": "0.56",
+      "shadeImage": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.36) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+      "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+      "boardFilter": "none",
+      "overflow": false,
+      "textInside": true,
+      "boardInside": true,
+      "title": "Less to remember. More to experience."
+    },
+    "split": {
+      "arrivalMs": 4947,
+      "board": {
+        "top": 91.37,
+        "right": 377.76,
+        "bottom": 308.94,
+        "left": 12.26,
+        "width": 365.5,
+        "height": 217.57
+      },
+      "text": {
+        "top": 417.45,
+        "right": 370,
+        "bottom": 566.31,
+        "left": 20,
+        "width": 350,
+        "height": 148.86
+      },
+      "header": {
+        "top": 0,
+        "right": 390,
+        "bottom": 64,
+        "left": 0,
+        "width": 390,
+        "height": 64
+      },
+      "boardHeaderGap": 27.37,
+      "boardTextGap": 108.51,
+      "bottomBreathingSpace": 277.69,
+      "copyTopVariable": "325.46px",
+      "shadeBottom": "0.56",
+      "shadeImage": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.38) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+      "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+      "boardFilter": "none",
+      "overflow": false,
+      "textInside": true,
+      "boardInside": true,
+      "title": "Split bills, not friendships."
+    },
+    "photos": {
+      "arrivalMs": 6462,
+      "board": {
+        "top": 91.35,
+        "right": 377.75,
+        "bottom": 308.94,
+        "left": 12.23,
+        "width": 365.52,
+        "height": 217.59
+      },
+      "text": {
+        "top": 417.45,
+        "right": 370,
+        "bottom": 571.61,
+        "left": 20,
+        "width": 350,
+        "height": 154.16
+      },
+      "header": {
+        "top": 0,
+        "right": 390,
+        "bottom": 64,
+        "left": 0,
+        "width": 390,
+        "height": 64
+      },
+      "boardHeaderGap": 27.35,
+      "boardTextGap": 108.51,
+      "bottomBreathingSpace": 272.39,
+      "copyTopVariable": "325.46px",
+      "shadeBottom": "0.56",
+      "shadeImage": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.36) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+      "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+      "boardFilter": "none",
+      "overflow": false,
+      "textInside": true,
+      "boardInside": true,
+      "title": "Your memories deserve more than a group chat."
+    },
+    "chat": {
+      "arrivalMs": 4976,
+      "board": {
+        "top": 91.36,
+        "right": 377.77,
+        "bottom": 308.94,
+        "left": 12.25,
+        "width": 365.51,
+        "height": 217.59
+      },
+      "text": {
+        "top": 417.45,
+        "right": 370,
+        "bottom": 571.61,
+        "left": 20,
+        "width": 350,
+        "height": 154.16
+      },
+      "header": {
+        "top": 0,
+        "right": 390,
+        "bottom": 64,
+        "left": 0,
+        "width": 390,
+        "height": 64
+      },
+      "boardHeaderGap": 27.36,
+      "boardTextGap": 108.51,
+      "bottomBreathingSpace": 272.39,
+      "copyTopVariable": "325.46px",
+      "shadeBottom": "0.56",
+      "shadeImage": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.39) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+      "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+      "boardFilter": "none",
+      "overflow": false,
+      "textInside": true,
+      "boardInside": true,
+      "title": "Stay connected, wherever life takes you."
+    },
+    "everyday": {
+      "arrivalMs": 5638,
+      "board": {
+        "top": 91.35,
+        "right": 377.75,
+        "bottom": 308.94,
+        "left": 12.23,
+        "width": 365.52,
+        "height": 217.59
+      },
+      "text": {
+        "top": 417.45,
+        "right": 370,
+        "bottom": 596.31,
+        "left": 20,
+        "width": 350,
+        "height": 178.86
+      },
+      "header": {
+        "top": 0,
+        "right": 390,
+        "bottom": 64,
+        "left": 0,
+        "width": 390,
+        "height": 64
+      },
+      "boardHeaderGap": 27.35,
+      "boardTextGap": 108.51,
+      "bottomBreathingSpace": 247.69,
+      "copyTopVariable": "325.46px",
+      "shadeBottom": "0.56",
+      "shadeImage": "linear-gradient(rgba(6, 18, 38, 0) 0px, rgba(6, 18, 38, 0) 277.46px, rgba(6, 18, 38, 0.1) 305.46px, rgba(6, 18, 38, 0.4) 377.46px, rgba(6, 18, 38, 0.56) 535.46px, rgba(6, 18, 38, 0.56) 100%)",
+      "canvasFilter": "blur(1.6px) brightness(0.78) saturate(0.92)",
+      "boardFilter": "none",
+      "overflow": false,
+      "textInside": true,
+      "boardInside": true,
+      "title": "Make everyday expenses simpler."
+    }
+  },
+  "console": [
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "readyMs": 4223
+}

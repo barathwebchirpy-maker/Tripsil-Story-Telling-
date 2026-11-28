@@ -102,6 +102,14 @@ export const GATES: { id: string; p: number }[] = FEATURES.filter((f) => f.stop)
 
 /** Scroll (px) needed to leave a presentation — one deliberate gesture, not a hair trigger. */
 const EXIT_INTENT_PX = 110;
+/**
+ * Stage 8: minimum travel before a gesture between boards starts a drive, so minor movements (a 1–2 px
+ * trackpad nudge, a resting finger, an accidental touch drag) never advance the journey. A mouse-wheel
+ * notch (~100 px), arrow key (200 px) or a deliberate swipe (~20 px of finger travel) passes at once.
+ */
+const START_INTENT_PX = 48;
+/** Input pause after which a partial gesture is forgotten (s). */
+const START_INTENT_RESET_S = 0.45;
 /** Braking used to arrive at a stop (m/s²) — below MAX_DECEL so the stop is calm and controlled. */
 const GATE_BRAKE = 3.0;
 /** The presentation begins this close to the stop (m), while the car completes its last metres. */
@@ -168,6 +176,9 @@ class JourneyController {
   private suppressed = new Set<string>();
   /** Accumulated scroll during a presentation (+ forward / − back). */
   private exitIntent = 0;
+  /** Accumulated travel of the current gesture between boards (see START_INTENT_PX). */
+  private startIntent = 0;
+  private startIntentAt = -Infinity;
   private exitDirection: "forward" | "back" = "forward";
   private resumedAt = -Infinity;
   private presentedAt = -Infinity;
@@ -204,7 +215,7 @@ class JourneyController {
    * accelerating from the current speed and decelerating to rest at the board, never past it.
    * Arrival presents the board. Duration scales gently with distance (~3 s between neighbours).
    */
-  private driveToGate(gate: { id: string; p: number }) {
+  private driveToGate(gate: { id: string; p: number }, direct = false) {
     this.passed.delete(gate.id);
     this.suppressed.delete(gate.id);
     this.boost = 0;
@@ -219,7 +230,9 @@ class JourneyController {
     }
     const delta = gate.p - this.progress;
     const dist = Math.abs(delta) * this.metres;
-    const dur = MathUtils.clamp(1.2 + dist / 26, 1.6, 3.6);
+    // Header navigation can cover several boards in one concise cinematic move. Sequential gestures
+    // retain the calmer neighbour-to-neighbour pacing.
+    const dur = direct ? MathUtils.clamp(1.35 + dist / 70, 1.6, 4.2) : MathUtils.clamp(1.2 + dist / 26, 1.6, 3.6);
     const limit = 2.5 * Math.abs(delta);
     const m0 = Math.sign(this.speed) === Math.sign(delta) ? MathUtils.clamp(this.speed * dur, -limit, limit) : 0;
     this.seekDrive = { p0: this.progress, p1: gate.p, m0, m1: 0, t: 0, dur, v1: 0 };
@@ -248,6 +261,8 @@ class JourneyController {
     this.killSeek();
     this.boost = 0;
     this.finaleAt = this.elapsed;
+    this.freshGesture = false;
+    this.exitIntent = 0;
     this.set({ finale: true, focusedBoard: null, arrived: null });
     if (this.snapshot.reducedMotion) {
       this.progress = p1;
@@ -305,6 +320,7 @@ class JourneyController {
     this.focusBlend = 0;
     this.endingBlend = 0;
     this.exitIntent = 0;
+    this.startIntent = 0;
     this.exitDirection = "forward";
     this.freshGesture = false;
     this.presentedAt = this.resumedAt = this.lastInputAt = this.finaleAt = -Infinity;
@@ -325,6 +341,56 @@ class JourneyController {
       finale: false,
       epoch: this.snapshot.epoch + 1,
     });
+  }
+
+  /**
+   * Primary-header navigation by stable feature id. Any current presentation or finale is settled,
+   * intermediate stops are skipped, and the existing car/camera/wheel pipeline drives to the selected
+   * gate before the normal board presentation and sequential scroll interaction resume.
+   */
+  navigateToFeature(id: string) {
+    const gate = GATES.find((g) => g.id === id);
+    if (!gate) return;
+    const s = this.snapshot;
+    if ((s.feature === id && s.featurePhase !== "exit") || this.seekGate === id) return;
+
+    gsap.killTweensOf(this);
+    this.killSeek();
+    this.suppressed.clear();
+    this.passed.clear();
+    for (const candidate of GATES) if (candidate.p < gate.p - 1e-5) this.passed.add(candidate.id);
+
+    this.boost = this.drive = 0;
+    this.exitIntent = this.startIntent = 0;
+    this.freshGesture = false;
+    this.exitDirection = "forward";
+    this.lastInputAt = this.elapsed;
+    this.set({
+      started: true,
+      playing: true,
+      hasScrolled: true,
+      feature: null,
+      featurePhase: "idle",
+      focusedBoard: null,
+      arrived: null,
+      finale: false,
+    });
+
+    if (this.introBlend < 1) {
+      if (s.reducedMotion) {
+        this.introBlend = 1;
+        this.cut = true;
+      } else gsap.to(this, { introBlend: 1, duration: 0.95, ease: "power2.inOut", overwrite: true });
+    }
+
+    if (Math.abs(gate.p - this.progress) <= 1e-4) {
+      this.progress = gate.p;
+      this.speed = 0;
+      this.set({ arrived: id });
+      this.present(id);
+      return;
+    }
+    this.driveToGate(gate, true);
   }
 
   private nextGate() {
@@ -489,11 +555,22 @@ class JourneyController {
     if (!s.started) return;
     if (s.finale) {
       // Closing sequence: the page ends here (header navigation and the CTAs stay available). A fresh,
-      // deliberate backward gesture returns to the last board; forward input is absorbed.
+      // deliberate backward gesture (≥ EXIT_INTENT_PX) returns to the last board; forward input and
+      // the momentum that carried the visitor here are absorbed.
       const gap = this.elapsed - this.lastInputAt;
       this.lastInputAt = this.elapsed;
-      if (px >= 0 || this.elapsed - this.finaleAt < PRESENT_SETTLE_S || gap < GESTURE_GAP_S) return;
-      this.leaveFinale();
+      if (this.elapsed - this.finaleAt < PRESENT_SETTLE_S) return;
+      if (gap >= GESTURE_GAP_S) {
+        this.freshGesture = true;
+        this.exitIntent = 0;
+      }
+      if (!this.freshGesture || px >= 0) return;
+      this.exitIntent += px;
+      if (this.exitIntent <= -EXIT_INTENT_PX) {
+        this.exitIntent = 0;
+        this.freshGesture = false;
+        this.leaveFinale();
+      }
       return;
     }
     if (s.feature) {
@@ -527,6 +604,12 @@ class JourneyController {
     const target = px > 0 ? this.nextGate() : this.previousGate(this.progress);
     if (target) {
       this.lastInputAt = this.elapsed;
+      // Ignore minor movements: a drive starts only once this gesture has travelled START_INTENT_PX.
+      if (this.elapsed - this.startIntentAt > START_INTENT_RESET_S || Math.sign(px) !== Math.sign(this.startIntent)) this.startIntent = 0;
+      this.startIntentAt = this.elapsed;
+      this.startIntent += px;
+      if (Math.abs(this.startIntent) < START_INTENT_PX) return;
+      this.startIntent = 0;
       this.driveToGate(target);
       return;
     }

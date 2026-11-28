@@ -34,6 +34,9 @@ export default function IntroOverlay() {
   // The CTA appears at its beat (1.9 s) or when the live car is ready — whichever is later — so it is
   // usable the moment it is visible (never shown disabled).
   const [ctaBeat, setCtaBeat] = useState(false);
+  // Stage 8: the reading-first link needs no car, so it appears with the subline (not after the CTA's
+  // wait for the live car) — usable sooner on slow devices, and the hero's text paints early (LCP).
+  const [linkBeat, setLinkBeat] = useState(false);
 
   /** Mask the headline down to the car's roof line so it emerges from behind the car, not out of thin air. */
   useLayoutEffect(() => {
@@ -64,6 +67,7 @@ export default function IntroOverlay() {
     if (reduced) {
       gsap.set([h1.current, sub.current], { opacity: 1, y: 0, yPercent: 0 });
       setCtaBeat(true);
+      setLinkBeat(true);
       window.dispatchEvent(new Event(LOGO_REVEAL_EVENT));
       journey.markHeroIntroDone();
       return;
@@ -71,6 +75,7 @@ export default function IntroOverlay() {
     const tl = gsap.timeline();
     tl.fromTo(h1.current, { y: rise.current, opacity: 1 }, { y: 0, duration: 0.9, ease: "power3.out" }, 0.35)
       .fromTo(sub.current, { yPercent: 115, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.75, ease: "power3.out" }, 0.9)
+      .call(() => setLinkBeat(true), [], 1.2)
       .call(() => window.dispatchEvent(new Event(LOGO_REVEAL_EVENT)), [], 1.65)
       .call(() => setCtaBeat(true), [], 1.9)
       .call(() => journey.markHeroIntroDone(), [], 2.4);
@@ -117,7 +122,7 @@ export default function IntroOverlay() {
           <div ref={h1Mask} className="hero-mask">
             <h1
               ref={h1}
-              className="hero-reveal text-[clamp(40px,5vw,76px)] font-bold leading-[1.04] tracking-[-0.035em] text-white"
+              className="hero-reveal text-[clamp(32px,10.2vw,44px)] font-bold sm:text-[clamp(40px,5vw,76px)] leading-[1.04] tracking-[-0.035em] text-white"
             >
               Beyond the <span className="text-[#8CCBFF]">Trip</span>
             </h1>
@@ -149,7 +154,7 @@ export default function IntroOverlay() {
           href="/?view=standard"
           tabIndex={started ? -1 : 0}
           className={`pointer-events-auto mt-4 text-[13px] font-semibold text-white/75 underline-offset-4 transition-opacity duration-700 [text-shadow:0_1px_10px_rgba(4,10,22,0.5)] hover:text-white hover:underline ${
-            ctaBeat && ready && !started ? "opacity-100" : "opacity-0"
+            linkBeat && !started ? "opacity-100" : "opacity-0"
           }`}
         >
           Prefer reading? View the standard homepage

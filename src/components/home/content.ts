@@ -32,6 +32,14 @@ export interface NavItem {
   v2Route?: string;
 }
 
+/** Primary website navigation: stable journey ids, with related boards used only for active styling. */
+export const HEADER_NAV = [
+  { label: "Plan", target: "planner", related: ["planner", "organize"] },
+  { label: "Split", target: "split", related: ["split", "everyday"] },
+  { label: "Connect", target: "photos", related: ["photos", "chat"] },
+] as const;
+
+/** Supporting footer links. These remain available even though the primary header is simplified. */
 export const NAV: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Features", href: V1.features, external: true, v2Route: "/features" },
