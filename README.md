@@ -4,6 +4,11 @@ Tripsil is a cinematic, interactive product-storytelling website that presents c
 planning, expense splitting, photo sharing, chat, and everyday shared expenses through a continuous 3D
 road journey.
 
+Plan trips with friends in different locations, in one shared space. Split expenses fairly, track
+payments, and keep costs clear for everyone. Chat, share updates, and coordinate plans together with
+ease. Manage budgets, trip details, and group chats in one app. Connect, plan together, and make every
+trip smoother and stress-free for all.
+
 ![Tripsil desktop experience](docs/Tripsil_Refinement_Pack/Tripsil%20content/captures/mobile-vertical-balance/production-final-gradient/desktop-navigation-hero.jpg)
 
 ## Highlights
