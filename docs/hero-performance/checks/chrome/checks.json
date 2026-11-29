@@ -1,0 +1,186 @@
+{
+ "env": {
+  "browser": "158.0.8127.37",
+  "os": "win32 x64",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "profile": "mobile",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "dpr": 2,
+  "url": "http://127.0.0.1:3033/?debug"
+ },
+ "engine": "chromium",
+ "checks": [
+  {
+   "name": "standard entry",
+   "result": "pass",
+   "evidence": {
+    "ids": [
+     "meet",
+     "planner",
+     "organize",
+     "split",
+     "photos",
+     "chat",
+     "everyday",
+     "how-it-works",
+     "who-its-for",
+     "faq",
+     "download"
+    ],
+    "stores": [
+     "https://apps.apple.com/us/app/tripsil/id6760128801",
+     "https://play.google.com/store/apps/details?id=com.ballphin.tripsil"
+    ],
+    "models": 0
+   },
+   "errors": []
+  },
+  {
+   "name": "reduced motion, header, logo and viewport",
+   "result": "pass",
+   "evidence": {
+    "holds": [
+     "planner",
+     "split",
+     "photos"
+    ],
+    "heroReturned": true,
+    "touch": true
+   },
+   "errors": []
+  },
+  {
+   "name": "no WebGL",
+   "result": "pass",
+   "evidence": {
+    "ids": [
+     "meet",
+     "planner",
+     "organize",
+     "split",
+     "photos",
+     "chat",
+     "everyday",
+     "how-it-works",
+     "who-its-for",
+     "faq",
+     "download"
+    ],
+    "stores": [
+     "https://apps.apple.com/us/app/tripsil/id6760128801",
+     "https://play.google.com/store/apps/details?id=com.ballphin.tripsil"
+    ],
+    "models": 1
+   },
+   "errors": [
+    "THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.",
+    "Error: THREE.WebGLRenderer: Error creating WebGL context.\n    at new u0 (http://127.0.0.1:3033/_next/static/chunks/33j8-7hsgzxyd.js:347:23478)\n    at h (http://127.0.0.1:3033/_next/static/chunks/33j8-7hsgzxyd.js:358:99041)\n    at Object.configure (http://127.0.0.1:3033/_next/static/chunks/33j8-7hsgzxyd.js:358:99164)\n    at http://127.0.0.1:3033/_next/static/chunks/33j8-7hsgzxyd.js:358:101141\n    a"
+   ]
+  },
+  {
+   "name": "vehicle request fails",
+   "result": "pass",
+   "evidence": {
+    "ids": [
+     "meet",
+     "planner",
+     "organize",
+     "split",
+     "photos",
+     "chat",
+     "everyday",
+     "how-it-works",
+     "who-its-for",
+     "faq",
+     "download"
+    ],
+    "stores": [
+     "https://apps.apple.com/us/app/tripsil/id6760128801",
+     "https://play.google.com/store/apps/details?id=com.ballphin.tripsil"
+    ],
+    "models": 1
+   },
+   "errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Could not load /assets/car/benchmark-concept-lite.glb: Failed to fetch",
+    "Error: Could not load /assets/car/benchmark-concept-lite.glb: Failed to fetch\n    at http://127.0.0.1:3033/_next/static/chunks/33j8-7hsgzxyd.js:347:66836\n    at Object.s [as onError] (http://127.0.0.1:3033/_next/static/chunks/33j8-7hsgzxyd.js:1899:22480)\n    at http://127.0.0.1:3033/_next/static/chunks/33j8-7hsgzxyd.js:1:298410"
+   ]
+  },
+  {
+   "name": "constrained network",
+   "result": "pass",
+   "evidence": {
+    "fcp": 612,
+    "lcp": 612,
+    "cls": 0,
+    "intro": 2904,
+    "scene": 6967.4000000059605,
+    "cta": 7004.4,
+    "blocking": 2841,
+    "longTasks": 18,
+    "resourceBytesAtScene": 5511251,
+    "resourcesAtScene": 34,
+    "idle": {
+     "n": 0,
+     "median": null,
+     "p95": null,
+     "p99": null,
+     "over50": 0,
+     "max": null
+    },
+    "renderer": {
+     "frame": 384,
+     "calls": 109,
+     "triangles": 225506,
+     "points": 0,
+     "lines": 0,
+     "geometries": 86,
+     "textures": 54,
+     "programs": 44
+    }
+   },
+   "errors": []
+  },
+  {
+   "name": "freeze/resume and two context losses",
+   "result": "pass",
+   "evidence": {
+    "before": [
+     21.366063158234105,
+     2.6908227901880717,
+     -32.54553332361967
+    ],
+    "after": [
+     21.231302233065417,
+     2.6908227901880712,
+     -32.76678979538178
+    ],
+    "restoredOnce": true,
+    "fallback": {
+     "ids": [
+      "meet",
+      "planner",
+      "organize",
+      "split",
+      "photos",
+      "chat",
+      "everyday",
+      "how-it-works",
+      "who-its-for",
+      "faq",
+      "download"
+     ],
+     "stores": [
+      "https://apps.apple.com/us/app/tripsil/id6760128801",
+      "https://play.google.com/store/apps/details?id=com.ballphin.tripsil"
+     ],
+     "models": 1
+    }
+   },
+   "errors": []
+  }
+ ]
+}

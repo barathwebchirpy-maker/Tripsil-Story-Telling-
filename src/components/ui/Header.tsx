@@ -228,7 +228,7 @@ export default function Header({ standard = false }: { standard?: boolean }) {
         ref={panel}
         inert={!menu}
         aria-hidden={!menu}
-        className={`absolute inset-x-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-navy/10 bg-white px-4 pb-6 pt-3 shadow-[0_24px_40px_-24px_rgba(27,51,94,0.35)] transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none lg:hidden ${
+        className={`absolute inset-x-0 top-full z-20 max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-navy/10 bg-white px-4 pb-6 pt-3 shadow-[0_24px_40px_-24px_rgba(27,51,94,0.35)] transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none lg:hidden ${
           menu ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-2 opacity-0"
         }`}
       >

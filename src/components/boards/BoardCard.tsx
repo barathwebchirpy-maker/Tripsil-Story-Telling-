@@ -1,19 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import type { Feature } from "@/journey/config";
 import { journey } from "@/journey/controller";
 import { CompactComposition, Composition, PREVIEW_SRC } from "./boardContent";
 import { useViewportMode } from "@/journey/viewport";
+import { drawPixels, pixelDuration } from "./pixels";
+import { markJourney } from "@/journey/diagnostics";
 
 /** Pixel size of the card; FeatureBoards converts this to world units. */
 export const BOARD_PX = { width: 1000, height: 600 };
-
-/** Modern display activation (not retro pixel art): ~31 px blocks resolving into the UI. */
-const COLS = 32;
-const ROWS = 19;
-const CELL_TONES = ["#ffffff", "#d6eaff", "#a9d6ff", "#8CCBFF", "#5aa2ff"];
 
 /**
  * Times (s) from the start of the presentation (one clock with the side typography in FeatureStop:
@@ -23,6 +20,7 @@ export const ACTIVATION = { blue: 1.2, pixels: 1.75, content: 2.2 } as const;
 
 interface Props {
   feature: Feature;
+  prepare?: boolean;
   /** Card is up on the roadside (fade-in over the pre-rendered face texture). */
   shown: boolean;
   /** The car is presenting this board. */
@@ -51,28 +49,43 @@ const MEET_SPREAD = [
  * boards 02–07 show their static completed composition until their motion is approved (Stage 3).
  * Exit returns the surface to its inactive state.
  */
-export default function BoardCard({ feature, shown, presenting, reduced, onActivate }: Props) {
+export default function BoardCard({ feature, shown, presenting, reduced, onActivate, prepare = true }: Props) {
   const blue = useRef<HTMLDivElement>(null);
   const sweep = useRef<HTMLDivElement>(null);
-  const grid = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLCanvasElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
   const wasPresenting = useRef(false);
-  const cells = useMemo(() => {
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    return Array.from({ length: COLS * ROWS }, () => CELL_TONES[Math.floor(rnd() * CELL_TONES.length)]);
-  }, []);
   // Stage 8: phones / tablets / short landscape show complete product modules at a readable scale.
   const vp = useViewportMode();
   const compact = vp.compact;
   const animated = feature.widget === "meet" && !compact;
+  const [assetsSettled, setAssetsSettled] = useState(false);
+  useEffect(() => {
+    if (!prepare) return;
+    let active = true;
+    const images = Array.from(content.current?.querySelectorAll("img") ?? []);
+    const finish = () => { if (active) setAssetsSettled(true); };
+    // Keep the neutral face readable if optional images are late. A failed thumbnail cannot
+    // hold the journey; the remaining product UI and semantic copy are independent DOM.
+    const limit = setTimeout(finish, 1200);
+    Promise.allSettled(images.map(img => { img.loading = "eager"; return img.decode(); })).then(results => {
+      if (!active) return;
+      clearTimeout(limit);
+      markJourney("board-assets-" + (results.some(r => r.status === "rejected") ? "partial-" : "ready-") + feature.id);
+      finish();
+    });
+    return () => { active = false; clearTimeout(limit); };
+  }, [feature.id, compact, vp.modules, prepare]);
 
   useEffect(() => {
-    const cellEls = grid.current ? Array.from(grid.current.children) : [];
+    const ctx = grid.current?.getContext("2d");
+    const pixel = { time: 0 };
+    const phase = (value: "pixel" | "demo" | "hold") => journey.setFeaturePhase(value, feature.id);
     const root = content.current;
     const q = (sel: string) => (root ? Array.from(root.querySelectorAll(sel)) : []);
     tl.current?.kill();
+    ctx?.clearRect(0, 0, 500, 300);
 
     const settleComplete = () => {
       const cms = q(".cm-item");
@@ -84,18 +97,18 @@ export default function BoardCard({ feature, shown, presenting, reduced, onActiv
     };
 
     if (presenting) {
+      if (!assetsSettled) return;
       wasPresenting.current = true;
-      if (reduced) {
+      if (reduced || journey.getSnapshot().featurePhase === "hold") {
         // Simplified reveal: blue surface and the completed composition, no sweep / blocks / motion.
         gsap.set(blue.current, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 });
         gsap.set(content.current, { opacity: 1 });
         settleComplete();
-        journey.setFeaturePhase("hold");
+        phase("hold");
         return;
       }
       gsap.set(blue.current, { clipPath: "inset(0% 100% 0% 0%)", opacity: 1 });
       gsap.set(sweep.current, { xPercent: -120, opacity: 0 });
-      gsap.set(cellEls, { opacity: 0 });
       gsap.set(content.current, { opacity: 0 });
       if (animated) {
         q(".meet-card").forEach((el, i) => gsap.set(el, { ...MEET_SPREAD[i], opacity: 0, transformOrigin: "50% 50%" }));
@@ -110,29 +123,28 @@ export default function BoardCard({ feature, shown, presenting, reduced, onActiv
         .to(sweep.current, { xPercent: 260, duration: 0.75, ease: "power1.inOut" }, ACTIVATION.blue + 0.15)
         .to(sweep.current, { opacity: 0, duration: 0.2 }, ACTIVATION.blue + 0.7)
         // 2. Blocks activate from the centre and resolve away (~0.5 s); the UI is sharp beneath.
-        .call(() => journey.setFeaturePhase("pixel"), [], ACTIVATION.pixels)
-        .to(cellEls, { opacity: 0.8, duration: 0.12, ease: "none", stagger: { grid: [ROWS, COLS], from: "center", amount: 0.22 } }, ACTIVATION.pixels)
-        .set(content.current, { opacity: 1 }, ACTIVATION.pixels + 0.2)
-        .to(cellEls, { opacity: 0, duration: 0.14, ease: "none", stagger: { grid: [ROWS, COLS], from: "random", amount: 0.26 } }, ACTIVATION.pixels + 0.22);
+        .call(() => phase("pixel"), [], ACTIVATION.pixels)
+        .to(pixel, { time: pixelDuration, duration: pixelDuration, ease: "none", onUpdate: () => { if (ctx) drawPixels(ctx, pixel.time); } }, ACTIVATION.pixels)
+        .set(content.current, { opacity: 1 }, ACTIVATION.pixels + 0.2);
 
       if (animated) {
         // 3. Board 01 "Four become one" (§6): four capability crops appear (0–1 s), converge into the
         //    composition (1–2.3 s) as the genuine Home screen rises in the centre (2.3–3.5 s).
-        t.call(() => journey.setFeaturePhase("demo"), [], C)
+        t.call(() => phase("demo"), [], C)
           .to(q(".meet-card"), { opacity: 1, duration: 0.45, ease: "power2.out", stagger: 0.18 }, C)
           .to(q(".meet-card"), { x: 0, y: 0, rotation: 0, scale: 1, duration: 1.2, ease: "power3.inOut", stagger: 0.06 }, C + 1.0)
           .to(q(".meet-home"), { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power3.out" }, C + 2.2)
           .to(q(".meet-caption"), { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, C + 2.9)
-          .call(() => journey.setFeaturePhase("hold"), [], C + 3.5);
+          .call(() => phase("hold"), [], C + 3.5);
       } else if (compact) {
         // Compact: the modules rise in one after another (same easing language), then hold.
         const mods = q(".cm-item");
         gsap.set(mods, { opacity: 0, y: 22 });
-        t.call(() => journey.setFeaturePhase("demo"), [], C - 0.25)
+        t.call(() => phase("demo"), [], C - 0.25)
           .to(mods, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.16 }, C - 0.25)
-          .call(() => journey.setFeaturePhase("hold"), [], C + 0.7);
+          .call(() => phase("hold"), [], C + 0.7);
       } else {
-        t.call(() => journey.setFeaturePhase("hold"), [], C);
+        t.call(() => phase("hold"), [], Math.max(C, ACTIVATION.pixels + pixelDuration));
       }
       tl.current = t;
       return;
@@ -143,10 +155,9 @@ export default function BoardCard({ feature, shown, presenting, reduced, onActiv
     // Exit: composition and blue surface retract back to the neutral board.
     const t = gsap.timeline();
     t.to(content.current, { opacity: 0, duration: reduced ? 0 : 0.3, ease: "power1.in" }, 0)
-      .to(cellEls, { opacity: 0, duration: 0.1 }, 0)
       .to(blue.current, { opacity: 0, duration: reduced ? 0 : 0.4, ease: "power1.inOut" }, reduced ? 0 : 0.15);
     tl.current = t;
-  }, [presenting, reduced, animated, compact]);
+  }, [presenting, reduced, animated, compact, feature.id, assetsSettled]);
 
   useEffect(() => () => void tl.current?.kill(), []);
 
@@ -178,18 +189,9 @@ export default function BoardCard({ feature, shown, presenting, reduced, onActiv
         />
       </div>
       <div ref={content} className="absolute inset-0 opacity-0">
-        {compact ? <CompactComposition widget={feature.widget} k={vp.k} count={vp.modules} /> : <Composition widget={feature.widget} />}
+        {prepare && (compact ? <CompactComposition widget={feature.widget} k={vp.k} count={vp.modules} /> : <Composition widget={feature.widget} />)}
       </div>
-      <div
-        ref={grid}
-        aria-hidden
-        className="pointer-events-none absolute inset-0 grid"
-        style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)` }}
-      >
-        {cells.map((c, i) => (
-          <span key={i} className="m-[1px] rounded-[2px]" style={{ background: c, opacity: 0 }} />
-        ))}
-      </div>
+      <canvas ref={grid} width={500} height={300} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
     </article>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import type { WidgetKind } from "@/journey/config";
+import { COMPACT_MODULE, type WidgetKind } from "@/journey/config";
 import { ASSETS } from "@/assets";
 import {
   APP,
@@ -963,7 +963,7 @@ function BigBubble({ from, text }: { from?: Friend; text: string }) {
  * priority: the first is always shown, the second when the board is wide enough (tablets).
  * Every module is a complete card that fits its 340 × 210 box — nothing is cropped.
  */
-export const COMPACT_MODULE = { w: 340, h: 210, gap: 18 } as const;
+export { COMPACT_MODULE };
 
 function CM({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (

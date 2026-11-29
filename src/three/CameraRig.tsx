@@ -42,8 +42,7 @@ export default function CameraRig() {
     camera.updateProjectionMatrix();
   }, [camera, portrait]);
 
-  /** Clock time at which the live hero became ready: the orbit starts there, so frame 1 matches the preview still. */
-  const heroT0 = useRef<number | null>(null);
+  const orbit = useRef({ epoch: -1, elapsed: 0, angle: HERO_ORBIT_START }).current;
   const v = useMemo(
     () => ({
       pos: new Vector3(),
@@ -68,20 +67,26 @@ export default function CameraRig() {
     [],
   );
 
-  useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
+  useFrame(() => {
+    const dt = journey.frameDelta;
     const s = journey.getSnapshot();
     const reduced = s.reducedMotion;
     const p = journey.progress;
-    const t = state.clock.elapsedTime;
+    const t = journey.elapsed;
 
     sampleFrame(journeyU(p), v.pos, v.tan, v.side);
     v.car.copy(v.pos).addScaledVector(v.side, LANE_OFFSET);
 
-    // Hero: the original Phase 1 slow orbit around the car (same speed), starting when the live car is ready.
-    if (heroT0.current === null && s.ready && !CAPTURE_HERO) heroT0.current = t;
-    const orbitT = heroT0.current === null ? 0 : t - heroT0.current;
-    const angle = reduced ? HERO_ORBIT_START : HERO_ORBIT_START + orbitT * 0.09;
+    if (orbit.epoch !== s.epoch) {
+      orbit.epoch = s.epoch;
+      orbit.elapsed = 0;
+      orbit.angle = HERO_ORBIT_START;
+    }
+    if (!CAPTURE_HERO && !reduced && !s.started && s.live && s.ready && s.heroIntroDone) {
+      orbit.elapsed += dt;
+      orbit.angle += 0.09 * ease(Math.min(1, orbit.elapsed / 0.95)) * dt;
+    }
+    const angle = orbit.angle;
     // Stage 8: short landscape screens (phones turned sideways) get a slightly wider hero orbit with the
     // car lower in frame, so the headline and subline sit above it instead of on it.
     const shortScreen = !portrait && size.height < 520;

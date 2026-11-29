@@ -64,6 +64,9 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
   const isFeature = useJourney((s) => s.feature === feature.id);
   const reduced = useJourney((s) => s.reducedMotion);
   const { mounted, shown } = usePresence(visible || isFeature);
+  const [keepCard, setKeepCard] = useState(false);
+  const warmedCard = useRef(false);
+  const frontSide = useRef<boolean | null>(null);
 
   // Board face texture: prepared before the board starts rising, released after it has been passed.
   const [prepared, setPrepared] = useState(false);
@@ -95,11 +98,23 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
     if (face.current) {
       const front =
         (camera.position.x - placement.position.x) * placement.normal.x + (camera.position.z - placement.position.z) * placement.normal.z > 0;
-      face.current.style.visibility = front ? "visible" : "hidden";
+      if (front !== frontSide.current) {
+        face.current.style.visibility = front ? "visible" : "hidden";
+        frontSide.current = front;
+      }
     }
     const start = feature.t - BOARD_LEAD;
     const p = journey.progress;
-    const want = journey.getSnapshot().feature === feature.id || (p > start - 0.075 && p < feature.t + BOARD_TRAIL + 0.06);
+    const snapshot = journey.getSnapshot();
+    const target = journey.destination;
+    const near = p > start - 0.075 && p < feature.t + BOARD_TRAIL + 0.06;
+    const want = snapshot.feature === feature.id || target === feature.id || near;
+    // Prepare the selected stop while driving. The detached-from-view card retains its decoded UI
+    // on revisits; only the local window of in-world face textures consumes GPU space.
+    if (!warmedCard.current && snapshot.started && (target === feature.id || (!target && (mounted || near)))) {
+      warmedCard.current = true;
+      setKeepCard(true);
+    }
     if (want !== preparedRef.current) {
       preparedRef.current = want;
       setPrepared(want);
@@ -113,7 +128,7 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
 
   return (
     <group position={placement.position} rotation-y={placement.rotationY}>
-      <group ref={lift}>
+      <group ref={lift} visible={index === 0}>
         {/* Premium mounted display: round steel columns on chamfered concrete plinths. */}
         {[-CARD_W * 0.28, CARD_W * 0.28].map((x) => (
           <group key={x} position={[x, 0, -0.34]}>
@@ -158,11 +173,11 @@ function FeatureBoard({ feature, index }: { feature: Feature; index: number }) {
         <mesh position={[0, PANEL_Y + CARD_H / 2 + FRAME + 0.024, 0.3]} rotation-x={Math.PI / 2} material={boardLedMaterial}>
           <planeGeometry args={[CARD_W * 0.88, 0.05]} />
         </mesh>
-        {mounted && (
-          <Html transform distanceFactor={DISTANCE_FACTOR} position={[0, PANEL_Y, 0.002]} zIndexRange={[20, 0]}>
+        {(keepCard || mounted || isFeature) && (
+          <Html transform distanceFactor={DISTANCE_FACTOR} position={[0, PANEL_Y, 0.002]} zIndexRange={[20, 0]} style={{ display: mounted || isFeature ? "block" : "none" }}>
             {/* data-board-card: the portal reads this element's projected screen rect to expand from it. */}
             <div ref={face} data-board-card={feature.id}>
-              <BoardCard feature={feature} shown={shown} presenting={presenting} reduced={reduced} onActivate={() => journey.focusBoard(feature.id)} />
+              <BoardCard feature={feature} shown={shown} presenting={presenting} reduced={reduced} prepare={keepCard || isFeature} onActivate={() => journey.focusBoard(feature.id)} />
             </div>
           </Html>
         )}

@@ -123,9 +123,52 @@ html.standard-view body {
 }
 .hero-mask {
   overflow: hidden;
-  /* Room for the text shadow; layout unchanged (negative margins). */
-  padding: 0.3em 1.4em;
-  margin: -0.3em -1.4em;
+  padding: 0.08em 0.45em;
+  margin: -0.08em -0.45em;
+}
+.hero-overlay {
+  --hero-header: 64px;
+  padding-top: calc(var(--hero-header) + clamp(8px, 3svh, 28px));
+  padding-bottom: max(env(safe-area-inset-bottom), clamp(16px, 6svh, 56px));
+}
+.hero-text {
+  max-width: 100%;
+  width: 100%;
+  gap: clamp(8px, 2.05svh, 19px);
+}
+#hero-logo-slot {
+  height: clamp(32px, 5.7svh, 52px);
+  aspect-ratio: 2.3;
+}
+.hero-text h1 { font-size: clamp(32px, min(5.25vw, 8.15svh), 74px); }
+.hero-subtitle { max-width: 100%; }
+.hero-text p { font-size: clamp(15px, 2.05svh, 18px); line-height: 1.48; }
+@media (min-width: 640px) {
+  .hero-subtitle { width: max-content; }
+}
+@media (min-width: 1024px) {
+  .hero-overlay { --hero-header: 72px; }
+}
+@media (max-width: 639px) and (orientation: portrait) {
+  .hero-text { gap: clamp(8px, 1.55svh, 14px); }
+  #hero-logo-slot { height: clamp(30px, 5svh, 42px); }
+  .hero-text h1 { font-size: clamp(30px, 9.7vw, 42px); }
+  .hero-subtitle { max-width: 33ch; }
+  .hero-text p { font-size: 15px; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .hero-overlay { padding-top: calc(var(--hero-header) + 5px); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .hero-text { gap: clamp(3px, 1svh, 6px); }
+  #hero-logo-slot { height: clamp(23px, 5.6svh, 34px); }
+  .hero-text h1 { font-size: clamp(25px, 7.4svh, 42px); }
+  .hero-text p { font-size: 14px; }
+  .hero-actions { flex-direction: row; gap: 16px; }
+  .hero-actions button { padding: 10px 20px; }
+  .hero-actions a { margin: 0; }
+}
+@media (orientation: landscape) and (max-height: 519px) {
+  .hero-actions { align-self: stretch; justify-content: space-between; }
+  .hero-actions a { max-width: 22vw; font-size: 12px; line-height: 1.25; }
 }
 /* Server-rendered hidden state (GSAP takes over after hydration) — no flash of final text. */
 .hero-reveal {

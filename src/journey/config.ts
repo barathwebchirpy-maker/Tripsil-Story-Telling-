@@ -84,6 +84,7 @@ export const CHAPTERS: Chapter[] = [
 
 /** Product demonstration shown on each board (TRIPSIL_CONTENT_MOTION_MASTER §6). */
 export type WidgetKind = "meet" | "planner" | "organize" | "split" | "photos" | "chat" | "everyday";
+export const COMPACT_MODULE = { w: 340, h: 210, gap: 18 } as const;
 
 export interface Feature {
   id: string;

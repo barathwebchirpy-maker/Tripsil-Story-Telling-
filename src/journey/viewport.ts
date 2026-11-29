@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { COMPACT_MODULE } from "@/components/boards/boardContent";
+import { COMPACT_MODULE } from "./config";
 
 /**
  * Stage 8 — one source of truth for responsive journey layout, shared by the camera (CameraRig), the

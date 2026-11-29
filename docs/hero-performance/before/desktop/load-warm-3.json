@@ -1,0 +1,1079 @@
+{
+ "env": {
+  "browser": "158.0.8127.37",
+  "os": "win32 x64",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "profile": "desktop",
+  "viewport": {
+   "width": 1920,
+   "height": 912
+  },
+  "dpr": 1,
+  "url": "http://127.0.0.1:3027/?debug"
+ },
+ "errors": [],
+ "raw": {
+  "lcp": [
+   [
+    2756,
+    "BUTTON",
+    2664
+   ],
+   [
+    2808,
+    "H1",
+    12728
+   ],
+   [
+    4844,
+    "A",
+    13502
+   ]
+  ],
+  "shifts": [],
+  "tasks": [
+   [
+    2798.7000000001863,
+    64
+   ],
+   [
+    2929.100000000093,
+    179
+   ],
+   [
+    3140.5,
+    51
+   ],
+   [
+    3192.5,
+    74
+   ],
+   [
+    3324.2000000001863,
+    69
+   ],
+   [
+    3582.9000000001397,
+    137
+   ],
+   [
+    3825.600000000093,
+    145
+   ],
+   [
+    4093.3000000000466,
+    60
+   ],
+   [
+    4317.700000000186,
+    171
+   ],
+   [
+    7255,
+    56
+   ],
+   [
+    7314.700000000186,
+    672
+   ]
+  ],
+  "states": [
+   {
+    "t": 2796.2000000001863,
+    "epoch": 0,
+    "started": false,
+    "arrived": null,
+    "id": null,
+    "phase": "idle",
+    "finale": false
+   }
+  ],
+  "frames": [
+   [
+    2696.4,
+    6.9
+   ],
+   [
+    2738.3,
+    41.9
+   ],
+   [
+    2752.3,
+    14
+   ],
+   [
+    2779.9,
+    27.6
+   ],
+   [
+    2793.8,
+    13.9
+   ],
+   [
+    2863.3,
+    69.5
+   ],
+   [
+    2870.1,
+    6.8
+   ],
+   [
+    2877.1,
+    7
+   ],
+   [
+    2884.1,
+    7
+   ],
+   [
+    2891,
+    6.9
+   ],
+   [
+    2897.9,
+    6.9
+   ],
+   [
+    2905,
+    7.1
+   ],
+   [
+    2911.9,
+    6.9
+   ],
+   [
+    2918.8,
+    6.9
+   ],
+   [
+    2925.7,
+    6.9
+   ],
+   [
+    2932.6,
+    6.9
+   ],
+   [
+    3106.5,
+    173.9
+   ],
+   [
+    3127.2,
+    20.7
+   ],
+   [
+    3266,
+    138.8
+   ],
+   [
+    3300.8,
+    34.8
+   ],
+   [
+    3321.5,
+    20.7
+   ],
+   [
+    3391.1,
+    69.6
+   ],
+   [
+    3418.9,
+    27.8
+   ],
+   [
+    3460.5,
+    41.6
+   ],
+   [
+    3502,
+    41.5
+   ],
+   [
+    3557.7,
+    55.7
+   ],
+   [
+    3717.5,
+    159.8
+   ],
+   [
+    3745.1,
+    27.6
+   ],
+   [
+    3807.6,
+    62.5
+   ],
+   [
+    3821.6,
+    14
+   ],
+   [
+    3967.4,
+    145.8
+   ],
+   [
+    3988.6,
+    21.2
+   ],
+   [
+    4029.9,
+    41.3
+   ],
+   [
+    4036.7,
+    6.8
+   ],
+   [
+    4050.6,
+    13.9
+   ],
+   [
+    4058,
+    7.4
+   ],
+   [
+    4085.5,
+    27.5
+   ],
+   [
+    4092.4,
+    6.9
+   ],
+   [
+    4099.3,
+    6.9
+   ],
+   [
+    4154.9,
+    55.6
+   ],
+   [
+    4161.9,
+    7
+   ],
+   [
+    4168.9,
+    7
+   ],
+   [
+    4175.8,
+    6.9
+   ],
+   [
+    4196.6,
+    20.8
+   ],
+   [
+    4203.6,
+    7
+   ],
+   [
+    4210.6,
+    7
+   ],
+   [
+    4217.5,
+    6.9
+   ],
+   [
+    4231.2,
+    13.7
+   ],
+   [
+    4238.3,
+    7.1
+   ],
+   [
+    4245,
+    6.7
+   ],
+   [
+    4252.2,
+    7.2
+   ],
+   [
+    4273,
+    20.8
+   ],
+   [
+    4279.9,
+    6.9
+   ],
+   [
+    4300.7,
+    20.8
+   ],
+   [
+    4307.7,
+    7
+   ],
+   [
+    4314.4,
+    6.7
+   ],
+   [
+    4488.4,
+    174
+   ],
+   [
+    4647.9,
+    159.5
+   ],
+   [
+    4682.8,
+    34.9
+   ],
+   [
+    4696.7,
+    13.9
+   ],
+   [
+    4731.5,
+    34.8
+   ],
+   [
+    4738.2,
+    6.7
+   ],
+   [
+    4787,
+    48.8
+   ],
+   [
+    4842.5,
+    55.5
+   ],
+   [
+    4898.6,
+    56.1
+   ],
+   [
+    4953.7,
+    55.1
+   ],
+   [
+    5009.2,
+    55.5
+   ],
+   [
+    5036.8,
+    27.6
+   ],
+   [
+    5064.9,
+    28.1
+   ],
+   [
+    5120.3,
+    55.4
+   ],
+   [
+    5141,
+    20.7
+   ],
+   [
+    5176,
+    35
+   ],
+   [
+    5224.5,
+    48.5
+   ],
+   [
+    5266.2,
+    41.7
+   ],
+   [
+    5314.8,
+    48.6
+   ],
+   [
+    5356.2,
+    41.4
+   ],
+   [
+    5398.1,
+    41.9
+   ],
+   [
+    5439.8,
+    41.7
+   ],
+   [
+    5481.5,
+    41.7
+   ],
+   [
+    5523,
+    41.5
+   ],
+   [
+    5558,
+    35
+   ],
+   [
+    5599.7,
+    41.7
+   ],
+   [
+    5641.2,
+    41.5
+   ],
+   [
+    5689.7,
+    48.5
+   ],
+   [
+    5724.8,
+    35.1
+   ],
+   [
+    5766.1,
+    41.3
+   ],
+   [
+    5807.7,
+    41.6
+   ],
+   [
+    5849.6,
+    41.9
+   ],
+   [
+    5891.1,
+    41.5
+   ],
+   [
+    5925.9,
+    34.8
+   ],
+   [
+    5967.5,
+    41.6
+   ],
+   [
+    6002.3,
+    34.8
+   ],
+   [
+    6044.2,
+    41.9
+   ],
+   [
+    6085.5,
+    41.3
+   ],
+   [
+    6120.5,
+    35
+   ],
+   [
+    6162,
+    41.5
+   ],
+   [
+    6203.9,
+    41.9
+   ],
+   [
+    6245.4,
+    41.5
+   ],
+   [
+    6287.1,
+    41.7
+   ],
+   [
+    6328.5,
+    41.4
+   ],
+   [
+    6363.4,
+    34.9
+   ],
+   [
+    6404.8,
+    41.4
+   ],
+   [
+    6440,
+    35.2
+   ],
+   [
+    6481.5,
+    41.5
+   ],
+   [
+    6516.3,
+    34.8
+   ],
+   [
+    6557.8,
+    41.5
+   ],
+   [
+    6592.8,
+    35
+   ],
+   [
+    6641.2,
+    48.4
+   ],
+   [
+    6682.8,
+    41.6
+   ],
+   [
+    6724.5,
+    41.7
+   ],
+   [
+    6759.2,
+    34.7
+   ],
+   [
+    6800.8,
+    41.6
+   ],
+   [
+    6835.8,
+    35
+   ],
+   [
+    6877.2,
+    41.4
+   ],
+   [
+    6912.2,
+    35
+   ],
+   [
+    6953.6,
+    41.4
+   ],
+   [
+    6995.3,
+    41.7
+   ],
+   [
+    7030.2,
+    34.9
+   ],
+   [
+    7071.9,
+    41.7
+   ],
+   [
+    7113.3,
+    41.4
+   ],
+   [
+    7154.8,
+    41.5
+   ],
+   [
+    7190.1,
+    35.3
+   ],
+   [
+    7231.7,
+    41.6
+   ],
+   [
+    7280.2,
+    48.5
+   ],
+   [
+    7981.2,
+    701
+   ],
+   [
+    8036.8,
+    55.6
+   ],
+   [
+    8071.7,
+    34.9
+   ],
+   [
+    8134.3,
+    62.6
+   ],
+   [
+    8140.9,
+    6.6
+   ],
+   [
+    8154.9,
+    14
+   ],
+   [
+    8168.8,
+    13.9
+   ],
+   [
+    8189.5,
+    20.7
+   ],
+   [
+    8231.2,
+    41.7
+   ],
+   [
+    8265.9,
+    34.7
+   ],
+   [
+    8300.9,
+    35
+   ],
+   [
+    8349.2,
+    48.3
+   ],
+   [
+    8384.2,
+    35
+   ],
+   [
+    8432.7,
+    48.5
+   ]
+  ],
+  "times": {
+   "scene": 4745.800000000047,
+   "cta": 4738.2,
+   "intro": 5227.600000000093,
+   "smooth": 8168.8
+  },
+  "entries": [
+   {
+    "url": "/_next/static/media/d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2",
+    "start": 2672.100000000093,
+    "end": 2672.100000000093,
+    "transfer": 0,
+    "encoded": 27272,
+    "decoded": 27272
+   },
+   {
+    "url": "/hero/preview-landscape.webp",
+    "start": 2672.3000000000466,
+    "end": 2677.7000000001863,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/_next/static/chunks/2d__13mfbj_ot.css",
+    "start": 2672.600000000093,
+    "end": 2672.600000000093,
+    "transfer": 0,
+    "encoded": 10186,
+    "decoded": 53599
+   },
+   {
+    "url": "/assets/logo/tripsil-logo.png",
+    "start": 2672.600000000093,
+    "end": 2682.5,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/_next/static/chunks/0wfurka9errm3.js",
+    "start": 2672.8000000000466,
+    "end": 2672.8000000000466,
+    "transfer": 0,
+    "encoded": 7327,
+    "decoded": 21947
+   },
+   {
+    "url": "/_next/static/chunks/1x26dnhe--g_l.js",
+    "start": 2673.100000000093,
+    "end": 2673.100000000093,
+    "transfer": 0,
+    "encoded": 6755,
+    "decoded": 22139
+   },
+   {
+    "url": "/_next/static/chunks/1egr3drbz0l3q.js",
+    "start": 2673.3000000000466,
+    "end": 2673.3000000000466,
+    "transfer": 0,
+    "encoded": 48590,
+    "decoded": 181867
+   },
+   {
+    "url": "/_next/static/chunks/3r-okv0vpv6lc.js",
+    "start": 2673.5,
+    "end": 2673.5,
+    "transfer": 0,
+    "encoded": 65367,
+    "decoded": 207263
+   },
+   {
+    "url": "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+    "start": 2673.600000000093,
+    "end": 2673.600000000093,
+    "transfer": 0,
+    "encoded": 3905,
+    "decoded": 9974
+   },
+   {
+    "url": "/_next/static/chunks/3qfy96eoyh-ek.js",
+    "start": 2673.600000000093,
+    "end": 2673.600000000093,
+    "transfer": 0,
+    "encoded": 3515,
+    "decoded": 13994
+   },
+   {
+    "url": "/_next/static/chunks/0y09gw_djz_e3.js",
+    "start": 2673.9000000001397,
+    "end": 2673.9000000001397,
+    "transfer": 0,
+    "encoded": 215,
+    "decoded": 215
+   },
+   {
+    "url": "/_next/static/chunks/3457yguj6aw14.js",
+    "start": 2674.3000000000466,
+    "end": 2674.3000000000466,
+    "transfer": 0,
+    "encoded": 16279,
+    "decoded": 54795
+   },
+   {
+    "url": "/_next/static/chunks/13v9_eolbo5t9.js",
+    "start": 2674.7000000001863,
+    "end": 2674.7000000001863,
+    "transfer": 0,
+    "encoded": 12379,
+    "decoded": 58792
+   },
+   {
+    "url": "/_next/static/chunks/43xd1kst5wnki.js",
+    "start": 2674.8000000000466,
+    "end": 2674.8000000000466,
+    "transfer": 0,
+    "encoded": 132737,
+    "decoded": 467246
+   },
+   {
+    "url": "/assets/env/hdri/spaichingen_hill_1k_nosun-rle.hdr",
+    "start": 2674.9000000001397,
+    "end": 2689.4000000001397,
+    "transfer": 300,
+    "encoded": 1533880,
+    "decoded": 1533880
+   },
+   {
+    "url": "/assets/car/benchmark-concept.glb",
+    "start": 2674.9000000001397,
+    "end": 2756.100000000093,
+    "transfer": 300,
+    "encoded": 2650924,
+    "decoded": 3291276
+   },
+   {
+    "url": "/icon.svg?icon.1v4ci0tow43q3.svg",
+    "start": 2783.100000000093,
+    "end": 2788.5,
+    "transfer": 539,
+    "encoded": 239,
+    "decoded": 322
+   },
+   {
+    "url": "/_next/static/chunks/0nxp6ksxvo4f5.js",
+    "start": 2793.8000000000466,
+    "end": 2793.8000000000466,
+    "transfer": 0,
+    "encoded": 380835,
+    "decoded": 1159624
+   },
+   {
+    "url": "/assets/env/road/asphalt_04_arm.webp",
+    "start": 2815.9000000001397,
+    "end": 2819,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/road/asphalt_04_color.webp",
+    "start": 2816.600000000093,
+    "end": 2819.4000000001397,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/road/asphalt_04_normal.webp",
+    "start": 2817.5,
+    "end": 2819.9000000001397,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/road/tarred_gravel_arm.webp",
+    "start": 2817.8000000000466,
+    "end": 2823.100000000093,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/road/tarred_gravel_color.webp",
+    "start": 2818.2000000001863,
+    "end": 2823.600000000093,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/road/tarred_gravel_normal.webp",
+    "start": 2818.600000000093,
+    "end": 2824.100000000093,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/terrain/grass_ground_color.webp",
+    "start": 2819,
+    "end": 2826,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/terrain/grass_ground_normal.webp",
+    "start": 2819.3000000000466,
+    "end": 2826.4000000001397,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/vegetation/leaf_spray.webp",
+    "start": 3068.3000000000466,
+    "end": 3071.8000000000466,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/vegetation/shrub_spray.webp",
+    "start": 3068.9000000001397,
+    "end": 3072.4000000001397,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/vegetation/grass_clump.webp",
+    "start": 3069.4000000001397,
+    "end": 3072.8000000000466,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/vegetation/grass_clump_b.webp",
+    "start": 3069.9000000001397,
+    "end": 3073.4000000001397,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/vegetation/bark_brown_02_color.webp",
+    "start": 3070.8000000000466,
+    "end": 3075,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/assets/env/vegetation/bark_brown_02_normal.webp",
+    "start": 3071.4000000001397,
+    "end": 3075.3000000000466,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/tripsil-ui/previews/meet.webp",
+    "start": 4479.90000000014,
+    "end": 4484.300000000047,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/tripsil-ui/previews/planner.webp",
+    "start": 4483.300000000047,
+    "end": 4486.800000000047,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/tripsil-ui/art/suitcase.webp",
+    "start": 4523.5,
+    "end": 4527.800000000047,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/tripsil-ui/art/plan.webp",
+    "start": 4524.800000000047,
+    "end": 4528.40000000014,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/tripsil-ui/photos/p3.webp",
+    "start": 4526.600000000093,
+    "end": 4531.300000000047,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/tripsil-ui/photos/p8.webp",
+    "start": 4527.300000000047,
+    "end": 4534.90000000014,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/tripsil-ui/photos/p1.webp",
+    "start": 4527.700000000186,
+    "end": 4535.40000000014,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/tripsil-ui/photos/p2.webp",
+    "start": 4527.90000000014,
+    "end": 4535.700000000186,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/tripsil-ui/photos/p6.webp",
+    "start": 4528.100000000093,
+    "end": 4536,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/tripsil-ui/photos/p7.webp",
+    "start": 4528.300000000047,
+    "end": 4536.200000000186,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   },
+   {
+    "url": "/tripsil-ui/art/wallet.webp",
+    "start": 4528.90000000014,
+    "end": 4539.90000000014,
+    "transfer": 300,
+    "encoded": 0,
+    "decoded": 0
+   }
+  ],
+  "marks": [
+   [
+    "canvas-created",
+    3108.100000000093,
+    0
+   ],
+   [
+    "vehicle-gltf-resolved",
+    3583.100000000093,
+    0
+   ],
+   [
+    "vehicle-ready",
+    4745.700000000186,
+    0
+   ],
+   [
+    "scene-compile",
+    3464.3000000000466,
+    260.80000000004657
+   ],
+   [
+    "vehicle-wheel-rigs",
+    3601.2000000001863,
+    64
+   ],
+   [
+    "texture-upload",
+    3725.100000000093,
+    583.6000000000931
+   ],
+   [
+    "vehicle-compile",
+    3785.2000000001863,
+    960.3999999999069
+   ]
+  ],
+  "stats": {
+   "frame": 1518,
+   "calls": 198,
+   "triangles": 569297,
+   "points": 0,
+   "lines": 0,
+   "geometries": 90,
+   "textures": 54,
+   "programs": 70
+  },
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "dpr": 0.95,
+  "fcp": 2756
+ },
+ "summary": {
+  "fcp": 2756,
+  "lcp": 4844,
+  "cls": 0,
+  "scene": 4745.800000000047,
+  "cta": 4738.2,
+  "intro": 5227.600000000093,
+  "smooth": 8168.8,
+  "blocking": 500,
+  "longTasks": 9,
+  "resourceBytesAtScene": 9239,
+  "resourcesAtScene": 43,
+  "idle": {
+   "n": 53,
+   "median": 41.4,
+   "p95": 55.6,
+   "p99": 701,
+   "over50": 3,
+   "max": 701
+  },
+  "renderer": {
+   "frame": 1518,
+   "calls": 198,
+   "triangles": 569297,
+   "points": 0,
+   "lines": 0,
+   "geometries": 90,
+   "textures": 54,
+   "programs": 70
+  }
+ }
+}

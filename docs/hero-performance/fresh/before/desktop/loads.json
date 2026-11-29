@@ -1,0 +1,214 @@
+{
+ "env": {
+  "browser": "158.0.8127.37",
+  "os": "win32 x64",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "profile": "desktop",
+  "viewport": {
+   "width": 1920,
+   "height": 912
+  },
+  "dpr": 1,
+  "url": "http://127.0.0.1:3031/?debug"
+ },
+ "runs": [
+  {
+   "cache": "cold",
+   "run": 1,
+   "fcp": 264,
+   "lcp": 2324,
+   "cls": 0,
+   "cta": 2274.2,
+   "intro": 2652.1999999955297,
+   "scene": 2652.6999999955297,
+   "smooth": 3927.1,
+   "blocking": 1909,
+   "longTasks": 13,
+   "resourceBytesAtScene": 8878646,
+   "resourcesAtScene": 34,
+   "idle": {
+    "n": 91,
+    "median": 34.7,
+    "p95": 48.3,
+    "p99": 1215.4,
+    "over50": 4,
+    "max": 1215.4
+   },
+   "renderer": {
+    "frame": 1698,
+    "calls": 199,
+    "triangles": 569885,
+    "points": 0,
+    "lines": 0,
+    "geometries": 90,
+    "textures": 54,
+    "programs": 80
+   }
+  },
+  {
+   "cache": "warm",
+   "run": 1,
+   "fcp": 844,
+   "lcp": 2936,
+   "cls": 0,
+   "cta": 2196.9,
+   "scene": 2797.89999999851,
+   "smooth": 2968.1,
+   "intro": 3255.2999999970198,
+   "blocking": 614,
+   "longTasks": 7,
+   "resourceBytesAtScene": 6539,
+   "resourcesAtScene": 34,
+   "idle": {
+    "n": 81,
+    "median": 34.7,
+    "p95": 48.2,
+    "p99": 104.7,
+    "over50": 4,
+    "max": 104.7
+   },
+   "renderer": {
+    "frame": 1968,
+    "calls": 199,
+    "triangles": 569885,
+    "points": 0,
+    "lines": 0,
+    "geometries": 90,
+    "textures": 54,
+    "programs": 78
+   }
+  },
+  {
+   "cache": "cold",
+   "run": 2,
+   "fcp": 268,
+   "lcp": 2268,
+   "cls": 0,
+   "cta": 2190.4,
+   "intro": 2573.3000000044703,
+   "scene": 2574.8000000044703,
+   "smooth": 3836.4,
+   "blocking": 1866,
+   "longTasks": 12,
+   "resourceBytesAtScene": 8878646,
+   "resourcesAtScene": 34,
+   "idle": {
+    "n": 95,
+    "median": 34.6,
+    "p95": 83.4,
+    "p99": 1229.1,
+    "over50": 5,
+    "max": 1229.1
+   },
+   "renderer": {
+    "frame": 1770,
+    "calls": 199,
+    "triangles": 569885,
+    "points": 0,
+    "lines": 0,
+    "geometries": 90,
+    "textures": 54,
+    "programs": 80
+   }
+  },
+  {
+   "cache": "warm",
+   "run": 2,
+   "fcp": 1072,
+   "lcp": 3224,
+   "cls": 0,
+   "cta": 2444.7,
+   "scene": 3070.60000000149,
+   "smooth": 3229.3,
+   "intro": 3979,
+   "blocking": 649,
+   "longTasks": 6,
+   "resourceBytesAtScene": 9239,
+   "resourcesAtScene": 43,
+   "idle": {
+    "n": 81,
+    "median": 34.7,
+    "p95": 41.4,
+    "p99": 145.8,
+    "over50": 1,
+    "max": 145.8
+   },
+   "renderer": {
+    "frame": 2166,
+    "calls": 199,
+    "triangles": 569885,
+    "points": 0,
+    "lines": 0,
+    "geometries": 90,
+    "textures": 54,
+    "programs": 78
+   }
+  },
+  {
+   "cache": "cold",
+   "run": 3,
+   "fcp": 268,
+   "lcp": 2260,
+   "cls": 0,
+   "cta": 2162.3,
+   "intro": 2622.10000000149,
+   "scene": 2625.60000000149,
+   "smooth": 3828.8,
+   "blocking": 744,
+   "longTasks": 13,
+   "resourceBytesAtScene": 8981906,
+   "resourcesAtScene": 43,
+   "idle": {
+    "n": 95,
+    "median": 34.6,
+    "p95": 55.8,
+    "p99": 1159.6,
+    "over50": 6,
+    "max": 1159.6
+   },
+   "renderer": {
+    "frame": 1788,
+    "calls": 199,
+    "triangles": 569885,
+    "points": 0,
+    "lines": 0,
+    "geometries": 90,
+    "textures": 54,
+    "programs": 80
+   }
+  },
+  {
+   "cache": "warm",
+   "run": 3,
+   "fcp": 1324,
+   "lcp": 3440,
+   "cls": 0,
+   "cta": 2695.7,
+   "scene": 3338.7000000029802,
+   "smooth": 3480.4,
+   "intro": 3737.7000000029802,
+   "blocking": 651,
+   "longTasks": 8,
+   "resourceBytesAtScene": 9239,
+   "resourcesAtScene": 43,
+   "idle": {
+    "n": 83,
+    "median": 34.6,
+    "p95": 41.5,
+    "p99": 90.1,
+    "over50": 2,
+    "max": 90.1
+   },
+   "renderer": {
+    "frame": 1950,
+    "calls": 199,
+    "triangles": 569885,
+    "points": 0,
+    "lines": 0,
+    "geometries": 90,
+    "textures": 54,
+    "programs": 78
+   }
+  }
+ ]
+}

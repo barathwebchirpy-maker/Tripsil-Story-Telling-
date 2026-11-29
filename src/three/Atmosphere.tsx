@@ -123,6 +123,7 @@ export default function Atmosphere() {
   }, [scene, fog]);
 
   const tmp = useMemo(() => ({ pos: new Vector3(), tan: new Vector3(), side: new Vector3(), off: new Vector3() }), []);
+  const shadow = useRef({ progress: -1, tick: 0 });
 
   useFrame((state) => {
     const m = environmentMix(journey.progress);
@@ -149,6 +150,15 @@ export default function Atmosphere() {
     tmp.off.lerpVectors(SUN_A, SUN_B, m);
     u.uSunDir.value.copy(tmp.off).normalize();
     if (sun.current) {
+      const cache = shadow.current;
+      const moved = journey.progress !== cache.progress;
+      // The sun follows the vehicle. At rest only the gentle foliage wind changes the shadow.
+      sun.current.shadow.autoUpdate = false;
+      if (moved || state.clock.elapsedTime - cache.tick >= 0.12 || !sun.current.shadow.map) {
+        sun.current.shadow.needsUpdate = true;
+        cache.progress = journey.progress;
+        cache.tick = state.clock.elapsedTime;
+      }
       sun.current.position.copy(tmp.pos).add(tmp.off);
       sunTarget.position.copy(tmp.pos);
       sun.current.target = sunTarget;

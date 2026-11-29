@@ -11,7 +11,8 @@ import { StoreButtons } from "./home/ui";
  * scrolling document — no WebGL needed. Used when the visitor chooses "standard page", when WebGL is
  * unavailable, and as the reading-first alternative. Chapter ids double as deep-link anchors.
  */
-export default function StandardHome({ reason }: { reason: "chosen" | "no-webgl" }) {
+export type StandardReason = "chosen" | "no-webgl" | "unavailable";
+export default function StandardHome({ reason }: { reason: StandardReason }) {
   useEffect(() => {
     document.documentElement.classList.add("standard-view");
     const onDownload = () => document.getElementById("download")?.scrollIntoView({ behavior: "smooth" });
@@ -36,7 +37,7 @@ export default function StandardHome({ reason }: { reason: "chosen" | "no-webgl"
           </p>
           <StoreButtons className="mt-10 justify-center" />
           <p className="mt-8 text-[14px] font-medium text-navy/55">
-            {reason === "no-webgl" ? "The cinematic journey needs WebGL, which isn't available here — this is the full homepage." : "You're viewing the standard homepage."}{" "}
+            {reason === "unavailable" ? "The 3D journey couldn’t open. Explore all seven features here." : reason === "no-webgl" ? "The cinematic journey needs WebGL, which isn't available here — this is the full homepage." : "You're viewing the standard homepage."}{" "}
             {reason === "chosen" && (
               <a href="/" className="font-semibold text-blue underline-offset-4 hover:underline">
                 Take the cinematic journey instead
@@ -45,11 +46,11 @@ export default function StandardHome({ reason }: { reason: "chosen" | "no-webgl"
           </p>
         </div>
       </section>
-      <main>
+      <div>
         {/* Stage 8: the seven approved feature boards (same copy and product modules as the journey). */}
         <FeatureSections />
         <Finale />
-      </main>
+      </div>
     </div>
   );
 }

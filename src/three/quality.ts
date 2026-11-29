@@ -12,23 +12,15 @@ export type Quality = "high" | "medium" | "low";
 export const QualityContext = createContext<Quality>("high");
 export const useQuality = () => useContext(QualityContext);
 
-/** Integrated / mobile GPUs start one tier lower (high = AO + MSAA is sized for discrete GPUs). */
-function isModestGpu() {
-  try {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    const ext = gl?.getExtension("WEBGL_debug_renderer_info");
-    const name = (ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "").toLowerCase();
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return /intel|uhd|iris|mali|adreno|powervr|swiftshader|llvmpipe|microsoft basic/.test(name);
-  } catch {
-    return false;
-  }
-}
-
-export function initialQuality(): Quality {
+export function preferredQuality(gl?: WebGLRenderingContext | WebGL2RenderingContext): Quality {
   const forced = new URLSearchParams(window.location.search).get("quality");
   if (forced === "low" || forced === "medium" || forced === "high") return forced;
-  return window.innerWidth < 768 || isModestGpu() ? "medium" : "high";
+  if (!gl) return "medium";
+  const ext = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)).toLowerCase() : "";
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  if (/swiftshader|llvmpipe|microsoft basic/.test(name) || (memory && memory <= 2) || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 8192) return "low";
+  return name && !/intel|uhd|iris|mali|adreno|powervr/.test(name) && (navigator.hardwareConcurrency || 4) >= 6 ? "high" : "medium";
 }
 
 export const lowerQuality = (q: Quality): Quality => (q === "high" ? "medium" : "low");

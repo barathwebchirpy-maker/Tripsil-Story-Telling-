@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { Group, HalfFloatType, PCFShadowMap, WebGLRenderTarget, type Material, type Mesh, type Object3D, type Texture } from "three";
+import { Group, PCFShadowMap } from "three";
 import { journey } from "@/journey/controller";
 import { useJourney } from "@/journey/useJourney";
 import { ASSETS } from "@/assets";
@@ -13,14 +13,15 @@ import JourneyDriver from "./JourneyDriver";
 import Atmosphere from "./Atmosphere";
 import Road from "./Road";
 import Landscape from "./Landscape";
-import CafeScenery from "./CafeScenery";
+import CafeScenery, { CafeLight } from "./CafeScenery";
 import FeatureBoards from "./FeatureBoards";
 import Car, { vehicleSpec } from "./Car";
 import CameraRig from "./CameraRig";
 import FocusBlur from "./FocusBlur";
-import { QualityContext, initialQuality, lowerQuality, type Quality } from "./quality";
+import { QualityContext, preferredQuality, lowerQuality, type Quality } from "./quality";
 import BenchmarkVegetation from "./BenchmarkVegetation";
-import { warmPrograms, yieldToBrowser } from "./warm";
+import { compileVisible, uploadTextures, warmPrograms } from "./warm";
+import { markJourney } from "@/journey/diagnostics";
 import { MOBILE } from "./device";
 import RenderGuard from "./RenderGuard";
 
@@ -50,15 +51,20 @@ const DEBUG = typeof window !== "undefined" && new URLSearchParams(window.locati
  * is ready and the browser is idle (or the journey starts), so the first screen compiles and uploads less.
  */
 function useDeferredScenery() {
-  const ready = useJourney((s) => s.ready);
+  const ready = useJourney((s) => s.live);
   const started = useJourney((s) => s.started);
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (on || !ready) return;
     if (started) return setOn(true);
-    const idle = "requestIdleCallback" in window;
-    const id = idle ? window.requestIdleCallback(() => setOn(true), { timeout: 2500 }) : window.setTimeout(() => setOn(true), 1200);
-    return () => (idle ? window.cancelIdleCallback(id) : clearTimeout(id));
+    // A prepared vehicle can precede the first presented frame by hundreds of milliseconds.
+    // Keep distant scenery out of that critical window, including the poster handoff.
+    let idle = 0;
+    const timer = window.setTimeout(() => {
+      if ("requestIdleCallback" in window) idle = window.requestIdleCallback(() => setOn(true), { timeout: 1800 });
+      else setOn(true);
+    }, 1800);
+    return () => { clearTimeout(timer); if (idle) window.cancelIdleCallback(idle); };
   }, [ready, started, on]);
   return on;
 }
@@ -100,14 +106,34 @@ function targetDpr(q: Quality, factor: number) {
  * Applies adaptive-resolution changes INSIDE the render loop (right before the frame renders), so the
  * canvas resize and the new frame land in the same browser frame — no one-frame blank canvas flash.
  */
-function AdaptiveDpr({ quality, factorRef }: { quality: Quality; factorRef: React.MutableRefObject<number> }) {
+function AdaptiveDpr({ quality, change }: { quality: Quality; change: (quality: Quality) => void }) {
   const setDpr = useThree((s) => s.setDpr);
-  const current = useRef(0);
-  useFrame(() => {
-    const target = targetDpr(quality, factorRef.current);
-    if (Math.abs(target - current.current) > 0.01) {
-      current.current = target;
-      setDpr(target);
+  const gl = useThree(s => s.gl);
+  const sample = useRef({ factor: quality === "medium" ? 0.6 : 1, frames: 0, slow: 0, fast: 0, seconds: 0, fastWindows: 0, cooldown: 0, dpr: 0 }).current;
+  useFrame((_, dt) => {
+    const target = targetDpr(quality, sample.factor);
+    if (sample.dpr !== target) { setDpr(target); sample.dpr = target; }
+    if (!journey.getSnapshot().live || document.hidden || dt <= 0 || dt > 0.35) return;
+    sample.cooldown = Math.max(0, sample.cooldown - dt);
+    sample.frames++;
+    sample.seconds += dt;
+    if (dt > 1/33) sample.slow++;
+    if (dt < 1/53) sample.fast++;
+    if (sample.seconds < 2.5 || sample.frames < 24) return;
+    const slow = sample.slow / sample.frames > 0.55;
+    sample.fastWindows = sample.fast / sample.frames > 0.9 ? sample.fastWindows + 1 : 0;
+    sample.frames = sample.seconds = sample.fast = sample.slow = 0;
+    const s = journey.getSnapshot();
+    if (sample.cooldown || (s.feature && s.featurePhase !== "hold") || journey.destination) return;
+    if (slow) {
+      if (sample.factor > 0) sample.factor = Math.max(0, sample.factor - 0.35);
+      else if (quality !== "low") { change(lowerQuality(quality)); sample.factor = 0.35; }
+      sample.cooldown = 3;
+    } else if (sample.fastWindows >= 3) {
+      if (sample.factor < 1) sample.factor = Math.min(1, sample.factor + 0.2);
+      else if (quality !== preferredQuality(gl.getContext())) change(quality === "low" ? "medium" : "high");
+      sample.fastWindows = 0;
+      sample.cooldown = 6;
     }
   }, -2);
   return null;
@@ -132,27 +158,8 @@ function ShaderWarmup({ onWarm }: { onWarm: () => void }) {
         // The scene is drawn into the post-processing buffer, not the screen: three picks different shader
         // variants for render targets (no tone mapping, linear output). Compile under the same condition,
         // otherwise every real program is new on the first frame (measured: 2 s stall).
-        const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
-        gl.setRenderTarget(target);
-        // Build programs mesh by mesh, yielding ~every 40 ms (no single long task)...
-        const meshes: Object3D[] = [];
-        scene.traverseVisible((o) => {
-          if ((o as Mesh).isMesh) meshes.push(o);
-        });
-        let slice = performance.now();
-        for (const m of meshes) {
-          if (!alive) return;
-          gl.compile(m, camera, scene);
-          if (performance.now() - slice > 40) {
-            await yieldToBrowser();
-            slice = performance.now();
-          }
-        }
-        // ...wait (non-blocking, KHR_parallel_shader_compile) until every program has linked...
-        await gl.compileAsync(scene, camera);
-        gl.setRenderTarget(null);
-        target.dispose();
-        // ...then read uniform tables in chunks, so the first frame does not stall on them.
+        markJourney("shaders-begin");
+        await compileVisible(gl, scene, camera, scene, isAlive);
         await warmPrograms(gl, isAlive);
       } catch {
         /* fall back to on-demand compilation */
@@ -161,32 +168,23 @@ function ShaderWarmup({ onWarm }: { onWarm: () => void }) {
       performance.measure("scene-compile", { start: t0, end: performance.now() });
       // Upload textures to the GPU one per task (instead of all inside the first frame).
       const t1 = performance.now();
-      const seen = new Set<string>();
-      const textures: Texture[] = [];
-      scene.traverse((o) => {
-        const mats = (o as Mesh).material ? ([] as Material[]).concat((o as Mesh).material as Material | Material[]) : [];
-        for (const m of mats)
-          for (const v of Object.values(m)) {
-            const t = v as Texture | null;
-            if (t && t.isTexture && !seen.has(t.uuid) && t.image && (t.image as { width?: number }).width) {
-              seen.add(t.uuid);
-              textures.push(t);
-            }
-          }
-      });
-      for (const t of textures) {
-        if (!alive) return;
-        gl.initTexture(t);
-        await yieldToBrowser();
-      }
+      await uploadTextures(gl, scene, isAlive);
+      if (!alive) return;
       performance.measure("texture-upload", { start: t1, end: performance.now() });
       onWarm();
-      requestAnimationFrame(() => requestAnimationFrame(() => journey.markLive()));
     })();
     return () => {
       alive = false;
     };
   }, [gl, scene, camera, onWarm]);
+  const frames = useRef(0);
+  useFrame(() => {
+    const s = journey.getSnapshot();
+    if (!s.live && s.ready && ++frames.current >= 2) {
+      journey.markLive();
+      markJourney("hero-ready");
+    }
+  });
   return null;
 }
 
@@ -204,13 +202,7 @@ function WarmMount({ children }: { children: React.ReactNode }) {
     // compileAsync walks visible objects: compile a visible proxy root of the hidden group's children.
     const proxy = new Group();
     proxy.children = g.children;
-    const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
-    const previous = gl.getRenderTarget();
-    gl.setRenderTarget(target);
-    const compiling = gl.compileAsync(proxy, camera, scene);
-    gl.setRenderTarget(previous);
-    target.dispose();
-    compiling
+    compileVisible(gl, proxy, camera, scene, () => alive)
       .then(() => warmPrograms(gl, () => alive))
       .catch(() => {})
       .finally(() => {
@@ -224,22 +216,23 @@ function WarmMount({ children }: { children: React.ReactNode }) {
 }
 
 export default function Scene() {
-  const [quality, setQuality] = useState<Quality>(initialQuality);
+  const [quality, setQuality] = useState<Quality>(() => preferredQuality());
+  const [startDpr] = useState(() => targetDpr(quality, quality === "medium" ? 0.6 : 1));
   const deferred = useDeferredScenery();
   // Render loop is held from the very first frame until shaders are compiled (see ShaderWarmup);
   // React state so a later Canvas re-render can never re-freeze it.
   const [frameloop, setFrameloop] = useState<"never" | "always">("never");
   const onWarm = useCallback(() => setFrameloop("always"), []);
-  const factorRef = useRef(1);
   return (
     <Canvas
       shadows={{ type: PCFShadowMap }}
-      dpr={targetDpr(quality, 1)}
+      dpr={startDpr}
       frameloop={frameloop}
       camera={{ fov: 40, near: 0.3, far: 3000, position: [6, 2, 8] }}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
       // With a GLB vehicle the Car marks the journey ready once the model is prepared (see Car.tsx).
       onCreated={({ gl }) => {
+        setQuality(preferredQuality(gl.getContext()));
         performance.mark("canvas-created");
         // Synchronous link-status queries (three's shader error checks) defeat parallel shader compilation:
         // measured 0.8 s of main-thread stalls. Development builds keep them for diagnostics.
@@ -248,27 +241,12 @@ export default function Scene() {
       }}
       style={{ touchAction: "none" }}
     >
-      <PerformanceMonitor
-        factor={1}
-        step={0.25}
-        flipflops={6}
-        onChange={({ factor: f }) => {
-          factorRef.current = f; // applied by <AdaptiveDpr /> inside the frame loop
-        }}
-        onDecline={() => {
-          // Resolution already at the floor → give up a tier, and restart its resolution at the top.
-          if (factorRef.current <= 0.01) {
-            setQuality(lowerQuality);
-            factorRef.current = 1;
-          }
-        }}
-        onFallback={() => setQuality("low")}
-      />
-      <AdaptiveDpr quality={quality} factorRef={factorRef} />
+      <AdaptiveDpr quality={quality} change={setQuality} />
       <QualityContext.Provider value={quality}>
         {/* Driver first: every other frame callback reads the values it updates. */}
         <JourneyDriver />
         <Atmosphere />
+        <CafeLight />
         <Road />
         <Landscape />
         {deferred && (

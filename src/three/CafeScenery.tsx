@@ -71,6 +71,18 @@ const parkedPaint = {
 };
 
 const CAFE_U = journeyU(CAFE_T);
+const cafePosition = placeAt(CAFE_U, CAFE_LATERAL);
+const cafeYaw = facingRoad(CAFE_U, 1);
+
+/** Keep the light count stable while the distant café geometry is prepared. Adding even an
+ * unlit point light later changes the shader program of every lit material in the scene. */
+export function CafeLight() {
+  const light = useRef<PointLight>(null);
+  useFrame(() => { if (light.current) light.current.intensity = environmentMix(journey.progress) * 60; });
+  return <group position={cafePosition} rotation-y={cafeYaw}>
+    <pointLight ref={light} position={[0, 3.2, 4.5]} color="#ffc68f" distance={34} decay={2} intensity={0} />
+  </group>;
+}
 
 function Table({ x, z, parasol }: { x: number; z: number; parasol?: boolean }) {
   return (
@@ -117,12 +129,6 @@ function Table({ x, z, parasol }: { x: number; z: number; parasol?: boolean }) {
  * Local +Z faces the road.
  */
 export default function CafeScenery() {
-  const light = useRef<PointLight>(null);
-  const transform = useMemo(() => {
-    const p = placeAt(CAFE_U, CAFE_LATERAL);
-    return { position: [p.x, p.y, p.z] as [number, number, number], rotationY: facingRoad(CAFE_U, 1) };
-  }, []);
-
   const geo = useMemo(
     () => ({
       slat: new BoxGeometry(0.08, 3.5, 0.12).translate(0, 2.05, 0),
@@ -153,12 +159,8 @@ export default function CafeScenery() {
     return { slats, bulbs, shrubs, bays, cypress, bollards };
   }, []);
 
-  useFrame(() => {
-    if (light.current) light.current.intensity = environmentMix(journey.progress) * 60;
-  });
-
   return (
-    <group position={transform.position} rotation-y={transform.rotationY}>
+    <group position={cafePosition} rotation-y={cafeYaw}>
       {/* Ground: gravel forecourt + car park with bay markings */}
       <mesh rotation-x={-Math.PI / 2} position={[1, 0.02, 5]} material={gravelMaterial} receiveShadow>
         <planeGeometry args={[40, 26]} />
@@ -238,7 +240,6 @@ export default function CafeScenery() {
         </mesh>
       ))}
       <Instanced geometry={geo.bulb} material={bulbMaterial} items={items.bulbs} />
-      <pointLight ref={light} position={[0, 3.2, 4.5]} color="#ffc68f" distance={34} decay={2} intensity={0} />
 
       {/* Planters along the terrace edge */}
       {[-5.6, 5.6].map((x) => (

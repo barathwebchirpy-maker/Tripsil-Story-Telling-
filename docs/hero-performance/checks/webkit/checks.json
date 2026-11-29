@@ -1,0 +1,72 @@
+{
+ "env": {
+  "browser": "26.5",
+  "os": "win32 x64",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "profile": "mobile",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "dpr": 2,
+  "url": "http://127.0.0.1:3033/?debug"
+ },
+ "engine": "webkit",
+ "checks": [
+  {
+   "name": "standard entry",
+   "result": "pass",
+   "evidence": {
+    "ids": [
+     "meet",
+     "planner",
+     "organize",
+     "split",
+     "photos",
+     "chat",
+     "everyday",
+     "how-it-works",
+     "who-its-for",
+     "faq",
+     "download"
+    ],
+    "stores": [
+     "https://apps.apple.com/us/app/tripsil/id6760128801",
+     "https://play.google.com/store/apps/details?id=com.ballphin.tripsil"
+    ],
+    "models": 0
+   },
+   "errors": []
+  },
+  {
+   "name": "reduced motion, header, logo and viewport",
+   "result": "pass",
+   "evidence": {
+    "holds": [
+     "planner",
+     "split",
+     "photos"
+    ],
+    "heroReturned": true,
+    "touch": false
+   },
+   "errors": []
+  },
+  {
+   "name": "normal motion, retarget and seven readable holds",
+   "result": "pass",
+   "evidence": {
+    "holds": [
+     "meet",
+     "planner",
+     "organize",
+     "split",
+     "photos",
+     "chat",
+     "everyday"
+    ]
+   },
+   "errors": []
+  }
+ ]
+}

@@ -44,7 +44,7 @@ export default function HeroPreview() {
   }, [ready, live, fading]);
   useEffect(() => {
     if (!fading) return;
-    const t = setTimeout(() => setGone(true), 900);
+    const t = setTimeout(() => setGone(true), 400);
     return () => clearTimeout(t);
   }, [fading]);
 
@@ -52,9 +52,12 @@ export default function HeroPreview() {
   return (
     <picture
       aria-hidden
-      className={`pointer-events-none fixed inset-0 z-[5] transition-opacity duration-700 ease-out ${fading ? "opacity-0" : "opacity-100"}`}
+      className={`pointer-events-none fixed inset-0 z-[5] transition-opacity duration-300 ease-out ${fading ? "opacity-0" : "opacity-100"}`}
     >
-      <source media="(orientation: portrait)" srcSet={HERO_PREVIEW.portrait} />
+      <source media="(max-height: 519px) and (min-aspect-ratio: 9/10)" srcSet="/hero/preview-short.webp" />
+      <source media="(min-aspect-ratio: 16/9)" srcSet="/hero/preview-wide.webp" />
+      <source media="(min-aspect-ratio: 47/100) and (max-aspect-ratio: 899/1000)" srcSet="/hero/preview-tablet.webp" />
+      <source media="(max-aspect-ratio: 47/100)" srcSet={HERO_PREVIEW.portrait} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img ref={img} src={HERO_PREVIEW.landscape} alt="" fetchPriority="high" decoding="sync" className="h-full w-full object-cover" />
     </picture>

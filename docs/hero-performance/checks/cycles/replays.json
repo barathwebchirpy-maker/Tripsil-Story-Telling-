@@ -1,0 +1,101 @@
+{
+ "env": {
+  "browser": "158.0.8127.37",
+  "os": "win32 x64",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "profile": "mobile",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "dpr": 2,
+  "url": "http://127.0.0.1:3033/?debug"
+ },
+ "errors": [],
+ "results": [
+  {
+   "i": 1,
+   "stops": [
+    "meet",
+    "planner",
+    "organize",
+    "split",
+    "photos",
+    "chat",
+    "everyday"
+   ],
+   "memory": {
+    "documents": 1,
+    "nodes": 665,
+    "jsEventListeners": 1444
+   },
+   "heap": 23853108,
+   "renderer": {
+    "frame": 113478,
+    "calls": 109,
+    "triangles": 225506,
+    "points": 0,
+    "lines": 0,
+    "geometries": 302,
+    "textures": 55,
+    "programs": 58
+   }
+  },
+  {
+   "i": 2,
+   "stops": [
+    "meet",
+    "planner",
+    "organize",
+    "split",
+    "photos",
+    "chat",
+    "everyday"
+   ],
+   "memory": {
+    "documents": 1,
+    "nodes": 671,
+    "jsEventListeners": 1444
+   },
+   "heap": 24555200,
+   "renderer": {
+    "frame": 229884,
+    "calls": 109,
+    "triangles": 225506,
+    "points": 0,
+    "lines": 0,
+    "geometries": 302,
+    "textures": 55,
+    "programs": 58
+   }
+  },
+  {
+   "i": 3,
+   "stops": [
+    "meet",
+    "planner",
+    "organize",
+    "split",
+    "photos",
+    "chat",
+    "everyday"
+   ],
+   "memory": {
+    "documents": 1,
+    "nodes": 671,
+    "jsEventListeners": 1444
+   },
+   "heap": 25231832,
+   "renderer": {
+    "frame": 346884,
+    "calls": 109,
+    "triangles": 225506,
+    "points": 0,
+    "lines": 0,
+    "geometries": 302,
+    "textures": 55,
+    "programs": 58
+   }
+  }
+ ]
+}

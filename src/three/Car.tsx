@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
   BoxGeometry,
@@ -15,6 +15,8 @@ import {
   TorusGeometry,
   Vector3,
   type Material,
+  type Object3D,
+  type WebGLRenderer,
 } from "three";
 import { ASSETS, DEV_TEST_CAR, type CarAsset } from "@/assets";
 import { useAssetGLTF } from "./GltfModel";
@@ -24,6 +26,7 @@ import { uploadTextures, warmPrograms } from "./warm";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LANE_OFFSET } from "@/journey/config";
 import { journey } from "@/journey/controller";
+import { journeyDebug } from "@/journey/diagnostics";
 import { TRAVEL_LENGTH, journeyU, sampleFrame, slopeTangent } from "./path";
 import {
   carPaint,
@@ -38,8 +41,6 @@ import {
 } from "./materials";
 
 export const WHEEL_RADIUS = 0.385;
-/** Displacement per frame above which movement is a cut (seek/replay), not driving (≈ 600 km/h at 60 fps). */
-const MAX_FRAME_TRAVEL = 3;
 /** Brake lights: deceleration (m/s²) where they start, range to full, and peak brightness gain. */
 const BRAKE_DECEL_ON = 1.5; // gentle coasting (< ~0.15 g) never lights them
 const BRAKE_DECEL_RANGE = 2.5;
@@ -236,21 +237,6 @@ export function StaticWheels() {
 
 /* ---------- Production vehicle (GLB pipeline) ---------- */
 
-/** Falls back to the procedural shell if the GLB fails to load (never blank, never a crashed scene). */
-class VehicleBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch(e: unknown) {
-    console.warn("[vehicle] GLB failed, using placeholder", e);
-    journey.markReady();
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
 /** Which GLB to drive: the licensed production car, or the dev-only pipeline test car (/?debug&car=test). */
 export function vehicleSpec(): CarAsset | null {
   if (ASSETS.car) return ASSETS.car;
@@ -259,6 +245,9 @@ export function vehicleSpec(): CarAsset | null {
   return q.has("debug") && q.get("car") === "test" ? DEV_TEST_CAR : null;
 }
 
+// Suspense may retry this subtree before commit. Remember the exact prepared car for this renderer
+// so the axle fitting and material merges are performed once per source, including those retries.
+const preparedCars = new WeakMap<WebGLRenderer, { source: Object3D; spec: CarAsset; car: PreparedVehicle }>();
 function VehicleModel({ spec, onReady }: { spec: CarAsset; onReady: (v: PreparedVehicle) => void }) {
   const { scene } = useAssetGLTF(MOBILE && spec.liteUrl ? spec.liteUrl : spec.url);
   const gl = useThree((s) => s.gl);
@@ -266,12 +255,15 @@ function VehicleModel({ spec, onReady }: { spec: CarAsset; onReady: (v: Prepared
   const world = useThree((s) => s.scene);
   const hold = useRef<Group>(null);
   const vehicle = useMemo(() => {
+    const cached = preparedCars.get(gl);
+    if (cached?.source === scene && cached.spec === spec) return cached.car;
     performance.mark("vehicle-gltf-resolved");
     const t0 = performance.now();
     const v = prepareVehicle(scene, spec, { paint: carPaint, glass: glassMaterial });
-    (window as unknown as { __vehiclePrepMs?: number }).__vehiclePrepMs = Math.round(performance.now() - t0);
+    preparedCars.set(gl, { source: scene, spec, car: v });
+    if (journeyDebug) (window as unknown as { __vehiclePrepMs?: number }).__vehiclePrepMs = Math.round(performance.now() - t0);
     return v;
-  }, [scene, spec]);
+  }, [gl, scene, spec]);
   // Compile the car's shaders off the main thread while it is held invisible, then reveal it in one frame.
   useLayoutEffect(() => {
     let alive = true;
@@ -320,16 +312,10 @@ export default function Car() {
   const vehicle = useRef<PreparedVehicle | null>(null);
   const onVehicleReady = useMemo(() => (v: PreparedVehicle) => {
     vehicle.current = v;
-    (window as unknown as { __vehicle?: PreparedVehicle }).__vehicle = v; // diagnostics (perf report)
+    if (journeyDebug) (window as unknown as { __vehicle?: PreparedVehicle }).__vehicle = v;
     performance.mark("vehicle-ready");
     journey.markReady(); // the hero CTA waits for the real car — no placeholder pop-in
   }, []);
-  // Safety net: never hold the hero longer than 12 s on a slow connection.
-  useEffect(() => {
-    if (!spec) return;
-    const t = setTimeout(() => journey.markReady(), 12000);
-    return () => clearTimeout(t);
-  }, [spec]);
   const tmp = useMemo(
     () => ({ pos: new Vector3(), tan: new Vector3(), side: new Vector3(), ahead: new Vector3(), aheadTan: new Vector3(), aheadSide: new Vector3(), look: new Vector3() }),
     [],
@@ -358,10 +344,10 @@ export default function Car() {
       motion.distance = 0;
       motion.brake = 0;
     }
-    if (motion.has) {
+    if (motion.has && !journey.cut) {
       const step = tmp.ahead.subVectors(g.position, motion.prev);
       const d = step.length();
-      if (d < MAX_FRAME_TRAVEL) motion.distance += step.dot(tmp.tan) >= 0 ? d : -d;
+      motion.distance += step.dot(tmp.tan) >= 0 ? d : -d;
     }
     motion.prev.copy(g.position);
     motion.has = true;
@@ -428,11 +414,9 @@ export default function Car() {
       {spec ? (
         // Production model: body motion on the whole model; wheels driven through the hub-pivot rigs.
         <group ref={body}>
-          <VehicleBoundary fallback={<CarShell paint={carPaint} />}>
-            <Suspense fallback={null}>
-              <VehicleModel spec={spec} onReady={onVehicleReady} />
-            </Suspense>
-          </VehicleBoundary>
+          <Suspense fallback={null}>
+            <VehicleModel spec={spec} onReady={onVehicleReady} />
+          </Suspense>
         </group>
       ) : (
         <>

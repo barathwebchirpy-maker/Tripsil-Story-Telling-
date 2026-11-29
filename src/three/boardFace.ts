@@ -21,6 +21,17 @@ function family() {
   return getComputedStyle(document.body).fontFamily || "'Plus Jakarta Sans', sans-serif";
 }
 
+const previews = new Map<string, Promise<HTMLImageElement | undefined>>();
+function previewFor(src: string) {
+  const cached = previews.get(src);
+  if (cached) return cached;
+  const img = new Image();
+  img.src = src;
+  const ready = img.decode().then(() => img, () => { previews.delete(src); return undefined; });
+  previews.set(src, ready);
+  return ready;
+}
+
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   const words = text.split(" ");
   const lines: string[] = [];
@@ -95,24 +106,15 @@ export function createBoardFace(feature: Feature, index: number, total: number) 
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
-  let screen: HTMLImageElement | undefined;
-  const redraw = () => {
-    draw(ctx, feature, index, total, screen);
-    texture.needsUpdate = true;
-  };
-  redraw();
+  let disposed = false;
+  texture.addEventListener("dispose", () => { disposed = true; });
+  draw(ctx, feature, index, total);
   const f = family();
-  Promise.all([document.fonts.load(`700 52px ${f}`), document.fonts.load(`700 19px ${f}`)])
-    .then(redraw)
-    .catch(() => {});
-  const src = PREVIEW_SRC(feature.widget);
-  {
-    const img = new Image();
-    img.onload = () => {
-      screen = img;
-      redraw();
-    };
-    img.src = src;
-  }
+  Promise.all([previewFor(PREVIEW_SRC(feature.widget)), document.fonts.load(`700 52px ${f}`).catch(() => {})])
+    .then(([image]) => {
+      if (disposed) return;
+      draw(ctx, feature, index, total, image);
+      texture.needsUpdate = true;
+    });
   return texture;
 }

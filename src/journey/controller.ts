@@ -1,5 +1,4 @@
-import gsap from "gsap";
-import { MathUtils } from "three";
+import { markJourney } from "./diagnostics";
 import {
   ACCELERATION,
   BOARD_LEAD,
@@ -114,8 +113,6 @@ const START_INTENT_RESET_S = 0.45;
 const GATE_BRAKE = 3.0;
 /** The presentation begins this close to the stop (m), while the car completes its last metres. */
 const PRESENT_AT_M = 2.5;
-/** Seconds after a presentation starts during which scroll is ignored (absorbs the arrival gesture/inertia). */
-const PRESENT_SETTLE_S = 1.1;
 /**
  * A presentation is only left by a NEW gesture: input must pause at least this long after it starts.
  * Continuous scrolling (or trackpad inertia) that carried the car here never skips the chapter.
@@ -144,6 +141,12 @@ const INITIAL: JourneySnapshot = {
 };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+// The controller also runs in the semantic hero, before the 3D renderer is downloaded.
+const MathUtils = {
+  clamp: (v: number, min: number, max: number) => Math.max(min, Math.min(max, v)),
+  damp: (from: number, to: number, lambda: number, dt: number) => from + (to - from) * (1 - Math.exp(-lambda * dt)),
+};
+const visibleAt = (p: number) => FEATURES.filter(f => p > f.t - BOARD_LEAD && p < f.t + BOARD_TRAIL).map(f => f.id).join(",");
 
 class JourneyController {
   progress = 0;
@@ -161,6 +164,10 @@ class JourneyController {
   cut = true;
   /** Simulated seconds since load (frame-rate independent; used for diagnostics). */
   elapsed = 0;
+  frameDelta = 0;
+  private entry: { from: number; time: number; duration: number } | null = null;
+  /** The selected destination gets preparation priority, including a direct jump or a reversal. */
+  get destination() { return this.seekGate; }
 
   /** Internal drive state. */
   private speed = 0;
@@ -216,6 +223,8 @@ class JourneyController {
    * Arrival presents the board. Duration scales gently with distance (~3 s between neighbours).
    */
   private driveToGate(gate: { id: string; p: number }, direct = false) {
+    markJourney("gesture-accepted-" + gate.id);
+    markJourney("drive-begin-" + gate.id);
     this.passed.delete(gate.id);
     this.suppressed.delete(gate.id);
     this.boost = 0;
@@ -286,7 +295,7 @@ class JourneyController {
    * (the UI covers the cut with its transition veil). No travel, no waiting.
    */
   jumpToFinale() {
-    gsap.killTweensOf(this);
+    this.entry = null;
     this.killSeek();
     for (const g of GATES) this.passed.add(g.id);
     this.suppressed.clear();
@@ -309,7 +318,8 @@ class JourneyController {
    * and play their original hero animations again (logo, headline, Explore CTA, friends' messages).
    */
   replay() {
-    gsap.killTweensOf(this);
+    markJourney("replay-reset");
+    this.entry = null;
     this.killSeek();
     this.passed.clear();
     this.suppressed.clear();
@@ -331,7 +341,7 @@ class JourneyController {
       heroIntroDone: false,
       progress: 0,
       chapterIndex: 0,
-      visibleBoards: "",
+      visibleBoards: visibleAt(0),
       focusedBoard: null,
       ended: false,
       hasScrolled: false,
@@ -354,7 +364,7 @@ class JourneyController {
     const s = this.snapshot;
     if ((s.feature === id && s.featurePhase !== "exit") || this.seekGate === id) return;
 
-    gsap.killTweensOf(this);
+    this.entry = null;
     this.killSeek();
     this.suppressed.clear();
     this.passed.clear();
@@ -380,7 +390,7 @@ class JourneyController {
       if (s.reducedMotion) {
         this.introBlend = 1;
         this.cut = true;
-      } else gsap.to(this, { introBlend: 1, duration: 0.95, ease: "power2.inOut", overwrite: true });
+      } else this.entry = { from: this.introBlend, time: 0, duration: 0.95 };
     }
 
     if (Math.abs(gate.p - this.progress) <= 1e-4) {
@@ -400,6 +410,8 @@ class JourneyController {
 
   private present(id: string) {
     if (this.snapshot.feature) return;
+    markJourney("drive-end-" + id);
+    markJourney("board-reveal-begin-" + id);
     this.presentedAt = this.elapsed;
     this.freshGesture = false;
     this.exitIntent = 0;
@@ -408,9 +420,12 @@ class JourneyController {
   }
 
   /** Called by the presentation UI as its timeline advances. */
-  setFeaturePhase(phase: "pixel" | "demo" | "hold") {
+  setFeaturePhase(phase: "pixel" | "demo" | "hold", id = this.snapshot.feature) {
     const s = this.snapshot;
-    if (s.feature && s.featurePhase !== "exit") this.set({ featurePhase: phase });
+    if (id && s.feature === id && s.featurePhase !== "exit") {
+      if (phase === "hold") markJourney("board-reveal-end-" + id);
+      this.set({ featurePhase: phase });
+    }
   }
 
   /**
@@ -501,7 +516,7 @@ class JourneyController {
   }
 
   markLive() {
-    this.set({ live: true });
+    this.set({ live: true, visibleBoards: visibleAt(this.progress) });
   }
 
   setReducedMotion(value: boolean) {
@@ -510,14 +525,14 @@ class JourneyController {
 
   /** "Explore the Trip": camera moves to the car and cruising begins. */
   start() {
-    if (this.snapshot.started) return;
+    if (this.snapshot.started || !this.snapshot.ready || !this.snapshot.live) return;
     const reduced = this.snapshot.reducedMotion;
     this.set({ started: true, playing: true });
     if (reduced) {
       this.introBlend = 1;
       this.cut = true;
     } else {
-      gsap.to(this, { introBlend: 1, duration: 3.2, ease: "power2.inOut" }); // Phase 1 entry timing
+      this.entry = { from: this.introBlend, time: 0, duration: 3.2 };
     }
   }
 
@@ -550,7 +565,7 @@ class JourneyController {
    * Scroll / swipe / arrow-key impulse in pixels (positive = forward).
    * Adds a temporary speed boost that decays back to cruise.
    */
-  impulse(px: number) {
+  impulse(px: number, fresh = false) {
     const s = this.snapshot;
     if (!s.started) return;
     if (s.finale) {
@@ -559,8 +574,7 @@ class JourneyController {
       // the momentum that carried the visitor here are absorbed.
       const gap = this.elapsed - this.lastInputAt;
       this.lastInputAt = this.elapsed;
-      if (this.elapsed - this.finaleAt < PRESENT_SETTLE_S) return;
-      if (gap >= GESTURE_GAP_S) {
+      if (fresh || gap >= GESTURE_GAP_S) {
         this.freshGesture = true;
         this.exitIntent = 0;
       }
@@ -577,9 +591,9 @@ class JourneyController {
       // During a presentation scroll decides when to continue — after the arrival has settled.
       const gap = this.elapsed - this.lastInputAt;
       this.lastInputAt = this.elapsed;
-      if (s.featurePhase === "exit" || this.elapsed - this.presentedAt < PRESENT_SETTLE_S) return;
+      if (s.featurePhase === "exit") return;
       if (!this.freshGesture) {
-        if (gap < GESTURE_GAP_S) return; // still the same continuous scroll
+        if (!fresh && gap < GESTURE_GAP_S) return;
         this.freshGesture = true;
       }
       if (Math.sign(px) !== Math.sign(this.exitIntent)) this.exitIntent = 0;
@@ -598,7 +612,12 @@ class JourneyController {
     if (!s.hasScrolled) this.set({ hasScrolled: true });
     // A drive to a board is in progress: the rest of this gesture (and its inertia) is absorbed.
     if (this.seekDrive && this.seekGate) {
+      const newInput = fresh || this.elapsed - this.lastInputAt >= GESTURE_GAP_S;
       this.lastInputAt = this.elapsed;
+      if (newInput && Math.abs(px) >= START_INTENT_PX && Math.sign(px) !== Math.sign(this.seekDrive.p1 - this.progress)) {
+        const target = px < 0 ? this.previousGate(this.progress) : GATES.find(g => g.p > this.progress + 1e-4);
+        if (target) this.driveToGate(target);
+      }
       return;
     }
     const target = px > 0 ? this.nextGate() : this.previousGate(this.progress);
@@ -646,6 +665,7 @@ class JourneyController {
     this.boost = 0;
     this.speed = this.drive = 0;
     this.progress = clamp01(p);
+    this.cut = true;
     this.set({ focusedBoard: null });
   }
 
@@ -681,6 +701,15 @@ class JourneyController {
     if (dt <= 0) return;
     this.elapsed += dt;
     const s = this.snapshot;
+    if (!s.started) return;
+    if (this.entry) {
+      const e = this.entry;
+      e.time = Math.min(e.duration, e.time + dt);
+      const x = e.time / e.duration;
+      const eased = x < 0.5 ? 4*x*x*x : 1 - (-2*x + 2)**3 / 2;
+      this.introBlend = e.from + (1 - e.from) * eased;
+      if (x >= 1) this.entry = null;
+    }
     const prev = this.progress;
     const prevVelocity = this.velocity;
 
@@ -779,9 +808,7 @@ class JourneyController {
     const p = this.progress;
     let chapterIndex = 0;
     for (let i = 0; i < CHAPTERS.length; i++) if (p + 0.001 >= CHAPTERS[i].start) chapterIndex = i;
-    const visibleBoards = FEATURES.filter((f) => p > f.t - BOARD_LEAD && p < f.t + BOARD_TRAIL)
-      .map((f) => f.id)
-      .join(",");
+    const visibleBoards = p === prev && s.progress === Math.round(p * 1000) / 1000 ? s.visibleBoards : visibleAt(p);
 
     this.set({
       progress: Math.round(p * 1000) / 1000,
